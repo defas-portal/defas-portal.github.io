@@ -67,7 +67,7 @@ const can=p=>!!S.me&&(S.me.role==='gm'||(S.me.perms||[]).includes(p)||tabPerms(m
 const TABCODE={jobs:14,mytime:11,mydocs:13,japp:51,jpanel:52,tasks:53,jrep:54,today:16,people:22,matrix:26,expiry:[26,27],puantaj:36,vehicles:33,plist:[44,45],equip:55,settings:59,qrsites:58,fm:19,boss:57,forms:[6,7,8,9]};
 const codeOk=k=>{const c=S.me?.tab_codes;if(!c||S.me.role==='gm')return true;const v=TABCODE[k];return v==null||[].concat(v).some(n=>c.includes(n))};
 const fkOk=k=>{const c=S.me?.tab_codes;if(k==='kart')return!!S.me?.has_card;return!c||S.me.role==='gm'||c.includes({izin:6,avans:7,arac:8,kart:9}[k])};// kredi kartı: sadece kartı olanlar (genel müdür dahil)
-const tabOk=k=>k==='home'||k==='news'||k==='mydocs'||S.me.role==='gm'||(((k==='fm'&&S.me.role==='mgr')||!myGroup()||myGroup().tabs.includes(k))&&codeOk(k));
+const tabOk=k=>k==='home'||k==='news'||(k==='mydocs'&&can('personel'))||S.me.role==='gm'||(((k==='fm'&&S.me.role==='mgr')||!myGroup()||myGroup().tabs.includes(k))&&codeOk(k));
 // Onay sırası: asıl onaycı ya da o adımın yedeği (amir yoksa yedek, "genel müdür (herhangi biri)" adımında diğer genel müdür)
 const myTurn=(r,me)=>r.status==='onayda'&&(r.approvers[r.step-1]===me||(r.alts?.[r.step-1]||[]).includes(me));
 const inFlow=(r,me)=>r.approvers.includes(me)||(r.alt_ids||[]).includes(me);
