@@ -133,9 +133,11 @@ function navTree(nv,v){const G=[];let cur=null;nv.forEach(x=>{if(x[0]==='§'){cu
 const TITLES={fm:'Fazla mesai izni',news:'Duyurular',vehicles:'Şirket araçları',equip:'Ekipmanlar ve zimmet',myeq:'Zimmetim',boss:'Yönetim özeti',perms:'Yetki ekranı',jobs:'Görevlerim',japp:'İş onayı',jpanel:'Görev paneli',tasks:'Görevler',qrsites:'QR noktaları',jrep:'Görev raporu',forms:'Formlar',matrix:'Belge matrisi',home:'Ana sayfa',mytime:'Puantajım',today:'Yoklama',people:'Personel',expiry:'Belge takibi',puantaj:'Puantaj',plist:'Proje çalışma listesi',mydocs:'Belgelerim',settings:'Ayarlar',notif:'Bildirimler'};
 const PAGE={};
 /* 1 Aralık 2026 · TİREK'in ilk günü: kişi başına bir kez konfeti + karşılama (sonra kendiliğinden kapanır) */
-function party(){const k='tirek-ilkgun-'+(S.me?.id||'');if(party.on||(!/[?&]kutlama=1/.test(location.search)&&LS.get(k)))return;party.on=1;LS.set(k,'1');
+function party(mode){const eve=mode==='eve',k=(eve?'tirek-arife-':'tirek-ilkgun-')+(S.me?.id||'');if(party.on||(!/[?&](kutlama|arife)=1/.test(location.search)&&LS.get(k)))return;party.on=1;LS.set(k,'1');
  const ad=String(S.me?.full_name||'').split(' ')[0],ad2=ad?ad.charAt(0)+ad.slice(1).toLocaleLowerCase('tr'):'';
- const o=document.createElement('div');o.className='party';o.innerHTML=`<canvas></canvas><div class="pbox" role="dialog" aria-label="TİREK'e hoş geldiniz"><div class="pem">🎉</div><h2>Hoş geldin${ad2?', '+esc(ad2):''}!</h2><p><b>Bugün büyük gün.</b> TİREK artık hepimizin. Giriş-çıkışını QR ile yap, izin ve avansını telefondan iste, duyuruları ilk sen gör.</p><p class="psm">İlk QR'ını okutmayı unutma · İşin taşıyıcısı.</p><button class="btn p" data-pclose="1">Hadi başlayalım 🚀</button></div>`;document.body.append(o);
+ const o=document.createElement('div');o.className='party';o.innerHTML=eve
+  ?`<canvas></canvas><div class="pbox" role="dialog" aria-label="Son 1 gün kaldı"><div class="pem">⏳</div><h2>Son 1 gün kaldı${ad2?', '+esc(ad2):''}!</h2><p><b>Yarın büyük gün.</b> 1 Aralık sabahı TİREK ile giriş-çıkışlar QR'la başlıyor. Telefonuna kurduysan hazırsın; kurmadıysan bugün kur, giriş yap ve izinleri aç.</p><p class="psm">Yarın sabah ilk QR'ını okutmayı unutma · İşin taşıyıcısı.</p><button class="btn p" data-pclose="1">Hazırım 💪</button></div>`
+  :`<canvas></canvas><div class="pbox" role="dialog" aria-label="TİREK'e hoş geldiniz"><div class="pem">🎉</div><h2>Hoş geldin${ad2?', '+esc(ad2):''}!</h2><p><b>Bugün büyük gün.</b> TİREK artık hepimizin. Giriş-çıkışını QR ile yap, izin ve avansını telefondan iste, duyuruları ilk sen gör.</p><p class="psm">İlk QR'ını okutmayı unutma · İşin taşıyıcısı.</p><button class="btn p" data-pclose="1">Hadi başlayalım 🚀</button></div>`;document.body.append(o);
  const cv=o.querySelector('canvas'),cx=cv.getContext('2d'),W=()=>cv.width=innerWidth,H=()=>cv.height=innerHeight;W();H();const C=['#f2b632','#8fb6ea','#1f8a5b','#e4572e','#ffffff','#c084fc'];
  const P=Array.from({length:160},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height,w:6+Math.random()*8,h:8+Math.random()*10,c:C[Math.random()*C.length|0],v:2+Math.random()*3.5,r:Math.random()*6,s:(Math.random()-.5)*.25,d:(Math.random()-.5)*1.2}));
  let t0=performance.now(),run=true;const step=t=>{if(!run)return;cx.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.y+=p.v;p.x+=p.d+Math.sin((t+p.r*300)/500);p.r+=p.s;if(p.y>cv.height+20&&t-t0<6000){p.y=-20;p.x=Math.random()*cv.width}cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore()});requestAnimationFrame(step)};requestAnimationFrame(step);
@@ -150,6 +152,7 @@ function render(){
   if(S.me.status==='aday'||S.me.portal_wait){$('#root').innerHTML=gatePage();hydrate();return}
  if(S.kioskTimer){clearInterval(S.kioskTimer);S.kioskTimer=null}
  if(TODAY==='2026-12-01'||/[?&]kutlama=1/.test(location.search))setTimeout(party,400);
+ else if(TODAY==='2026-11-30'||/[?&]arife=1/.test(location.search))setTimeout(()=>party('eve'),400);
  const nv=navs(),n=nv.filter(x=>x[0]!=='§');if(!S.view||(!n.some(x=>x[0]===S.view)&&S.view!=='notif'))S.view=n[0][0];
  const v=S.view,un=S.notifs.filter(x=>!x.read).length,mob=n.slice(0,4),me=S.me;
  const keep=$('.page')?scrollY:0,same=render.last===v;render.last=v;
