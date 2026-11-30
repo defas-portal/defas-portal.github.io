@@ -1957,6 +1957,7 @@ async function permRefresh(){const q=async n=>{try{return(await navigator.permis
 const permFix=()=>isIOSdev()?'iPhone: <b>Ayarlar › Safari</b> (ana ekrandaki simgeden açıyorsanız <b>Ayarlar › TİREK</b>) › <b>Konum</b> ve <b>Kamera</b> › <b>İzin Ver</b>. Bildirim için <b>Ayarlar › Bildirimler › TİREK</b> açık olsun. Sonra bu sayfayı kapatıp açın.':'Android: <b>Ayarlar › Uygulamalar › TİREK</b> (internetten Chrome ile açıyorsanız <b>Chrome</b>) › <b>İzinler</b> › <b>Konum</b>, <b>Kamera</b> ve <b>Bildirimler</b> › <b>İzin ver</b>. Sonra bu sayfayı kapatıp açın.';
 function permCard(noPush){if(S.me?.kiosk)return'';const it=[...(S.me?.no_punch?[]:[['geo','Konum','QR ile giriş-çıkışta fabrikada / şantiyede olduğunuzu doğrular'],['cam','Kamera','Giriş-çıkış QR kodunu okutmak için']]),...(noPush?[]:[['push','Bildirim','Onay, duyuru ve uyarılar telefonunuza düşsün']])].filter(([k])=>PERM[k]&&PERM[k]!=='none');
  if(!it.length||it.every(([k])=>PERM[k]==='granted'))return'';const den=it.some(([k])=>PERM[k]==='denied');
+ if(!den&&(()=>{try{return localStorage.getItem('perm-gate')==='1'}catch{return false}})())return'';
  return`<div class="card pad" style="border:2px solid var(--blue);margin-bottom:12px"><div style="display:flex;gap:12px;align-items:center">${ic('bell',28)}<span><b style="font-size:17px">Telefonu hazırlayın (1 dakika)</b><br><small style="color:var(--ink2)">Aşağıdaki mavi düğmeye basın. Telefon her soruda <b>“İzin ver”</b> deyin; konumda <b>“Uygulamayı kullanırken”</b> seçin.</small></span></div>
   ${it.map(([k,t,d])=>`<div class="row" style="padding-inline:0"><span class="t"><b>${t}</b><small>${d}</small></span>${pill(PERM[k]==='granted'?['ok','Açık']:PERM[k]==='denied'?['bad','Kapalı']:['warn','Açılmadı'])}</div>`).join('')}
   <button class="btn p" data-act="permall" style="width:100%;margin-top:10px;font-size:17px;padding:14px">${ic('check',18)}Hepsini aç</button>${den?`<div class="msg warn" style="margin-top:10px"><b>Kapalı kalan izni telefon ayarından açın.</b><br>${permFix()}</div>`:''}</div>`}
@@ -1974,7 +1975,9 @@ function permGateHtml(){if(!S.me||S.me.kiosk||S.me.portal_wait||S.me.status==='a
  const ok=k=>PERM[k]==='granted'||(k==='push'&&window.Notification&&Notification.permission==='granted');
  const L=[...(S.me.no_punch?[]:[['geo','Konum','Fabrikada / şantiyede olduğunu doğrular'],['cam','Kamera','Giriş-çıkış QR kodunu okutmak için']]),['push','Bildirim','Onay, duyuru ve uyarılar telefonuna gelsin']].filter(([k])=>PERM[k]&&PERM[k]!=='none');
  const need=L.filter(([k])=>!ok(k));if(!need.length)return'';
- const den=need.some(([k])=>PERM[k]==='denied');if(den&&ui.permSkip)return'';const qrDen=need.some(([k])=>k!=='push'&&PERM[k]==='denied');
+ const den=need.some(([k])=>PERM[k]==='denied');if(den&&ui.permSkip)return'';
+ // iPhone ana ekran uygulaması verilen izni "verildi" diye bildirmiyor: ekran bu cihazda bir kez geçildiyse açıkça reddedilmedikçe tekrar çıkmaz
+ if(!den&&(()=>{try{return localStorage.getItem('perm-gate')==='1'}catch{return false}})())return'';const qrDen=need.some(([k])=>k!=='push'&&PERM[k]==='denied');
  return`<div style="position:fixed;inset:0;z-index:9000;background:rgba(13,19,22,.96);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto"><div class="card pad" style="max-width:440px;width:100%;margin:auto">
  <div style="text-align:center"><div style="display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 10px"><img src="assets/icon-192.png" alt="" style="width:30px;height:30px;border-radius:7px"><b style="font-size:16px;letter-spacing:1px"><span style="color:var(--ink2)">DEFAS</span> TİREK</b></div><b style="font-size:21px">Telefon izinleri gerekli</b><p style="color:var(--ink2);margin:6px 0 12px">Aşağıdaki mavi düğmeye bas. Telefon sorduğunda her seferinde <b>“İzin ver”</b> de. Konumda <b>“Uygulamayı kullanırken”</b> seç.</p></div>
  ${S.me.no_punch?'':`<div class="msg warn" style="margin:0 0 10px;text-align:center"><b>⚠ Konum ve kamera izni açılmadan QR okutamazsın.</b><br>Giriş-çıkışın kaydedilmez, puantajına devamsız yazılır.</div>`}
@@ -1984,7 +1987,8 @@ function permGateHtml(){if(!S.me||S.me.kiosk||S.me.portal_wait||S.me.status==='a
  </div></div>`}
 function permGate(){let el=document.getElementById('permgate');if(!el){el=document.createElement('div');el.id='permgate';document.body.appendChild(el)}const h=permGateHtml();if(el.innerHTML!==h)el.innerHTML=h}
 {const R0=render;render=function(...a){const r=R0.apply(this,a);try{permGate()}catch{}return r}}
-A.permskip=()=>{ui.permSkip=1;permGate()};
+A.permskip=()=>{ui.permSkip=1;try{localStorage.setItem('perm-gate','1')}catch{}permGate()};
+{const P0=A.permall;A.permall=async(...a)=>{try{return await P0(...a)}finally{try{localStorage.setItem('perm-gate','1')}catch{}permGate()}}}
 Object.assign(A,{
  async pushon(){const key=S.settings?.vapid_public;if(!key)throw new Error('Bildirim anahtarı henüz tanımlanmadı. Genel yönetici Ayarlar > Telefon bildirimleri bölümünden tanımlamalı');
   const perm=await Notification.requestPermission();if(perm!=='granted'){S.push=perm==='denied'?'denied':'off';render();throw new Error('Bildirim izni verilmedi')}
