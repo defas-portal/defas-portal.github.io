@@ -1960,6 +1960,23 @@ Object.assign(A,{async permall(){
  toast(bad.length?'Bazı izinler açılmadı':'Telefon hazır',bad.length?'Kartta yazan adımla telefon ayarından açın':S.me?.no_punch?'Bildirimler açık':'QR ile giriş-çıkış yapabilirsiniz')}});
 {const P0=pushInit;pushInit=async(...a)=>{try{return await P0(...a)}finally{await permRefresh().catch(()=>{});if(Object.entries(PERM).some(([k,v])=>v&&v!=='granted'&&v!=='none'&&!(S.me?.no_punch&&k!=='push')))render()}}}
 {const H=PAGE.home,N=PAGE.notif,B=PAGE.boss;PAGE.home=()=>(permCard()||pushCard(false))+H();PAGE.notif=()=>pushCard(true)+N();PAGE.boss=()=>(permCard()||pushCard(false))+B()}
+// Zorunlu izin ekranı: uygulama açılınca gerekli izinlerden biri açık değilse ekranı kaplar; tek düğme hepsini sırayla sorar.
+// "İzin ver"e kişinin kendisi basmak zorunda (telefon güvenliği). Kapalı (reddedilmiş) izinde ayar yolu gösterilir ve "Şimdilik geç" çıkar.
+function permGateHtml(){if(!S.me||S.me.kiosk||S.me.portal_wait||S.me.status==='ayrildi')return'';
+ const ok=k=>PERM[k]==='granted'||(k==='push'&&window.Notification&&Notification.permission==='granted');
+ const L=[...(S.me.no_punch?[]:[['geo','Konum','Fabrikada / şantiyede olduğunu doğrular'],['cam','Kamera','Giriş-çıkış QR kodunu okutmak için']]),['push','Bildirim','Onay, duyuru ve uyarılar telefonuna gelsin']].filter(([k])=>PERM[k]&&PERM[k]!=='none');
+ const need=L.filter(([k])=>!ok(k));if(!need.length)return'';
+ const den=need.some(([k])=>PERM[k]==='denied');if(den&&ui.permSkip)return'';const qrDen=need.some(([k])=>k!=='push'&&PERM[k]==='denied');
+ return`<div style="position:fixed;inset:0;z-index:9000;background:rgba(13,19,22,.96);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto"><div class="card pad" style="max-width:440px;width:100%;margin:auto">
+ <div style="text-align:center"><img src="assets/logo.png" alt="DEFAS" style="max-width:150px;margin:4px auto 10px;display:block"><b style="font-size:21px">Telefon izinleri gerekli</b><p style="color:var(--ink2);margin:6px 0 12px">Aşağıdaki mavi düğmeye bas. Telefon sorduğunda her seferinde <b>“İzin ver”</b> de. Konumda <b>“Uygulamayı kullanırken”</b> seç.</p></div>
+ ${S.me.no_punch?'':`<div class="msg warn" style="margin:0 0 10px;text-align:center"><b>⚠ Konum ve kamera izni açılmadan QR okutamazsın.</b><br>Giriş-çıkışın kaydedilmez, puantajına devamsız yazılır.</div>`}
+ ${L.map(([k,t,d])=>`<div class="row" style="padding-inline:0"><span class="t"><b>${t}</b><small>${d}</small></span>${pill(ok(k)?['ok','Açık']:PERM[k]==='denied'?['bad','Kapalı']:['warn','Açılmadı'])}</div>`).join('')}
+ <button class="btn p" data-act="permall" style="width:100%;margin-top:12px;font-size:19px;padding:16px">${ic('check',20)}${den?'Tekrar dene':'İzin ver'}</button>
+ ${den?`<div class="msg warn" style="margin-top:10px"><b>Kapalı kalan izni telefon ayarından aç:</b><br>${permFix()}</div><button class="btn" data-act="permskip" style="width:100%;margin-top:8px">Şimdilik geç${qrDen?' (QR ile giriş-çıkış çalışmaz)':''}</button>`:''}
+ </div></div>`}
+function permGate(){let el=document.getElementById('permgate');if(!el){el=document.createElement('div');el.id='permgate';document.body.appendChild(el)}const h=permGateHtml();if(el.innerHTML!==h)el.innerHTML=h}
+{const R0=render;render=function(...a){const r=R0.apply(this,a);try{permGate()}catch{}return r}}
+A.permskip=()=>{ui.permSkip=1;permGate()};
 Object.assign(A,{
  async pushon(){const key=S.settings?.vapid_public;if(!key)throw new Error('Bildirim anahtarı henüz tanımlanmadı. Genel yönetici Ayarlar > Telefon bildirimleri bölümünden tanımlamalı');
   const perm=await Notification.requestPermission();if(perm!=='granted'){S.push=perm==='denied'?'denied':'off';render();throw new Error('Bildirim izni verilmedi')}
