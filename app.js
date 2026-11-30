@@ -2088,7 +2088,7 @@ function weldDlg(code,id){ui.modal=[weldDlg,code,id];const w=id?(D['pw:'+code]||
  `${id?`<button class="btn bad" data-act="welddel" data-id="${id}" data-pc="${esc(code)}">Sil</button>`:''}<span class="grow"></span><button class="btn" data-act="proj" data-id="${esc(code)}">Geri</button><button class="btn p" data-act="weldsave" data-id="${id||''}" data-pc="${esc(code)}">Kaydet</button>`,true)}
 
 /* Punch kontrolü: kontrol eden kişinin kendi ekranı (Ana sayfa) */
-async function loadMyCtl(){const P=must(await sb.from('projects').select('code,name').eq('punch_controller',S.me.id));if(!P.length)return[];
+async function loadMyCtl(){if(!WLON())return[];/* Punch listesi çalışma listesiyle birlikte açılacak; anahtar kapalıyken sorgu yapılmaz (projects.punch_controller sütun izni o zaman verilecek) */const P=must(await sb.from('projects').select('code,name').eq('punch_controller',S.me.id));if(!P.length)return[];
  const Q=must(await sb.from('project_punch').select('*').in('project_code',P.map(p=>p.code)).order('id'));return byNo(P.map(p=>({...p,items:Q.filter(q=>q.project_code===p.code)})).filter(p=>p.items.length))}
 {const H=PAGE.home;PAGE.home=()=>{const C=need('myctl',loadMyCtl),L=(C||[]).filter(p=>p.items.some(i=>!i.done));
  return(L.length?`<div class="card"><div class="h"><h2>Punch list kontrolünüz</h2><span class="pill warn">${L.length} proje</span></div>${L.map(p=>{const a=p.items.filter(i=>!i.done).length;return`<button class="row" data-act="punchmine" data-id="${esc(p.code)}"><span class="t"><b>${esc(p.code)}</b><small>${esc(p.name||'')} · ${a} açık madde / ${p.items.length}</small></span>${pill(['warn','Kontrol et'])}</button>`}).join('')}</div>`:'')+H()}}
