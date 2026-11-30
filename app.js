@@ -1261,6 +1261,8 @@ const isIOSdev=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.plat
 const geoHelp=c=>isIOSdev()?(c===1?'iPhone ayarı: <b>Ayarlar → Gizlilik ve Güvenlik → Konum Servisleri</b> açık olsun. Aynı sayfanın altında <b>Safari Web Siteleri</b> → <b>Uygulamayı Kullanırken</b> seçin ve <b>Tam Konum</b>\'u açın. Sonra QR\'ı yeniden okutun.':'iPhone\'da <b>Ayarlar → Gizlilik ve Güvenlik → Konum Servisleri</b> açık olmalı; <b>Safari Web Siteleri</b>\'nde <b>Tam Konum</b> açık olsun. Kapalı alandaysanız kapıya / pencereye yaklaşıp tekrar deneyin.')
  :(c===1?'Telefonda: <b>Ayarlar → Konum</b> açık olsun. Chrome\'da adres çubuğundaki kilit simgesi → <b>İzinler → Konum → İzin ver</b>. Sonra QR\'ı yeniden okutun.':'Telefonun <b>Konum</b> ayarı açık olmalı (bildirim çubuğundan açılabilir). Kapalı alandaysanız kapıya / pencereye yaklaşıp tekrar deneyin.');
 const geoOnce=o=>new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(p=>ok(p.coords),no,o));
+// Telefon bir adımda hiç yanıt vermezse (bildirim servisi, izin penceresi) uygulama donmasın: süre dolunca hata verip devam eder
+const tmo=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('Telefon yanıt vermedi')),ms))]);
 const getPos=async()=>{if(!navigator.geolocation)throw new Error('Bu tarayıcı konum vermiyor. Telefonun kendi tarayıcısıyla (Safari / Chrome) açın');
  let err;try{return await geoOnce({enableHighAccuracy:true,timeout:12000,maximumAge:0})}catch(e){err=e}
  if(err.code!==1){try{return await geoOnce({enableHighAccuracy:false,timeout:15000,maximumAge:120000})}catch(e){err=e}}
@@ -1963,8 +1965,8 @@ function permCard(noPush){if(S.me?.kiosk)return'';const it=[...(S.me?.no_punch?[
   <button class="btn p" data-act="permall" style="width:100%;margin-top:10px;font-size:17px;padding:14px">${ic('check',18)}Hepsini aç</button>${den?`<div class="msg warn" style="margin-top:10px"><b>Kapalı kalan izni telefon ayarından açın.</b><br>${permFix()}</div>`:''}</div>`}
 Object.assign(A,{async permall(){
  if(S.me&&!S.me.kiosk&&S.push==='off')try{await A.pushon()}catch{}
- if(navigator.geolocation&&!S.me?.no_punch)try{await geoOnce({enableHighAccuracy:false,timeout:20000,maximumAge:600000});PERM.geo='granted';permLS('geo',true)}catch(e){if(e&&e.code===1){PERM.geo='denied';permLS('geo',false)}else{PERM.geo='granted';permLS('geo',true)}}
- if(navigator.mediaDevices?.getUserMedia&&!S.me?.no_punch)try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});s.getTracks().forEach(t=>t.stop());PERM.cam='granted';permLS('cam',true)}catch(e){if(e&&e.name==='NotAllowedError'){PERM.cam='denied';permLS('cam',false)}}
+ if(navigator.geolocation&&!S.me?.no_punch)try{await tmo(geoOnce({enableHighAccuracy:false,timeout:20000,maximumAge:600000}),30000);PERM.geo='granted';permLS('geo',true)}catch(e){if(e&&e.code===1){PERM.geo='denied';permLS('geo',false)}else{PERM.geo='granted';permLS('geo',true)}}
+ if(navigator.mediaDevices?.getUserMedia&&!S.me?.no_punch)try{const s=await tmo(navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false}),30000);s.getTracks().forEach(t=>t.stop());PERM.cam='granted';permLS('cam',true)}catch(e){if(e&&e.name==='NotAllowedError'){PERM.cam='denied';permLS('cam',false)}}
  await permRefresh().catch(()=>{});render();const bad=(S.me?.no_punch?['push']:['geo','cam','push']).filter(k=>PERM[k]==='denied'||PERM[k]==='prompt'&&k!=='push');
  toast(bad.length?'Bazı izinler açılmadı':'Telefon hazır',bad.length?'Kartta yazan adımla telefon ayarından açın':S.me?.no_punch?'Bildirimler açık':'QR ile giriş-çıkış yapabilirsiniz')}});
 {const P0=pushInit;pushInit=async(...a)=>{try{return await P0(...a)}finally{await permRefresh().catch(()=>{});if(Object.entries(PERM).some(([k,v])=>v&&v!=='granted'&&v!=='none'&&!(S.me?.no_punch&&k!=='push')))render()}}}
@@ -1988,11 +1990,11 @@ function permGateHtml(){if(!S.me||S.me.kiosk||S.me.portal_wait||S.me.status==='a
 function permGate(){let el=document.getElementById('permgate');if(!el){el=document.createElement('div');el.id='permgate';document.body.appendChild(el)}const h=permGateHtml();if(el.innerHTML!==h)el.innerHTML=h}
 {const R0=render;render=function(...a){const r=R0.apply(this,a);try{permGate()}catch{}return r}}
 A.permskip=()=>{ui.permSkip=1;try{localStorage.setItem('perm-gate','1')}catch{}permGate()};
-{const P0=A.permall;A.permall=async(...a)=>{try{return await P0(...a)}finally{try{localStorage.setItem('perm-gate','1')}catch{}permGate()}}}
+{const P0=A.permall;A.permall=async(...a)=>{const b=document.querySelector('#permgate [data-act="permall"]');if(b)b.textContent='Telefon soruyor… her soruda “İzin ver” deyin';try{return await P0(...a)}finally{try{localStorage.setItem('perm-gate','1')}catch{}permGate()}}}
 Object.assign(A,{
  async pushon(){const key=S.settings?.vapid_public;if(!key)throw new Error('Bildirim anahtarı henüz tanımlanmadı. Genel yönetici Ayarlar > Telefon bildirimleri bölümünden tanımlamalı');
-  const perm=await Notification.requestPermission();if(perm!=='granted'){S.push=perm==='denied'?'denied':'off';render();throw new Error('Bildirim izni verilmedi')}
-  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});
+  const perm=await tmo(Notification.requestPermission(),30000);if(perm!=='granted'){S.push=perm==='denied'?'denied':'off';render();throw new Error('Bildirim izni verilmedi')}
+  const reg=await tmo(navigator.serviceWorker.ready,8000);let sub=await tmo(reg.pushManager.getSubscription(),8000);if(!sub)sub=await tmo(reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)}),15000);
   const j=sub.toJSON();await rpc('push_subscribe',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_device:navigator.userAgent.slice(0,200)});S.push='on';render();toast('Telefon bildirimleri açıldı','“Deneme” ile kontrol edebilirsiniz')},
  async pushoff(){const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){await rpc('push_unsubscribe',{p_endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe()}S.push='off';render();toast('Bu telefonda bildirimler kapatıldı')},
  async pushtest(){const{data,error}=await sb.functions.invoke('push-gonder',{body:{test:true}});if(error||data?.error)throw new Error(data?.error||'Deneme bildirimi gönderilemedi');toast('Deneme bildirimi gönderildi','Birkaç saniye içinde telefona düşer')},
