@@ -161,7 +161,7 @@ function render(){
  <nav class="bnav">${mob.map(x=>`<button class="${v===x[0]?'on':''}" data-go="${x[0]}">${ic(x[2],22)}${x[1].split(' ')[0]}</button>`).join('')}<button data-act="more">${ic('more',22)}Daha</button></nav>`;
  const sr=$('#simres');if(sr)sr.innerHTML=simText();hydrate();
  if(same)scrollTo(0,keep)}
-function go(v){S.view=v;render.last=null;history.replaceState(null,'','#'+v);render();scrollTo(0,0)}
+function go(v){const nw=v!==S.view&&S.view&&S.me&&!S.me.kiosk;S.view=v;render.last=null;try{nw?history.pushState(null,'','#'+v):history.replaceState(null,'','#'+v)}catch{};render();scrollTo(0,0)}
 /* Çalışan KVKK muvafakatnamesi (2-DEFAS ÇALIŞAN MUVAFAKATNAME.docx). Üye olurken ve mevcut personel girişte onaylar.
    Metin değişirse KVKK_VER ile settings.kvkk_version birlikte artırılır; herkesten yeniden onay istenir. */
 const KVKK_VER='KVKK-2026-11b';
@@ -223,7 +223,7 @@ const pwPage=()=>`<div class="login"><form class="lbox" id="pf"><img src="assets
 const toEmail=u=>{u=u.trim().toLocaleLowerCase('en');return u.includes('@')?u:`${u.replace(/[^a-z0-9._-]/g,'')}@${CFG.loginDomain||'personel.defas.com.tr'}`};
 
 /* pencere */
-function dlg(title,sub,body,foot,wide){if(ui.dlgT!==title+'|'+sub){ui.dirty=false;ui.dlgT=title+'|'+sub}$('#ov').innerHTML=`<div class="ov"><div class="dlg${wide?' wide':''}" role="dialog" aria-label="${esc(title)}"><div class="dh"><h2>${esc(title)}${sub?`<small>${esc(sub)}</small>`:''}</h2><button class="x" data-act="close" aria-label="Kapat">×</button></div><div class="db">${body}</div>${foot?`<div class="df">${foot}</div>`:''}</div></div>`;hydrate()}
+function dlg(title,sub,body,foot,wide){if(ui.dlgT!==title+'|'+sub){ui.dirty=false;ui.dlgT=title+'|'+sub}if(!$('#ov').innerHTML)try{history.pushState({ov:1},'')}catch{}$('#ov').innerHTML=`<div class="ov"><div class="dlg${wide?' wide':''}" role="dialog" aria-label="${esc(title)}"><div class="dh"><h2>${esc(title)}${sub?`<small>${esc(sub)}</small>`:''}</h2><button class="x" data-act="close" aria-label="Kapat">×</button></div><div class="db">${body}</div>${foot?`<div class="df">${foot}</div>`:''}</div></div>`;hydrate()}
 // İş fotoğrafları gizli depoda, imzalı bağlantıyla gösterilir
 async function hydrate(){for(const el of $$('[data-npdf]')){const p=el.dataset.npdf;el.removeAttribute('data-npdf');newsPdf(el,p).catch(()=>{})}for(const i of $$('img[data-np]')){const p=i.dataset.np;i.removeAttribute('data-np');try{const{data}=await sb.storage.from('duyurular').createSignedUrl(p,600);if(data)i.src=data.signedUrl}catch{}}for(const i of $$('img[data-kp]')){const p=i.dataset.kp;i.removeAttribute('data-kp');try{const{data}=await sb.storage.from('kanit').createSignedUrl(p,600);if(data)i.src=data.signedUrl}catch{}}}
 const close=()=>{try{camStop()}catch{}$('#ov').innerHTML='';ui.modal=null;ui.dirty=false;ui.dlgT=null};
@@ -1879,7 +1879,7 @@ const loadNews=async()=>{const[a,r]=await Promise.all([all(()=>sb.from('announce
 const newsLive=a=>!a.valid_to||a.valid_to>=TODAY;
 function newsFile(a,big){if(!a.file_path)return'';const t=a.file_type||'';
  if(t==='img')return`<img class="ph" data-np="${esc(a.file_path)}" alt="${esc(a.title)}" style="${big?'max-height:none':''};cursor:zoom-in" data-act="newsopen" data-p="${esc(a.file_path)}">`;
- return`${t==='pdf'?`<div data-npdf="${esc(a.file_path)}" style="margin-top:8px"></div>`:''}<div class="tools" style="margin:8px 0 0"><span>${ic('doc',18)} ${esc(a.file_name||'Ek dosya')}</span><span class="grow"></span>${t==='pdf'?`<button class="btn sm p" data-act="newsopen" data-p="${esc(a.file_path)}">${ic('eye',16)}Aç</button>`:''}<button class="btn sm" data-act="newsdl" data-p="${esc(a.file_path)}" data-n="${esc(a.file_name||'duyuru')}">${ic('down',16)}İndir</button></div>`}
+ return`${t==='pdf'?`<div data-npdf="${esc(a.file_path)}" style="margin-top:8px"></div>`:''}<div class="tools" style="margin:8px 0 0"><span>${ic('doc',18)} ${esc(a.file_name||'Ek dosya')}</span><span class="grow"></span>${t==='pdf'?`<button class="btn sm p" data-act="newsopen" data-p="${esc(a.file_path)}">${ic('eye',16)}Aç</button>`:''}${a.kind==='yemek'&&!can('personel')?'':`<button class="btn sm" data-act="newsdl" data-p="${esc(a.file_path)}" data-n="${esc(a.file_name||'duyuru')}">${ic('down',16)}İndir</button>`}</div>`}
 function newsCardHtml(a,N,hr){const unread=!N.mine.has(a.id),k=NEWS_K[a.kind]||NEWS_K.genel;
  return`<div class="card pad" style="${unread?'border-left:4px solid var(--blue)':''}"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">${pill(k)}${a.project_code?pill(['warn',a.project_code+(a.rev_no?' · Rev.'+a.rev_no:'')]):''}${a.require_ack?pill(['bad','Okundu onayı']):''}${a.pinned?pill(['warn','Sabit']):''}${unread?pill(['info','Yeni']):''}<span class="grow"></span><small style="color:var(--ink3)">${esc(dmy(a.created_at.slice(0,10)))}${a.valid_to?' · '+esc(dmy(a.valid_to))+' tarihine kadar':''}</small></div>
  <h3 style="margin:0 0 6px;font-size:17px">${esc(a.title)}</h3>${a.body?`<div style="white-space:pre-wrap;line-height:1.55">${esc(a.body)}</div>`:''}${newsFile(a,a.kind==='yemek')}
@@ -1906,9 +1906,35 @@ function newsDlg(id,kind){const a=id?((D.news&&D.news.list)||[]).find(x=>x.id===
  ${a?'':`<label class="tog"><span>Herkese bildirim gönder (telefon bildirimi dahil)</span><input type="checkbox" name="nn" checked></label>`}`,
  `<button class="btn" data-act="close">Vazgeç</button><button class="btn p" data-act="newssave" data-id="${a?.id||''}">${a?'Kaydet':'Yayınla'}</button>`,true)}
 async function newsImg(f){if(f.size<1.5*1048576)return f;return await new Promise(ok=>{const r=new FileReader;r.onload=()=>{const i=new Image;i.onload=()=>{const k=Math.min(1,2200/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);c.toBlob(b=>ok(b?new File([b],f.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):f),'image/jpeg',.85)};i.onerror=()=>ok(f);i.src=r.result};r.readAsDataURL(f)})}
-async function newsPdf(el,p){const pdfImgs=window.__pdfImgs||(window.__pdfImgs={});let L=pdfImgs[p];if(!L){L=pdfImgs[p]=(async()=>{const lib=await loadLib('pdfjs','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','pdfjsLib');lib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  const doc=await lib.getDocument(await newsUrl(p)).promise,out=[];for(let i=1;i<=Math.min(doc.numPages,8);i++){const pg=await doc.getPage(i),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(3,Math.max(1.5,1600/v0.width))}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:v}).promise;out.push(c.toDataURL('image/jpeg',.88))}return out})();L.catch(()=>{delete pdfImgs[p]})}
- const imgs=await L;el.innerHTML=imgs.map(u=>`<img class="ph" src="${u}" alt="" style="max-height:none;width:100%;cursor:zoom-in;margin-bottom:6px" data-act="newsopen" data-p="${esc(p)}">`).join('')}
+// Uygulama içi tam ekran görüntüleyici: geri tuşu veya × ile kapanır, resme dokununca büyür/küçülür
+function picView(srcs){$('#picv')?.remove();const v=document.createElement('div');v.id='picv';v.style.cssText='position:fixed;inset:0;z-index:9999;background:#111;overflow:auto;-webkit-overflow-scrolling:touch';
+ v.innerHTML=`<div style="position:sticky;top:0;left:0;display:flex;justify-content:flex-end;padding:8px;z-index:1"><button type="button" aria-label="Kapat" style="width:44px;height:44px;border-radius:22px;border:0;background:#fff;color:#111;font-size:26px;line-height:1;box-shadow:0 2px 8px #0006">×</button></div><div class="pv" style="width:100%;padding:0 4px 24px">${srcs.map(u=>`<img src="${u}" alt="" style="display:block;width:100%;height:auto;margin:0 auto 8px;background:#fff">`).join('')}</div>`;
+ v.querySelector('button').onclick=()=>history.back();const pv=v.querySelector('.pv');pv.onclick=()=>{const z=pv.style.width==='100%';pv.style.width=z?'240%':'100%'};
+ document.body.append(v);history.pushState({picv:1},'')}
+// Android geri tuşu: önce açık görsel / pencere (menü dahil) kapanır, sonra bir önceki sayfaya döner
+window.addEventListener('popstate',e=>{if($('#picv')){$('#picv').remove();return}if($('#ov')?.innerHTML){close();return}if(e.state&&(e.state.ov||e.state.picv))history.back()});
+async function pdfPages(p){const pdfImgs=window.__pdfImgs||(window.__pdfImgs={});let L=pdfImgs[p];if(!L){L=pdfImgs[p]=(async()=>{const lib=await loadLib('pdfjs','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','pdfjsLib');lib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const doc=await lib.getDocument(await newsUrl(p)).promise,out=[];for(let i=1;i<=Math.min(doc.numPages,8);i++){const pg=await doc.getPage(i),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(3,Math.max(1.5,1600/v0.width))}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:v}).promise;out.push(c.toDataURL('image/jpeg',.88))}return out})();L.catch(()=>{delete pdfImgs[p]})}return L}
+async function newsPdf(el,p){const imgs=await pdfPages(p);el.innerHTML=imgs.map(u=>`<img class="ph" src="${u}" alt="" style="max-height:none;width:100%;cursor:zoom-in;margin-bottom:6px" data-act="newsopen" data-p="${esc(p)}">`).join('')}
+// Yemek listesi PDF'inden gün gün menü: tarih hücrelerinin altındaki satırlar o güne yazılır
+async function menuParse(src){const lib=await loadLib('pdfjs','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','pdfjsLib');lib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+ const doc=await lib.getDocument(src).promise,out={};
+ for(let pn=1;pn<=Math.min(doc.numPages,4);pn++){const tc=await (await doc.getPage(pn)).getTextContent();
+  const it=tc.items.filter(t=>t.str&&t.str.trim()).map(t=>({s:t.str.trim(),x:t.transform[4]+(t.width||0)/2,y:t.transform[5]}));
+  const ds=it.map(t=>{const m=t.s.match(/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})$/);return m?{...t,day:`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}:null}).filter(Boolean);if(!ds.length)continue;
+  const near=(a,b)=>Math.abs(a-b);
+  for(const d of ds){const others=ds.filter(o=>o!==d),
+    colW=Math.min(...others.filter(o=>near(o.y,d.y)<4).map(o=>near(o.x,d.x)),400)/2,
+    below=others.filter(o=>near(o.x,d.x)<colW&&o.y<d.y-4).map(o=>o.y),yEnd=below.length?Math.max(...below):-1e9;
+   const cell=it.filter(t=>t!==d&&near(t.x,d.x)<colW&&t.y<d.y-1&&t.y>yEnd+1&&!/^(PAZARTES[İI]|SALI|[ÇC]AR[ŞS]AMBA|PER[ŞS]EMBE|CUMA|CUMARTES[İI]|PAZAR)$/i.test(t.s));
+   const rows=[];cell.sort((a,b)=>b.y-a.y||a.x-b.x).forEach(t=>{const r=rows.find(r=>near(r.y,t.y)<2.5);r?r.s.push(t.s):rows.push({y:t.y,s:[t.s]})});
+   const items=rows.map(r=>r.s.join(' ').replace(/\s+/g,' ').trim()).filter(Boolean).map(s=>{const l=s.toLocaleLowerCase('tr');return l.charAt(0).toLocaleUpperCase('tr')+l.slice(1)});
+   if(items.length)out[d.day]=items.join(', ')}}
+ // Yazım hatası: ayın çoğunluğundan farklı yıl yazılmış tarih (örn. 18.12.2024) çoğunluğun yılına çekilir
+ const cnt={};Object.keys(out).forEach(k=>cnt[k.slice(0,7)]=(cnt[k.slice(0,7)]||0)+1);const ym=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0]?.[0];
+ const fix={};Object.entries(out).forEach(([k,v])=>{const k2=ym&&k.slice(5,7)===ym.slice(5,7)&&k.slice(0,4)!==ym.slice(0,4)?ym.slice(0,4)+k.slice(4):k;if(!fix[k2])fix[k2]=v});
+ return Object.entries(fix).map(([day,items])=>({day,items})).sort((a,b)=>a.day<b.day?-1:1)}
+async function menuSave(src,annId){const L=await menuParse(src);if(!L.length)return 0;must(await sb.from('menu_days').upsert(L.map(r=>({...r,ann_id:annId,updated_at:new Date().toISOString()}))));return L.length}
 async function newsUrl(p,dl){const{data,error}=await sb.storage.from('duyurular').createSignedUrl(p,600,dl?{download:dl}:undefined);if(error)throw new Error(trErr(error.message));return data.signedUrl}
 Object.assign(A,{newsdlg(d){newsDlg(d.id||null,d.k)},
  async newssave(d){const a=d.id?((D.news&&D.news.list)||[]).find(x=>x.id===d.id):null,title=val('nt');if(!title)throw new Error('Başlık yazın');
@@ -1918,9 +1944,10 @@ Object.assign(A,{newsdlg(d){newsDlg(d.id||null,d.k)},
    must(await sb.storage.from('duyurular').upload(p,f,{contentType:f.type||'application/octet-stream'}));Object.assign(row,{file_path:p,file_name:f.name,file_type:t});if(a?.file_path)sb.storage.from('duyurular').remove([a.file_path]).catch(()=>{})}
   else if(a&&val('nfx')){Object.assign(row,{file_path:null,file_name:null,file_type:null});sb.storage.from('duyurular').remove([a.file_path]).catch(()=>{})}
   let id=a?.id;if(a)must(await sb.from('announcements').update(row).eq('id',a.id));else id=must(await sb.from('announcements').insert(row).select('id').single()).id;
-  const notify=!a&&val('nn');close();drop('news');render();if(notify){const n=await rpc('announce',{p_id:id});toast('Duyuru yayınlandı',n+' kişiye bildirim gönderildi')}else toast(a?'Duyuru güncellendi':'Duyuru yayınlandı')},
+  let mn=-1;if(f&&row.kind==='yemek'&&row.file_type==='pdf'){try{mn=await menuSave({data:new Uint8Array(await f.arrayBuffer())},id)}catch{mn=0}}
+  const notify=!a&&val('nn');close();drop('news');render();if(mn>=0)setTimeout(()=>toast(mn?'Yemek listesi okundu':'Yemek listesi günlere ayrılamadı',mn?mn+' günün menüsü kaydedildi; hafta içi her gün 10:30\'da bildirim gider':'Günlük 10:30 bildirimi için PDF\'teki tarihler okunamadı'),2500);if(notify){const n=await rpc('announce',{p_id:id});toast('Duyuru yayınlandı',n+' kişiye bildirim gönderildi')}else toast(a?'Duyuru güncellendi':'Duyuru yayınlandı')},
  async newsdel(d){const a=((D.news&&D.news.list)||[]).find(x=>x.id===d.id);if(!a||!confirm('"'+a.title+'" duyurusu silinsin mi? Bu işlem geri alınamaz.'))return;must(await sb.from('announcements').delete().eq('id',a.id));if(a.file_path)sb.storage.from('duyurular').remove([a.file_path]).catch(()=>{});drop('news');render();toast('Duyuru silindi')},
- async newsopen(d){const w=window.open('about:blank','_blank');try{const u=await newsUrl(d.p);if(w)w.location=u;else location.href=u}catch(e){w&&w.close();throw e}},
+ async newsopen(d){if(/\.pdf$/i.test(d.p)){picView(await pdfPages(d.p));return}if(/\.(jpe?g|png|gif|webp|heic|bmp)$/i.test(d.p)){picView([await newsUrl(d.p)]);return}const w=window.open('about:blank','_blank');try{const u=await newsUrl(d.p);if(w)w.location=u;else location.href=u}catch(e){w&&w.close();throw e}},
  async newsdl(d){const u=await newsUrl(d.p,d.n);const x=document.createElement('a');x.href=u;x.download=d.n;document.body.append(x);x.click();x.remove()}});
 Object.assign(A,{
  eqt(d){ui.eqt=d.k;ui.eqsel=new Set();render()},
