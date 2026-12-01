@@ -1312,7 +1312,7 @@ function projeYokCard(){if(!(S.settings?.proje_board||[]).includes(S.me?.id))ret
  ${gc.length?`<div style="padding:0 16px 10px"><b style="color:var(--warn)">Geç gelenler</b><br><small>${gc.map(x=>esc(x.ad)+' '+esc(x.saat)).join(' · ')}</small></div>`:''}
  ${iz.length?`<div style="padding:0 16px 12px"><b>İzinli / raporlu</b><br><small>${iz.map(x=>esc(x.ad)+' ('+esc(x.saat)+')').join(' · ')}</small></div>`:''}</div>`}
 {const H=PAGE.home,B=PAGE.boss;PAGE.home=()=>projeYokCard()+H();PAGE.boss=()=>projeYokCard()+B()}
-A.pyokref=()=>{delete D['pyok:'+TODAY];render()};
+setTimeout(()=>{A.pyokref=()=>{delete D['pyok:'+TODAY];render()}});
 async function qrScan(){
  if(!navigator.mediaDevices?.getUserMedia)throw new Error('Bu tarayıcı kamerayı desteklemiyor. Telefonun kendi kamerasıyla okutun');
  dlg('QR okut','Kodu çerçevenin içine getirin',`<div style="position:relative;background:#000;border-radius:10px;overflow:hidden;aspect-ratio:1/1;max-width:420px;margin:0 auto"><video id="qrv" playsinline muted autoplay style="width:100%;height:100%;object-fit:cover"></video><div style="position:absolute;inset:14%;border:3px solid rgba(255,255,255,.85);border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.25)"></div></div><p id="qrm" style="text-align:center;color:var(--ink3);margin:10px 0 0">Kamera açılıyor… İzin sorulursa “İzin ver” deyin.</p>`,`<button class="btn" data-act="close">Kapat</button>`);
