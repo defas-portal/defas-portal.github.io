@@ -2285,7 +2285,8 @@ const RENT_CAT=[['Manlift (makaslı)',['6 m','8 m','10 m','12 m','14 m','16 m','
  ['Hiyap (kamyon üstü vinç)',['5 ton·m','8 ton·m','12 ton·m','18 ton·m','25 ton·m','33 ton·m','45 ton·m']],['Örümcek / paletli mini vinç',['3 ton','5 ton','8 ton']],['Jeneratör',['20 kVA','40 kVA','60 kVA','100 kVA','150 kVA','250 kVA','500 kVA']],
  ['Kompresör',['5 m³/dk','10 m³/dk','12 m³/dk','20 m³/dk']],['Kaynak makinesi',['400 A','500 A','Dizel kaynak jeneratörü']],['İskele',['Metrekare / yükseklik yazın']],['Diğer',[]]];
 const RENT_ST={talep:['warn','Talep'],kirada:['info','Kirada'],iade:['ok','İade edildi'],iptal:['gray','İptal']};
-const rentRole=()=>{const s=S.settings||{},me=S.me?.id;return (s.rent_admin||[]).includes(me)?'admin':(s.rent_req||[]).includes(me)?'req':S.me?.role==='gm'?'view':null};
+// Çalışma listesi kapalıyken sadece genel müdürler (Berkay, Cenk, Bener, Harun); açılınca listedeki 10 kişi
+const rentRole=()=>{const s=S.settings||{},me=S.me?.id;if(!s.worklist_on&&S.me?.role!=='gm')return null;return (s.rent_admin||[]).includes(me)?'admin':(s.rent_req||[]).includes(me)?'req':S.me?.role==='gm'?'view':null};
 const loadRent=async()=>{const L=await all(()=>sb.from('rentals').select('*').order('requested_at',{ascending:false}).limit(500));D.rentN=(L||[]).filter(x=>x.status==='talep').length;return L||[]};
 const rentLbl=x=>`${x.category}${x.spec?' '+x.spec:''}${x.qty>1?' ×'+x.qty:''}`;
 const rentDays=x=>x.start_date?diff(x.returned_at||TODAY,x.start_date)+1:0;
