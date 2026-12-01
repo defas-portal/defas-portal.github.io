@@ -119,9 +119,10 @@ function navs(){const L=[],sec=t=>L.push(['§',t]),me=S.me.id,mg=isMgr(),apN=job
  if(hr.length){sec('Personel ve puantaj');L.push(...hr)}
  if(FEATURES.equip&&can('depo')){sec('Depo ve zimmet');L.push(['equip','Ekipmanlar','folder'])}
  if(can('proje')&&(WLON()||S.me.role==='gm')){sec('Proje');L.push(['plist','Çalışma listesi','folder',D.planN||''])}
+ if(rentRole()){sec('Kiralama');L.push(['rent','Kiralık ekipmanlar','folder',rentRole()==='admin'?(D.rentN||''):''])}
  if(can('ayar')||canQr()){sec('Sistem');if(can('ayar'))L.push(['settings','Ayarlar','gear']);if(canQr())L.push(['qrsites','QR noktaları','check']);if(S.me.role==='gm')L.push(['perms','Yetki ekranı','shield'])}
  // Grubunda işaretli olmayan sekmeler gizlenir; onayı bekleyen işi olan kişi İş onayını yine görür
- const F=L.filter(x=>x[0]==='§'||x[0]==='perms'||tabOk(x[0])||(x[0]==='japp'&&apN));
+ const F=L.filter(x=>x[0]==='§'||x[0]==='perms'||x[0]==='rent'||tabOk(x[0])||(x[0]==='japp'&&apN));
  return F.filter((x,i)=>x[0]!=='§'||(F[i+1]&&F[i+1][0]!=='§'))}
 const navItems=()=>navs().filter(x=>x[0]!=='§');
 // Kenar menüsü ağaç: bölüm başlığına basınca altındaki sekmeler açılır; açık sekmenin bölümü hep açıktır
@@ -329,7 +330,7 @@ function docPill(t,d,p){if(!d)return reqFor(t,p||S.me)?pill(['bad','Eksik']):pil
 
 /* YOKLAMA */
 PAGE.today=()=>{const B=need('board:'+TODAY,()=>rpc('today_board',{d:TODAY}));if(B===undefined)return loading();
- const dep=ui.tdep||'',L=(B||[]).filter(x=>!dep||x.dept===dep),kind=x=>x.first_in?'in':x.projects?'site':['Y','R','U','M'].includes(x.code)?'leave':'out';
+ const dep=ui.tdep||'',L=(B||[]).filter(x=>!dep||x.dept===dep),kind=x=>x.first_in?'in':x.projects?'site':['Y','R','U','M','P'].includes(x.code)?'leave':'out';
  const G={out:L.filter(x=>kind(x)==='out'),in:L.filter(x=>kind(x)==='in'),site:L.filter(x=>kind(x)==='site'),leave:L.filter(x=>kind(x)==='leave')},deps=[...new Set((B||[]).map(x=>x.dept))];
  const row=x=>`<div class="row"><span class="av" style="background:${kind(x)==='out'?'var(--bad)':kind(x)==='in'?'var(--ok)':'var(--blue)'}">${init(x.full_name)}</span><span class="t"><b>${esc(x.full_name)}</b><small>${esc(x.dept)}${x.position?' · '+esc(x.position):''}${x.manager_id?' · Yönetici: '+esc(nm(x.manager_id)):''}</small></span>${kind(x)==='in'?pill(['ok',`${tm(x.first_in)}${x.last_out?' - '+tm(x.last_out):''}`]):kind(x)==='site'?pill(['info','Sahada · '+x.projects]):kind(x)==='leave'?pill(CODES[x.code]):pill(['bad','Giriş yok'])}</div>`;
  const sec=(t,k,c)=>G[k].length?`<div class="card"><div class="h"><h2>${t}</h2><span class="pill ${c}">${G[k].length}</span></div>${G[k].map(row).join('')}</div>`:'';
@@ -459,11 +460,11 @@ PAGE.boss=()=>{const m=ymOf(TODAY),me=S.me.id,B=need('board:'+TODAY,()=>rpc('tod
  if([B,PH,F,A].some(x=>x===undefined))return loading();
  const stat=(l,v,s,go,c)=>`<button class="card stat" data-go="${go}"${c?` style="border-color:var(--${c})"`:''}><small>${l}</small><b${c?` style="color:var(--${c})"`:''}>${v}</b><span>${s}</span></button>`;
  // Bugün
- const Bd=B||[],kind=x=>x.first_in?'in':x.projects?'site':['Y','R','U','M'].includes(x.code)?'leave':'out',cnt=k=>Bd.filter(x=>kind(x)===k).length,wd=wdOf(TODAY),tol=S.settings?.late_tolerance??15;
+ const Bd=B||[],kind=x=>x.first_in?'in':x.projects?'site':['Y','R','U','M','P'].includes(x.code)?'leave':'out',cnt=k=>Bd.filter(x=>kind(x)===k).length,wd=wdOf(TODAY),tol=S.settings?.late_tolerance??15;
  const late=wd?.start_time?Bd.filter(x=>x.first_in&&tmin(tm(x.first_in))>tmin(wd.start_time)+tol):[],blocked=S.people.filter(p=>p.status==='aktif'&&p.block).length;
  // Onaylar
  const myF=(F||[]).filter(r=>myTurn(r,me)),allF=(F||[]).filter(r=>r.status==='onayda'),jA=jobApprovals();
- const ap=[[myF.length,'form onayınızı bekliyor','forms'],[(RG||[]).length,'üyelik başvurusu onay bekliyor','people'],[(PD||[]).length,'yüklenen belge İK kontrolü bekliyor','expiry'],[jA.length,'bakım işi onay bekliyor','japp'],[allF.length-myF.length,'form başka onaycılarda bekliyor','forms']].filter(x=>x[0]>0);
+ const ap=[[myF.length,'form onayınızı bekliyor','forms'],[(RG||[]).length,'üyelik başvurusu onay bekliyor','people'],[(PD||[]).length,'yüklenen belge İK kontrolü bekliyor','expiry'],[jA.length,'bakım işi onay bekliyor','japp'],[rentPend(),'kiralama talebi bekliyor','rent'],[allF.length-myF.length,'form başka onaycılarda bekliyor','forms']].filter(x=>x[0]>0);
  // Uyarılar
  const th=S.settings?.missing_days||3,stk=(ST||[]).filter(s=>s.days>=th),lt=(O||[]).filter(lateO),ex=(X||[]),tName=id=>S.docTypes.find(t=>t.id===id)?.name||'Belge';
  const al=[[stk.length,`kişi ${th}+ iş günüdür kart basmıyor`,'today','bad'],[blocked,'kişi belge eksiği / süresi yüzünden çalışamaz','people','bad'],[ex.filter(d=>d.expiry_date<TODAY).length,'belgenin süresi dolmuş','expiry','bad'],[ex.filter(d=>d.expiry_date>=TODAY).length,'belge 30 gün içinde doluyor','expiry','warn'],[lt.length,'bakım işi gecikmiş','jpanel','warn'],[MO||0,'e-posta gönderilemedi (Ayarlar > E-posta)','settings','bad']].filter(x=>x[0]>0);
@@ -472,13 +473,16 @@ PAGE.boss=()=>{const m=ymOf(TODAY),me=S.me.id,B=need('board:'+TODAY,()=>rpc('tod
  const pRow=p=>{const c=p.pct==null?'blue':p.pct>=100?'bad':p.pct>=80?'warn':'ok';return`<div style="padding:9px 16px;border-top:1px solid var(--line)" title="${esc(p.name||'')}"><div class="tools" style="margin:0"><b class="grow">${esc(p.code)}</b><span style="text-align:right;white-space:nowrap">${p.target_hours?`<b style="color:var(--${c})">%${p.pct}</b>`:`<small style="color:var(--ink3)">${n1(p.total_hours)} sa</small>`}</span></div></div>`};
  // Bu ay
  const Am=A||[],hrs=k=>Math.round(Am.reduce((s,a)=>s+(+a[k]||0),0)/60),dc=c=>Am.filter(a=>a.code===c).length;
- return`<div class="tools noprint"><span class="grow" style="color:var(--ink2)">${esc(trDL(TODAY))}</span><button class="btn" data-act="bossref">Yenile</button></div>
- <h3 class="lg">Bugün</h3><div class="grid g4">${stat('İçeride / sahada',cnt('in')+cnt('site'),`${S.people.filter(p=>p.status==='aktif').length} aktif personelden`,'today')}${stat('Giriş yok',cnt('out'),'İzinli olmayan, kart basmayan','today',cnt('out')?'bad':'')}${stat('İzinli / raporlu',cnt('leave'),'Yıllık, rapor, ücretsiz, mazeret','today')}${stat('Geç gelen',late.length,wd?.start_time?`${hh(wd.start_time)} + ${tol} dk sonrası`:'Bugün iş günü değil','today',late.length?'warn':'')}</div>
- <div class="grid g2"><div class="card"><div class="h"><h2>Bekleyen onaylar</h2><span class="pill ${ap.length?'warn':'ok'}">${ap.reduce((s,x)=>s+x[0],0)}</span></div>${ap.map(([n,t,g])=>`<button class="row" data-go="${g}"><span class="t"><b>${n} ${t}</b></span><span class="pill gray">Aç</span></button>`).join('')||'<div class="empty">Bekleyen onay yok</div>'}</div>
- <div class="card"><div class="h"><h2>Uyarılar</h2><span class="pill ${al.length?'bad':'ok'}">${al.length?al.length+' konu':'Sorun yok'}</span></div>${al.map(([n,t,g,c])=>`<button class="row" data-go="${g}"><span class="t"><b style="color:var(--${c})">${n} ${t}</b></span><span class="pill gray">Aç</span></button>`).join('')||'<div class="empty">Dikkat gerektiren bir şey yok</div>'}</div></div>
- <h3 class="lg">Projeler</h3><div class="grid g4">${stat('Devam eden proje',act.length,'Çalışma listesindeki açık kodlar','plist')}${stat('Toplam adam-saat',n1(tot),'Mesai + 1,5 × fazla mesai','plist')}${stat('Hedefe yaklaşan',near,'%80 – %99','plist',near?'warn':'')}${stat('Hedefi aşan',over,'%100 ve üzeri','plist',over?'bad':'')}</div>
- <div class="card"><div class="h"><h2>Devam eden projeler</h2><small style="color:var(--ink3)">Hedefe en yakın olan en üstte</small></div>${act.slice(0,12).map(pRow).join('')||'<div class="empty">Devam eden proje yok</div>'}${act.length>12?`<button class="row" data-go="plist"><span class="t"><b>Tümünü gör (${act.length})</b></span></button>`:''}</div>
- <h3 class="lg">${esc(trM(m))}</h3><div class="grid g4">${stat('Normal çalışma',hrs('normal_min')+' sa','Puantajdan','puantaj')}${stat('Fazla mesai',hrs('ot_min')+' sa','Hafta içi','puantaj')}${stat('Tatil çalışması',hrs('hol_min')+' sa','Hafta sonu / resmi tatil','puantaj')}${stat('Devamsız gün',dc('D'),`Rapor ${dc('R')} · ücretsiz izin ${dc('U')} gün`,'puantaj',dc('D')?'bad':'')}</div>`};
+ // Sade görünüm (01.12.2026): koyu üst şerit + "Bakmanız gerekenler" + ilk 5 proje + bu ay tek satır
+ const nmP=(S.me.full_name||'').trim().split(/\s+/),hi=new Date().getHours(),greet=hi<12?'Günaydın':hi<18?'İyi günler':'İyi akşamlar',nmF=nmP.length>1?nmP.slice(0,-1).join(' '):nmP[0];
+ const k=(l,v,go,c)=>`<button data-go="${go}" style="all:unset;cursor:pointer;background:#1d232d;border-radius:10px;padding:9px 4px;text-align:center"><b style="display:block;font-size:22px;line-height:1.1;${c?'color:'+c:''}">${v}</b><small style="font-size:11px;color:#c3cad6">${l}</small></button>`;
+ const todo=[...al.map(([n,t,g,c])=>[n,t,g,c]),...ap.map(([n,t,g])=>[n,t,g,'blue'])],pc=PH?act.length:0;
+ return`<div class="card pad" style="background:#12161d;color:#fff;border:0"><div style="display:flex;align-items:center;gap:8px"><small style="color:#aab3c2;flex:1">${esc(trDL(TODAY))}</small><button class="noprint" data-act="bossref" aria-label="Yenile" title="Yenile" style="all:unset;cursor:pointer;color:#aab3c2;font-size:18px;padding:2px 6px">↻</button></div>
+  <div style="font-size:21px;font-weight:800;margin:2px 0 12px">${greet}, ${esc(nmF)}</div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${k('İçeride',cnt('in')+cnt('site'),'today')}${k('Gelmedi',cnt('out'),'today',cnt('out')?'#ff8a8a':'')}${k('İzinli',cnt('leave'),'today')}${k('Geç',late.length,'today',late.length?'#ffc46b':'')}</div></div>
+ ${todo.length?`<div class="card"><div class="h"><h2>Bakmanız gerekenler</h2><span class="pill ${al.some(x=>x[3]==='bad')?'bad':'warn'}">${todo.length}</span></div>${todo.map(([n,t,g,c])=>`<button class="row" data-go="${g}"><span class="t"><b><i style="display:inline-block;width:8px;height:8px;border-radius:8px;margin-right:8px;background:var(--${c})"></i>${n} ${t}</b></span><span style="color:var(--ink3)">›</span></button>`).join('')}</div>`:''}
+ <div class="card"><div class="h"><h2>Devam eden projeler</h2><span class="pill gray">${pc}</span></div>${act.slice(0,5).map(pRow).join('')||'<div class="empty">Devam eden proje yok</div>'}${act.length>5?`<button class="row" data-go="plist" style="justify-content:center"><b style="color:var(--blue)">Tümünü gör (${act.length}) ›</b></button>`:''}</div>
+ <button class="card pad" data-go="puantaj" style="display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;width:100%;text-align:left;font-size:14px;color:var(--ink2)"><span><b style="color:var(--ink)">${esc(trM(m))}:</b> ${hrs('normal_min')} sa normal</span><span>${hrs('ot_min')} sa fazla mesai</span><span${dc('D')?' style="color:var(--bad)"':''}>${dc('D')} devamsız gün</span></button>`};
 const loadDayEntries=d=>all(()=>sb.from('work_entries').select('*').eq('day',d).order('employee_name'));
 const n1=x=>(Math.round((+x||0)*100)/100).toLocaleString('tr-TR');
 const isBeyaz=p=>/beyaz/i.test(p.emp_group||'');
@@ -1662,6 +1666,7 @@ document.addEventListener('input',e=>{const t=e.target,k=t.dataset.in;
 document.addEventListener('change',async e=>{const t=e.target,ds=t.dataset;try{
  if(ds.wx){wlCnt();return}
  if(ds.fmf){ui.fm[ds.fmf]=t.type==='checkbox'?t.checked:t.value;return render()}
+ if(ds.rcat){const s=$('#ov [name="rq_s"]');if(s){const o=(RENT_CAT.find(x=>x[0]===t.value)||[0,[]])[1];s.innerHTML=(o.length?'<option value="">Seçin</option>':'<option value="">Ek bilgiye yazın</option>')+o.map(v=>`<option>${esc(v)}</option>`).join('')}return}
  if(ds.knone){const b=$('#kbox');if(b)b.style.display=t.checked?'none':'';return}
  if(ds.nopunch){try{await rpc('set_no_punch',{p_emp:ds.nopunch,p_on:t.checked});const E=(D.emps||[]).find(x=>x.id===ds.nopunch);if(E)E.no_punch=t.checked;toast(t.checked?'Kart basmaz olarak işaretlendi':'Kart basmaz işareti kaldırıldı',t.checked?'Puantajı her iş günü çalışma takvimine göre kendiliğinden dolar':'')}catch(x){t.checked=!t.checked;throw x}return}
  if(ds.pctl){await rpc('set_punch_controller',{p_code:ds.pctl,p_emp:t.value||null});toast('Punch kontrol eden güncellendi');return projDlg(ds.pctl)}
@@ -2272,6 +2277,58 @@ Object.assign(A,{
   const late=f.day===TODAY&&new Date()>new Date(TODAY+'T16:30:00+03:00');toast(`${n} kişiye ${f.night?'gece çalışması':'fazla mesai'} izni verildi`,f.night?`${trD(add(f.day,1))} günü ücretli izinli sayılacaklar`:late?'16:30 geçtiği için İK\'ya yemek bildirimi gitmez':(WLON()?'Çalışma listesine plan olarak düştü, ':'')+'İK\'ya mesai yemeği için bildirildi')},
  async fmdel(d){const f=ui.fm;if(!confirm(`${nm(d.id)} bu günün fazla mesai listesinden çıkarılsın mı? Mesai bitişinden sonra QR okutamaz.`))return;await rpc('ot_permit_del',{p_day:f.day,p_emp:d.id});delete D['fmp:'+f.day];render();toast('Listeden çıkarıldı')},
  async mealok(){if(!confirm('Mesai yemeği söylendi mi? Onaylayınca proje yöneticilerine ve mesaiye kalan personele bildirim gider.'))return;const n=await rpc('ot_meal_confirm',{p_day:TODAY});delete D.meal;delete D['fmm:'+TODAY];render();toast('Mesai yemeği onaylandı',n+' kişiye ve proje yöneticilerine bildirim gitti')}});
+/* KİRALIK EKİPMAN (01.12.2026)
+   Talep: settings.rent_req (Cenk, Bener, Yalçın, Emil, Mert, Ahmet Yazıcı, Harun, Zekeriya, Berkay, Veli) → Berkay + Veli'ye bildirim.
+   Kiralama formu ve iade: settings.rent_admin (Berkay, Veli). GM'ler görüntüler. Projede kirada ekipman varken proje kapatılamaz (DB). */
+const RENT_CAT=[['Manlift (makaslı)',['6 m','8 m','10 m','12 m','14 m','16 m','18 m']],['Manlift (eklemli)',['12 m','16 m','20 m','26 m','28 m','32 m','41 m']],['Manlift (teleskopik)',['20 m','26 m','28 m','41 m','43 m','58 m']],['Örümcek platform',['13 m','17 m','23 m','33 m']],
+ ['Forklift',['1,5 ton','2,5 ton','3 ton','3,5 ton','5 ton','7 ton','10 ton','16 ton']],['Telehandler (teleskopik yükleyici)',['7 m · 3 ton','14 m · 4 ton','17 m · 4 ton','18 m döner']],['Mobil vinç',['25 ton','40 ton','50 ton','60 ton','80 ton','100 ton','160 ton','220 ton','300 ton']],
+ ['Hiyap (kamyon üstü vinç)',['5 ton·m','8 ton·m','12 ton·m','18 ton·m','25 ton·m','33 ton·m','45 ton·m']],['Örümcek / paletli mini vinç',['3 ton','5 ton','8 ton']],['Jeneratör',['20 kVA','40 kVA','60 kVA','100 kVA','150 kVA','250 kVA','500 kVA']],
+ ['Kompresör',['5 m³/dk','10 m³/dk','12 m³/dk','20 m³/dk']],['Kaynak makinesi',['400 A','500 A','Dizel kaynak jeneratörü']],['İskele',['Metrekare / yükseklik yazın']],['Diğer',[]]];
+const RENT_ST={talep:['warn','Talep'],kirada:['info','Kirada'],iade:['ok','İade edildi'],iptal:['gray','İptal']};
+const rentRole=()=>{const s=S.settings||{},me=S.me?.id;return (s.rent_admin||[]).includes(me)?'admin':(s.rent_req||[]).includes(me)?'req':S.me?.role==='gm'?'view':null};
+const loadRent=async()=>{const L=await all(()=>sb.from('rentals').select('*').order('requested_at',{ascending:false}).limit(500));D.rentN=(L||[]).filter(x=>x.status==='talep').length;return L||[]};
+const rentLbl=x=>`${x.category}${x.spec?' '+x.spec:''}${x.qty>1?' ×'+x.qty:''}`;
+const rentDays=x=>x.start_date?diff(x.returned_at||TODAY,x.start_date)+1:0;
+PAGE.rent=()=>{const L=need('rent',loadRent),rr=rentRole();if(L===undefined)return loading();const f=ui.rentF||(ui.rentF=L.some(x=>x.status==='talep')?'talep':'kirada');
+ const n=k=>L.filter(x=>k==='gecmis'?['iade','iptal'].includes(x.status):x.status===k).length,V=L.filter(x=>f==='gecmis'?['iade','iptal'].includes(x.status):x.status===f);
+ const sub=x=>x.status==='talep'?`${esc(nm(x.requested_by)||'')} · ${esc(dmy(x.requested_at.slice(0,10)))}${x.need_from?' · '+esc(dmy(x.need_from))+' itibarıyla':''}${x.need_for?' · '+esc(x.need_for):''}`
+  :x.status==='kirada'?`${esc(x.supplier||'')} · ${esc(dmy(x.start_date))}${x.end_date?' – '+esc(dmy(x.end_date)):''} · ${rentDays(x)}. gün`
+  :x.status==='iade'?`${esc(x.supplier||'')} · ${esc(dmy(x.start_date))} – ${esc(dmy(x.returned_at))} · ${rentDays(x)} gün`:`İptal${x.cancel_note?' · '+esc(x.cancel_note):''}`;
+ const late=x=>x.status==='kirada'&&x.end_date&&x.end_date<TODAY;
+ return`<div class="tools">${['admin','req'].includes(rr)?`<button class="btn p" data-act="rentnew">${ic('plus',18)}Kiralama talebi aç</button>`:''}<span class="grow"></span><div class="seg">${[['talep','Talepler'],['kirada','Kirada'],['gecmis','Geçmiş']].map(([k,t])=>`<button class="${f===k?'on':''}" data-act="rentf" data-k="${k}">${t} (${n(k)})</button>`).join('')}</div></div>
+ <div class="card">${V.map(x=>`<button class="row" data-act="rentdlg" data-id="${x.id}"><span class="t"><b>${esc(x.project_code)} · ${esc(rentLbl(x))}</b><small>${sub(x)}</small></span>${late(x)?pill(['bad','Süresi doldu']):pill(RENT_ST[x.status])}</button>`).join('')||`<div class="empty">${f==='talep'?'Bekleyen kiralama talebi yok':f==='kirada'?'Şu an kirada ekipman yok':'Kayıt yok'}</div>`}</div>
+ <div class="sample">Talep edenler: proje ve genel müdürler. Talep Berkay ve Veli'ye bildirim olarak gider; kiralayınca formu doldururlar ve kayıt projeye bağlanır. Projede kirada ekipman varken proje "Tamamlandı" ya da "Fatura kesildi" yapılamaz. Süresi dolan kiralamalar her sabah satın almaya hatırlatılır.</div>`};
+function rentNew(){const P=(S.projects||[]).filter(p=>p.active&&!p.special&&p.status==='DEVAM EDİYOR').sort((a,b)=>a.code.localeCompare(b.code));ui.modal=[rentNew];
+ dlg('Kiralama talebi','Satın almaya (Berkay, Veli) gider',`<label class="f">Proje<select class="inp" name="rq_p">${opts(P.map(p=>[p.code,p.code+(p.name?' · '+p.name:'')]),'','Proje seçin')}</select></label>
+ <div class="two"><label class="f">Ekipman<select class="inp" name="rq_c" data-rcat="1">${opts(RENT_CAT.map(c=>[c[0],c[0]]),'','Seçin')}</select></label><label class="f">Kapasite / yükseklik<select class="inp" name="rq_s"><option value="">Önce ekipmanı seçin</option></select></label></div>
+ <label class="f">Ek bilgi (isteğe bağlı)<input class="inp" name="rq_x" placeholder="ör. elektrikli, iç mekân, operatörlü, dizel"></label>
+ <div class="two"><label class="f">Adet<input class="inp" type="number" min="1" max="50" name="rq_q" value="1"></label><label class="f">Ne zamandan itibaren<input class="inp" type="date" name="rq_d" value="${add(TODAY,1)}"></label></div>
+ <label class="f">Tahmini süre<input class="inp" name="rq_f" placeholder="ör. 1 gün, 2 hafta, 2 ay"></label>
+ <label class="f">Açıklama (isteğe bağlı)<textarea class="inp" name="rq_n" rows="2" placeholder="Nerede, ne için kullanılacak"></textarea></label>`,
+ `<button class="btn" data-act="close">Vazgeç</button><button class="btn p" data-act="rentsave">Talebi gönder</button>`)}
+function rentDlg(id){const x=(D.rent||[]).find(r=>String(r.id)===String(id));if(!x)return;const rr=rentRole(),ad=rr==='admin';ui.modal=[rentDlg,id];
+ const R=(k,v)=>v?`<div class="row" style="padding-inline:0"><span class="t"><small>${k}</small><b>${v}</b></span></div>`:'';
+ dlg(x.project_code+' · '+rentLbl(x),projName(x.project_code)||'',`${pill(RENT_ST[x.status])}${x.status==='kirada'&&x.end_date&&x.end_date<TODAY?' '+pill(['bad','Bitiş tarihi geçti']):''}
+  ${R('Talep eden',esc(nm(x.requested_by)||'')+' · '+esc(dmy(x.requested_at.slice(0,10))))}${R('İstenen tarih / süre',[x.need_from?esc(dmy(x.need_from)):'',esc(x.need_for||'')].filter(Boolean).join(' · '))}${R('Açıklama',esc(x.note||''))}
+  ${R('Kiralanan firma',esc(x.supplier||''))}${R('Kiralama tarihi',x.start_date?esc(dmy(x.start_date))+(x.end_date?' – '+esc(dmy(x.end_date)):' (bitiş belirsiz)')+` · ${rentDays(x)} gün`:'')}
+  ${R('Fiyat',x.price!=null?esc(n1(x.price))+' ₺'+(x.price_unit?' / '+esc(x.price_unit):''):'')}${R('Sözleşme / irsaliye no',esc(x.doc_no||''))}${R('Kiralama notu',esc(x.rent_note||''))}
+  ${R('İade tarihi',x.returned_at?esc(dmy(x.returned_at)):'')}${R('Kiralayan',x.rented_by?esc(nm(x.rented_by)||''):'')}
+  ${ad&&['talep','kirada'].includes(x.status)?`<h3 style="margin:14px 0 6px">${x.status==='talep'?'Kiralama formu':'Kiralama bilgilerini düzenle'}</h3>
+  <label class="f">Kiralanan firma<input class="inp" name="rf_s" value="${esc(x.supplier||'')}"></label>
+  <div class="two"><label class="f">Başlangıç<input class="inp" type="date" name="rf_a" value="${esc(x.start_date||x.need_from||TODAY)}"></label><label class="f">Planlanan bitiş (boşsa belirsiz)<input class="inp" type="date" name="rf_b" value="${esc(x.end_date||'')}"></label></div>
+  <div class="two"><label class="f">Fiyat (₺, isteğe bağlı)<input class="inp" type="number" step="0.01" name="rf_p" value="${x.price??''}"></label><label class="f">Fiyat birimi<select class="inp" name="rf_u">${opts([['günlük','Günlük'],['haftalık','Haftalık'],['aylık','Aylık'],['toplam','Toplam']],x.price_unit||'günlük')}</select></label></div>
+  <label class="f">Sözleşme / irsaliye no<input class="inp" name="rf_d" value="${esc(x.doc_no||'')}"></label><label class="f">Not<input class="inp" name="rf_n" value="${esc(x.rent_note||'')}"></label>`:''}`,
+  `${(ad||x.requested_by===S.me.id)&&x.status==='talep'?`<button class="btn" style="color:var(--bad)" data-act="rentcancel" data-id="${x.id}">Talebi iptal et</button>`:''}${ad&&x.status==='kirada'?`<button class="btn" data-act="rentret" data-id="${x.id}">İade edildi</button>`:''}<button class="btn" data-act="close">Kapat</button>${ad&&['talep','kirada'].includes(x.status)?`<button class="btn p" data-act="rentfill" data-id="${x.id}">${x.status==='talep'?'Kiralandı, kaydet':'Kaydet'}</button>`:''}`,true)}
+const rentPend=()=>rentRole()==='admin'?((need('rent',loadRent)||[]).filter(x=>x.status==='talep').length):0;
+{const H=PAGE.home;PAGE.home=()=>{const n=rentPend();return(n&&S.me.role!=='gm'?`<button class="card pad" data-go="rent" style="display:flex;gap:12px;align-items:center;text-align:left;width:100%;border-color:var(--warn)">${ic('folder',28)}<span><b>${n} kiralama talebi bekliyor</b><br><small style="color:var(--ink2)">Kiralık ekipmanlar</small></span></button>`:'')+H()}}
+Object.assign(A,{rentnew(){rentNew()},rentf(d){ui.rentF=d.k;render()},rentdlg(d){rentDlg(d.id)},
+ async rentsave(){const g=n=>val(n),c=g('rq_c'),s=g('rq_s');if(!g('rq_p'))throw new Error('Projeyi seçin');if(!c)throw new Error('Ekipmanı seçin');
+  const spec=[s,g('rq_x')].filter(Boolean).join(' · ');await rpc('rent_request',{p_code:g('rq_p'),p_cat:c,p_spec:spec||null,p_qty:Math.max(1,+g('rq_q')||1),p_from:g('rq_d')||null,p_for:g('rq_f')||null,p_note:g('rq_n')||null});
+  close();delete D.rent;ui.rentF='talep';if(S.view!=='rent')go('rent');else render();toast('Kiralama talebi gönderildi','Berkay ve Veli\'ye bildirim gitti')},
+ async rentfill(d){const g=n=>val(n),p=g('rf_p');await rpc('rent_fill',{p_id:+d.id,p_supplier:g('rf_s'),p_start:g('rf_a')||null,p_end:g('rf_b')||null,p_price:p===''?null:+p,p_unit:g('rf_u'),p_doc:g('rf_d'),p_note:g('rf_n')});close();delete D.rent;ui.rentF='kirada';render();toast('Kiralama kaydedildi','Projeye bağlandı; talep edene bildirim gitti')},
+ async rentret(d){const t=prompt('İade tarihi (GG.AA.YYYY)',dmy(TODAY));if(t===null)return;const m=String(t).trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);if(!m)throw new Error('Tarihi GG.AA.YYYY biçiminde yazın');
+  await rpc('rent_return',{p_id:+d.id,p_date:`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`});close();delete D.rent;render();toast('İade kaydedildi')},
+ async rentcancel(d){const n=prompt('İptal nedeni (isteğe bağlı)','');if(n===null)return;await rpc('rent_cancel',{p_id:+d.id,p_note:n||null});close();delete D.rent;render();toast('Talep iptal edildi')}});
 /* KVKK onay raporu (İK / GM) */
 async function kvkkRepDlg(){ui.modal=[kvkkRepDlg];dlg('KVKK onayları','Çalışan KVKK Muvafakatnamesi · '+KVKK_VER,'<div class="empty">Yükleniyor…</div>','',true);
  const R=await rpc('kvkk_report')||[];D.kvkkr=R;if(!ui.modal||ui.modal[0]!==kvkkRepDlg)return;const ok=R.filter(x=>x.accepted_at).length;
