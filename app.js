@@ -487,7 +487,8 @@ PAGE.boss=()=>{const m=ymOf(TODAY),me=S.me.id,B=need('board:'+TODAY,()=>rpc('tod
  const stat=(l,v,s,go,c)=>`<button class="card stat" data-go="${go}"${c?` style="border-color:var(--${c})"`:''}><small>${l}</small><b${c?` style="color:var(--${c})"`:''}>${v}</b><span>${s}</span></button>`;
  // Bugün
  const Bd=B||[],kind=x=>x.first_in?'in':x.projects?'site':['Y','R','U','M','P'].includes(x.code)?'leave':'out',cnt=k=>Bd.filter(x=>kind(x)===k).length,wd=wdOf(TODAY),tol=S.settings?.late_tolerance??15;
- const late=wd?.start_time?Bd.filter(x=>x.first_in&&tmin(tm(x.first_in))>tmin(wd.start_time)+tol):[],blocked=S.people.filter(p=>p.status==='aktif'&&p.block).length;
+ // Geç: şantiye QR'ının kendi başlangıç saatine göre (today_board.lim = başlangıç + tolerans), yoksa şirket saati
+ const late=Bd.filter(x=>x.first_in&&(x.lim?tmin(tm(x.first_in))>tmin(String(x.lim).slice(0,5)):wd?.start_time&&tmin(tm(x.first_in))>tmin(wd.start_time)+tol)),blocked=S.people.filter(p=>p.status==='aktif'&&p.block).length;
  // Onaylar
  const myF=(F||[]).filter(r=>myTurn(r,me)),allF=(F||[]).filter(r=>r.status==='onayda'),jA=jobApprovals();
  const ap=[[myF.length,'form onayınızı bekliyor','forms'],[(RG||[]).length,'üyelik başvurusu onay bekliyor','people'],[(PD||[]).length,'yüklenen belge İK kontrolü bekliyor','expiry'],[jA.length,'bakım işi onay bekliyor','japp'],[rentPend(),'kiralama talebi bekliyor','rent'],[allF.length-myF.length,'form başka onaycılarda bekliyor','forms']].filter(x=>x[0]>0);
