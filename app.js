@@ -1130,11 +1130,14 @@ const GUN=['PAZARTESİ','SALI','ÇARŞAMBA','PERŞEMBE','CUMA','CUMARTESİ','PAZ
 const schedMin=d=>{const w=wdOf(d),h=holOf(d);if(!w?.start_time||(h&&!h.half))return 0;const st=S.settings,sm=tmin(w.start_time);let em=tmin(w.end_time);if(h?.half)em=Math.min(em,780);return(em-sm)-Math.max(0,Math.min(em,tmin(st.break_end))-Math.max(sm,tmin(st.break_start)))-teaOv(sm,em)};
 const hnum=m=>m?Math.round(m/6)/10:'';
 // Her gün için: [gün adı, tarih, giriş, çıkış, mesai saat, izin (eksik) saat]
+// İzin/eksik saat sadece sunucu o gün gerçekten eksik (absent_min) ya da izin (leave_frac) hesapladıysa yazılır;
+// kural değişikliğinden (öğle/çay arası) önce hesaplanmış ya da elle düzeltilmiş tam günlerde sahte "0,3" çıkmasın
+function lackOf(a){return(+a.absent_min||0)>0||(+a.leave_frac||0)>0}
 function frmRows(eid,m){const A=new Map((D['att:'+m]||D['my:'+m]||[]).filter(a=>a.employee_id===eid).map(a=>[a.day,a]));
  return monthDays(m).map(d=>{const a=A.get(d),h=holOf(d),g=GUN[dow(d)-1],sc=schedMin(d);let gi='',ci='',ms='',iz='';
   if(h&&!h.half&&!a){gi='RESMİ TATİL'}
   else if(a){ms=hnum(a.ot_min+a.hol_min);
-   if(a.code==='C'||a.code==='E'){gi=a.first_in?tm(a.first_in):'';ci=a.last_out?tm(a.last_out):'EKSİK';if(a.code==='C'&&sc&&a.normal_min<sc)iz=hnum(sc-a.normal_min)}
+   if(a.code==='C'||a.code==='E'){gi=a.first_in?tm(a.first_in):'';ci=a.last_out?tm(a.last_out):'EKSİK';if(a.code==='C'&&sc&&a.normal_min<sc&&lackOf(a))iz=hnum(sc-a.normal_min)}
    else if(a.code==='S'){gi='SAHADA';ci=''}
    else{gi={Y:'YILLIK İZİN',R:'RAPORLU',U:'ÜCRETSİZ İZİN',M:'MAZERET İZNİ',D:'DEVAMSIZ',H:'HAFTA TATİLİ KESİLDİ'}[a.code];if(['U','R','D'].includes(a.code))iz=hnum(sc)}
    if(h?.half&&!ci)ci='YARIM GÜN RESMİ'}
@@ -1148,7 +1151,7 @@ const tFrac=ts=>{if(!ts)return null;const[h,mi]=tm(ts).split(':').map(Number);re
 const h2=min=>min>0?Math.round(min/60*100)/100:null;
 function frmData(eid,m){const A=new Map((D['att:'+m]||D['my:'+m]||[]).filter(a=>a.employee_id===eid).map(a=>[a.day,a]));
  return monthDays(m).map(d=>{const a=A.get(d),h=holOf(d),wk=dow(d)>5,sc=schedMin(d),r={g:GUN[dow(d)-1],d:ymdTxt(d),k:'blank',off:false};
-  if(a&&(a.code==='C'||a.code==='E')){Object.assign(r,{k:'time',ci:tFrac(a.first_in),co:a.last_out?tFrac(a.last_out):'EKSİK',e:h2(a.ot_min+a.hol_min),off:wk||(h&&!h.half)});if(a.code==='C'&&sc&&a.normal_min<sc)r.f=h2(sc-a.normal_min);if(h?.half&&!a.last_out)r.co='YARIM GÜN RESMİ'}
+  if(a&&(a.code==='C'||a.code==='E')){Object.assign(r,{k:'time',ci:tFrac(a.first_in),co:a.last_out?tFrac(a.last_out):'EKSİK',e:h2(a.ot_min+a.hol_min),off:wk||(h&&!h.half)});if(a.code==='C'&&sc&&a.normal_min<sc&&lackOf(a))r.f=h2(sc-a.normal_min);if(h?.half&&!a.last_out)r.co='YARIM GÜN RESMİ'}
   else if(a&&a.code==='S'){Object.assign(r,{k:'text',txt:'SAHADA',e:h2(a.ot_min+a.hol_min)})}
   else if(a&&a.code){const t={Y:'YILLIK İZİN',R:'RAPORLU',U:'ÜCRETSİZ İZİN',M:'MAZERET İZNİ',D:'DEVAMSIZ',H:'HAFTA TATİLİ KESİLDİ'}[a.code];if(h?.half&&a.code==='Y')Object.assign(r,{k:'half',ci:'YARIM GÜN YILLIK',co:'YARIM GÜN RESMİ'});else Object.assign(r,{k:'text',txt:t||a.code});if(['U','R','D'].includes(a.code))r.f=h2(sc)}
   else if(h&&!h.half)Object.assign(r,{k:'text',txt:'RESMİ TATİL'});
