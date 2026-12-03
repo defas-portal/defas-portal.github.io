@@ -854,12 +854,16 @@ const lvBoss=()=>!!S.me&&(S.me.role!=='w'||S.people.some(p=>p.manager_id===S.me.
 // 03.12.2026: aynı gün izin yasağı kaldırıldı; izin bugünden itibaren girilebilir.
 const lvMin=()=>TODAY,lvMinOld=()=>{if(lvBoss())return TODAY;const h=+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Istanbul',hour:'2-digit',hourCycle:'h23'}).format(new Date());return add(TODAY,h>=23?2:1)};
 const LV_LATE='Geçmiş tarihe izin girilemez. İzin en erken bugünden başlayabilir.';
+// 03.12.2026: ertesi günün izni önceki gün 18:00'den sonra (veya aynı gün) girilirse o gün devamsız sayılır (yöneticiler hariç; sunucuda leave_late)
+const trHour=()=>+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Istanbul',hour:'2-digit',hourCycle:'h23'}).format(new Date());
+const lvLate=s=>!!s&&!lvBoss()&&(s<=TODAY||(s===add(TODAY,1)&&trHour()>=18));
+const LV_LATE_MSG='Bu izin geç girildi (önceki gün 18:00\'den sonra). İzin onaylansa bile ilk gün puantajda devamsız sayılır ve o günün ücreti kesilir.';
 function newFormDlg(k){ui.modal=[newFormDlg,k];const me=S.me,LI=D['leave:'+me.id],mn=lvMin();let body='';
  if(k==='izin')body=`<label class="f">İzin türü<select class="inp" name="type">${opts(Object.entries(LEAVE),'','Seçin')}</select></label>${LI?`<div class="msg info">Kalan yıllık izin: <b>${LI.balance} gün</b>${LI.pending?` (${LI.pending} gün onay bekliyor)`:''}</div>`:''}
   <label class="f">İzin şekli<select class="inp" name="unit" data-lv="1"><option value="">Seçin</option><option value="gun">Gün (tam gün / birden fazla gün)</option><option value="saat">Saat (gün içinde birkaç saat)</option></select></label>
   <div id="lvgun" class="three" style="display:none"><label class="f">Başlangıç<input class="inp" type="date" name="start" min="${mn}" data-lv="1"></label><label class="f">Bitiş<input class="inp" type="date" name="end" min="${mn}" data-lv="1"></label><label class="f">İşbaşı tarihi<input class="inp" type="date" name="back"></label></div>
   <div id="lvsaat" class="three" style="display:none"><label class="f">Tarih<input class="inp" type="date" name="sday" min="${mn}" data-lv="1"></label><label class="f">Başlangıç saati<select class="inp" name="from" data-lv="1">${opts(Q15.map(t=>[t,t]),'','Seçin')}</select></label><label class="f">Bitiş saati<select class="inp" name="to" data-lv="1">${opts(Q15.map(t=>[t,t]),'','Seçin')}</select></label></div>
-  <div class="msg info" id="lvsum">Hesaplanıyor…</div>
+  <div class="msg info" id="lvsum">Hesaplanıyor…</div>${lvBoss()?'':`<div class="msg warn">Ertesi günün iznini en geç bugün <b>18:00</b>'e kadar girin. 18:00'den sonra veya aynı gün girilen izin onaylansa bile o gün <b>devamsız</b> sayılır ve o günün ücreti kesilir.</div>`}
   <label class="f">Açıklama<input class="inp" name="note"></label><label class="f">İzin süresince ulaşılacak telefon<input class="inp" name="phone" type="tel"></label>`;
  if(k==='avans')body=`<div class="two"><label class="f">Avans türü<select class="inp" name="sub" data-av="1"><option value="">Seçin</option><option value="maas">Maaş avansı (maaştan tek seferde kesilir)</option><option value="is">İş avansı (şirket adına yaptığım harcamanın iadesi)</option></select></label><label class="f">Tutar (TL)<input class="inp" type="number" min="1" step="0.01" name="amount" data-av="1"></label></div>
   <div id="avplan"></div><label class="f"><span id="avrl">Avans talep sebebi</span><textarea class="inp" name="reason"></textarea></label>
@@ -900,7 +904,8 @@ function leaveAmount(){if(val('unit')==='saat'){const d=val('sday'),f=tm2m(val('
  const s=val('start'),e=val('end');if(!s||!e||e<s)return{days:0};let n=0;for(let d=s;d<=e;d=add(d,1))n+=leaveFracJS(d);return{days:Math.round(n*10000)/10000}}
 function leaveCalc(){const u=val('unit'),saat=u==='saat',g=$('#lvgun'),h=$('#lvsaat'),bk=$('#ov [name="back"]'),e=val('end'),sm=$('#lvsum');if(g)g.style.display=u==='gun'?'':'none';if(h)h.style.display=saat?'':'none';
  if(!u){if(sm)sm.innerHTML='İzin şeklini seçin, sonra tarihleri girin.';return}
- if(!saat&&bk&&e&&!bk.value)bk.value=nextWork(e);const a=leaveAmount(),bos=saat?!val('sday')||!val('from')||!val('to'):!val('start')||!val('end');if(sm)sm.innerHTML=bos?'Tarih'+(saat?' ve saatleri':'leri')+' girin.':a.days>0?`Kullanılacak izin: <b>${fmtGun(a.days)} gün</b>${saat?` (${fmtGun(a.mins/60)} saat)`:''}. Hafta sonu, resmî tatil ve öğle arası sayılmaz; arife sabahı 0,5 gündür.`:'<span style="color:var(--bad)">Seçilen tarih / saatlerde çalışma süresi yok.</span>'}
+ if(!saat&&bk&&e&&!bk.value)bk.value=nextWork(e);const a=leaveAmount(),bos=saat?!val('sday')||!val('from')||!val('to'):!val('start')||!val('end');if(sm)sm.innerHTML=bos?'Tarih'+(saat?' ve saatleri':'leri')+' girin.':a.days>0?`Kullanılacak izin: <b>${fmtGun(a.days)} gün</b>${saat?` (${fmtGun(a.mins/60)} saat)`:''}. Hafta sonu, resmî tatil ve öğle arası sayılmaz; arife sabahı 0,5 gündür.`:'<span style="color:var(--bad)">Seçilen tarih / saatlerde çalışma süresi yok.</span>';
+ if(sm&&!bos&&lvLate(saat?val('sday'):val('start')))sm.innerHTML+=`<br><b style="color:var(--bad)">${LV_LATE_MSG}</b>`}
 
 async function sendForm(k){const me=S.me;let data={},sum=[['Personel',me.full_name],['Görev',me.position||me.dept]],files=[];
  if(k==='izin'){if(!val('type'))throw new Error('İzin türünü seçin');if(!val('unit'))throw new Error('İzin şeklini seçin (gün / saat)');const saat=val('unit')==='saat',x={type:val('type'),unit:saat?'saat':'gun',note:val('note'),phone:val('phone')};
@@ -911,6 +916,7 @@ async function sendForm(k){const me=S.me;let data={},sum=[['Personel',me.full_na
   if(saat&&tm2m(x.to)<=tm2m(x.from))throw new Error('İzin bitiş saati başlangıçtan sonra olmalı');
   const am=leaveAmount();x.amount=am.days;if(saat)x.hours=Math.round(am.mins/60*100)/100;if(!(x.amount>0))throw new Error('Seçilen tarih / saatlerde çalışma süresi yok (hafta sonu, tatil veya mesai dışı)');if(x.type==='diger'&&!x.note)throw new Error('Açıklama yazın');
   const LI=D['leave:'+me.id];if(x.type==='yillik'&&LI&&x.amount>LI.balance-LI.pending&&!confirm(`Talep ettiğiniz ${fmtGun(x.amount)} gün, kalan yıllık izninizden (${fmtGun(LI.balance-LI.pending)}) fazla. Yine de gönderilsin mi?`))return;
+  if(lvLate(x.start)&&!confirm(LV_LATE_MSG+' Yine de gönderilsin mi?'))return;
   if(LI)x.kalan=LI.balance;Object.assign(data,x);sum.push(['İzin türü',LEAVE[x.type]+(x.note?' · '+x.note:'')],['Kullanılacak izin',saat?`${x.from}-${x.to} (${fmtGun(x.hours)} saat = ${fmtGun(x.amount)} gün)`:fmtGun(x.amount)+' gün'],['Başlangıç',dmy(x.start)],['Bitiş',dmy(x.end)],['İşbaşı',dmy(x.back)])}
  if(k==='avans'){const a=+val('amount'),is=val('sub')==='is',fs=[...$('#ov [name="files"]').files];if(!val('sub'))throw new Error('Avans türünü seçin');if(!(a>0))throw new Error('Tutar girin');if(!val('reason'))throw new Error(is?'Harcamanın açıklamasını yazın':'Avans sebebini yazın');if(is&&!fs.length)throw new Error('İş avansı (masraf iadesi) için fiş / fatura yükleyin');
   const pay=avansPayJS(TODAY),ded=salaryDayJS(pay);Object.assign(data,{sub:is?'is':'maas',amount:a,reason:val('reason'),months:is?0:1});
