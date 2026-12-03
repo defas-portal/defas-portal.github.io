@@ -2549,4 +2549,8 @@ document.addEventListener('change',e=>{if(!e.target?.dataset?.pil)return;const s
  pushInit().then(()=>{if(S.push)render()});if(S.me&&!S.me.kiosk&&S.me.status==='aktif'&&!S.me.portal_wait)doEq();
  sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&S.me){S.me=null;render()}if(ev==='PASSWORD_RECOVERY')setTimeout(async()=>{if(!S.me)await loadBase();if(S.me){S.me.must_change_pw=true;render()}},0)});
  if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+ // Yeni sürüm yayınlanınca açık kalan uygulama kendini yeniler (pencere açık değilken veya ekrana dönünce)
+ {const cv=(document.querySelector('script[src*="app.js"]')?.src.match(/v=(\d+)/)||[])[1];let pend=false;
+  const chk=async()=>{try{if(!cv)return;const h=await (await fetch('index.html?u='+Date.now(),{cache:'no-store'})).text(),nv=(h.match(/app\.js\?v=(\d+)/)||[])[1];if(nv&&nv!==cv){pend=true;if(!ui.modal)location.reload()}}catch{}};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setInterval(()=>{if(pend&&!ui.modal)location.reload();else chk()},5*60*1000)}
 })();
