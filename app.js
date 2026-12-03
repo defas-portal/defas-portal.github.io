@@ -846,11 +846,11 @@ PAGE.forms=()=>{const F=need('forms',loadForms),me=S.me.id;if(F===undefined)retu
 
 // İzin kuralı (01.12.2026): personel izni en geç bir önceki gün 23:00'e kadar girer; bugüne / geç kalan yarına izni sadece yöneticiler girebilir.
 const lvBoss=()=>!!S.me&&(S.me.role!=='w'||S.people.some(p=>p.manager_id===S.me.id&&p.status!=='ayrildi'));
-const lvMin=()=>{if(lvBoss())return TODAY;const h=+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Istanbul',hour:'2-digit',hourCycle:'h23'}).format(new Date());return add(TODAY,h>=23?2:1)};
-const LV_LATE='Bugün için (ya da saat 23:00\'ten sonra yarın için) izin girilemez. Lütfen yöneticinize sözlü olarak başvurun.';
+// 03.12.2026: aynı gün izin yasağı kaldırıldı; izin bugünden itibaren girilebilir.
+const lvMin=()=>TODAY,lvMinOld=()=>{if(lvBoss())return TODAY;const h=+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Istanbul',hour:'2-digit',hourCycle:'h23'}).format(new Date());return add(TODAY,h>=23?2:1)};
+const LV_LATE='Geçmiş tarihe izin girilemez. İzin en erken bugünden başlayabilir.';
 function newFormDlg(k){ui.modal=[newFormDlg,k];const me=S.me,LI=D['leave:'+me.id],mn=lvMin();let body='';
  if(k==='izin')body=`<label class="f">İzin türü<select class="inp" name="type">${opts(Object.entries(LEAVE),'','Seçin')}</select></label>${LI?`<div class="msg info">Kalan yıllık izin: <b>${LI.balance} gün</b>${LI.pending?` (${LI.pending} gün onay bekliyor)`:''}</div>`:''}
-  ${lvBoss()?'':`<div class="msg warn">İzin en geç <b>bir önceki gün saat 23:00'e kadar</b> girilir. Bugün için izin gerekiyorsa <b>yöneticinize sözlü olarak başvurun</b>.</div>`}
   <label class="f">İzin şekli<select class="inp" name="unit" data-lv="1"><option value="">Seçin</option><option value="gun">Gün (tam gün / birden fazla gün)</option><option value="saat">Saat (gün içinde birkaç saat)</option></select></label>
   <div id="lvgun" class="three" style="display:none"><label class="f">Başlangıç<input class="inp" type="date" name="start" min="${mn}" data-lv="1"></label><label class="f">Bitiş<input class="inp" type="date" name="end" min="${mn}" data-lv="1"></label><label class="f">İşbaşı tarihi<input class="inp" type="date" name="back"></label></div>
   <div id="lvsaat" class="three" style="display:none"><label class="f">Tarih<input class="inp" type="date" name="sday" min="${mn}" data-lv="1"></label><label class="f">Başlangıç saati<select class="inp" name="from" data-lv="1">${opts(Q15.map(t=>[t,t]),'','Seçin')}</select></label><label class="f">Bitiş saati<select class="inp" name="to" data-lv="1">${opts(Q15.map(t=>[t,t]),'','Seçin')}</select></label></div>
