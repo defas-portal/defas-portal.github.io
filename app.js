@@ -83,7 +83,10 @@ const isWork=s=>{const w=wdOf(s),h=holOf(s);return!!(w&&w.start_time)&&(!h||h.ha
 
 /* ---------- veri ---------- */
 const must=r=>{if(r.error)throw new Error(trErr(r.error.message));return r.data};
-const rpc=async(f,a)=>must(await sb.rpc(f,a));
+// Uygulama uzun süre arka planda kalınca oturum anahtarı süresi dolabiliyor: 401 / yetki hatasında oturumu yenileyip bir kez daha dener
+const authErr=r=>r&&r.error&&(r.status===401||/JWT|permission denied|row-level security/i.test(r.error.message||''));
+const rpc=async(f,a)=>{let r=await sb.rpc(f,a);if(authErr(r)){try{await sb.auth.refreshSession()}catch{}r=await sb.rpc(f,a);if(r.status===401)throw new Error('Oturum süresi doldu. Sayfayı yenileyin veya çıkış yapıp tekrar giriş yapın.')}return must(r)};
+if(sb&&typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){try{sb.auth.startAutoRefresh&&sb.auth.startAutoRefresh();sb.auth.getSession().then(({data})=>{const ex=data?.session?.expires_at;if(ex&&ex*1000-Date.now()<120000)sb.auth.refreshSession().catch(()=>{})})}catch{}}});
 function trErr(m){m=String(m||'');if(/JWT|session/i.test(m))return'Oturum süresi doldu, yeniden giriş yapın';if(/Failed to fetch|NetworkError/i.test(m))return'İnternet bağlantısı yok';if(/Invalid login/i.test(m))return'Giriş adı veya şifre hatalı';if(/row-level security|permission denied/i.test(m))return'Bu işlem için yetkiniz yok';return m}
 // Proje sıralaması (02.12.2026): kodun son 3 hanesi büyükten küçüğe, yeniden eskiye · ABC-26-159, ABC-26-158 … (numarasızlar en sonda)
 function pno(c){const m=String(c||'').match(/-(\d{2})-(\d+)\s*$/)||String(c||'').match(/()-(\d+)\s*$/);return m?(+m[1]||0)*10000+(+m[2]):-1}
