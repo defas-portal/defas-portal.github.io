@@ -67,13 +67,15 @@ const can=p=>!!S.me&&(S.me.role==='gm'||(S.me.perms||[]).includes(p)||tabPerms(m
 const TABCODE={jobs:14,mytime:11,mydocs:13,japp:51,jpanel:52,tasks:53,jrep:54,today:16,people:22,matrix:26,expiry:[26,27],puantaj:36,vehicles:33,plist:[44,45],equip:55,settings:59,qrsites:58,fm:19,boss:57,forms:[6,7,8,9]};
 const codeOk=k=>{const c=S.me?.tab_codes;if(!c||S.me.role==='gm')return true;const v=TABCODE[k];return v==null||[].concat(v).some(n=>c.includes(n))};
 const fkOk=k=>{const c=S.me?.tab_codes;if(k==='kart')return!!S.me?.has_card;return!c||S.me.role==='gm'||c.includes({izin:6,avans:7,arac:8,kart:9}[k])};// kredi kartı: sadece kartı olanlar (genel müdür dahil)
-const tabOk=k=>(k==='plist'&&!S.settings?.worklist_on&&S.me.role!=='gm')?false:k==='home'||k==='news'||k==='mydocs'||S.me.role==='gm'||(((k==='fm'&&S.me.role==='mgr')||!myGroup()||myGroup().tabs.includes(k))&&codeOk(k));
+const tabOk=k=>(k==='plist'&&wlUser())||(k==='today'&&(S.settings?.att_editors&&Object.values(S.settings.att_editors).some(v=>(v||[]).includes(S.me.id))))?true:(k==='plist'&&!S.settings?.worklist_on&&S.me.role!=='gm')?false:k==='home'||k==='news'||k==='mydocs'||S.me.role==='gm'||(((k==='fm'&&S.me.role==='mgr')||!myGroup()||myGroup().tabs.includes(k))&&codeOk(k));
 // Onay sırası: asıl onaycı ya da o adımın yedeği (amir yoksa yedek, "genel müdür (herhangi biri)" adımında diğer genel müdür)
 const myTurn=(r,me)=>r.status==='onayda'&&(r.approvers[r.step-1]===me||(r.alts?.[r.step-1]||[]).includes(me));
 const inFlow=(r,me)=>r.approvers.includes(me)||(r.alt_ids||[]).includes(me);
 const didDecide=(r,me)=>r.approvers.includes(me)||(r.decisions||[]).some(d=>d.by===me);
 const attEdU=()=>Object.entries(S.settings?.att_editors||{}).filter(([k,v])=>(v||[]).includes(S.me.id)).map(([k])=>k);
-const attCan=e=>can('puantaj')||attEdU().includes(pp(e)?.dept);
+const attCan=e=>{if(can('puantaj'))return true;const p=pp(e),U=attEdU();return !!p&&(U.includes(p.dept)||U.includes(p.dept+'/'+(p.emp_group||'')))};
+const attBlueOnly=()=>!can('puantaj')&&attEdU().length>0&&attEdU().every(k=>k.includes('/'));
+const wlUser=()=>(S.settings?.wl_users||[]).includes(S.me?.id);
 const leads=()=>attEdU().length>0||S.me.role!=='w'||tabOk('today')&&!!myGroup()||can('personel')||can('puantaj')||S.people.some(p=>p.manager_id===S.me.id&&p.status!=='ayrildi');
 const wdOf=s=>S.workDays.find(w=>w.dow===dow(s));
 const holOf=s=>S.hol.get(s);
@@ -121,7 +123,7 @@ function navs(){const L=[],sec=t=>L.push(['§',t]),me=S.me.id,mg=isMgr(),apN=job
  if(hr.length){sec('Personel ve puantaj');L.push(...hr)}
  if(FEATURES.equip&&can('depo')){sec('Depo ve zimmet');L.push(['equip','Ekipmanlar','folder'])}
  // Proje bölümü (açılır-kapanır): Çalışma listesi · Künye · Kiralık ekipmanlar
- const pj=[];if(can('proje')&&(WLON()||S.me.role==='gm'))pj.push(['plist','Çalışma listesi','folder',D.planN||'']);if(kunyeRole())pj.push(['kunye','Künye','list',kunyeRole()==='team'?(D.knN||''):'']);if(rentRole())pj.push(['rent','Kiralık ekipmanlar','folder',rentRole()==='admin'?(D.rentN||''):'']);
+ const pj=[];if((can('proje')&&(WLON()||S.me.role==='gm'))||wlUser())pj.push(['plist','Çalışma listesi','folder',D.planN||'']);if(kunyeRole())pj.push(['kunye','Künye','list',kunyeRole()==='team'?(D.knN||''):'']);if(rentRole())pj.push(['rent','Kiralık ekipmanlar','folder',rentRole()==='admin'?(D.rentN||''):'']);
  if(pj.length){sec('Proje');L.push(...pj)}
  if(can('ayar')||canQr()){sec('Sistem');if(can('ayar'))L.push(['settings','Ayarlar','gear']);if(canQr())L.push(['qrsites','QR noktaları','check']);if(S.me.role==='gm')L.push(['perms','Yetki ekranı','shield'])}
  // Grubunda işaretli olmayan sekmeler gizlenir; onayı bekleyen işi olan kişi İş onayını yine görür
@@ -358,7 +360,7 @@ function docPill(t,d,p){if(!d)return reqFor(t,p||S.me)?pill(['bad','Eksik']):pil
 
 /* YOKLAMA */
 PAGE.today=()=>{const B=need('board:'+TODAY,()=>rpc('today_board',{d:TODAY}));if(B===undefined)return loading();
- const dep=ui.tdep||'',L=(B||[]).filter(x=>!dep||x.dept===dep),kind=x=>x.first_in?'in':x.projects?'site':['Y','R','U','M','P'].includes(x.code)?'leave':'out';
+ const dep=ui.tdep||'',bo=attBlueOnly(),L=(B||[]).filter(x=>(!dep||x.dept===dep)&&(!bo||attCan(x.id||x.employee_id))),kind=x=>x.first_in?'in':x.projects?'site':['Y','R','U','M','P'].includes(x.code)?'leave':'out';
  const G={out:L.filter(x=>kind(x)==='out'),in:L.filter(x=>kind(x)==='in'),site:L.filter(x=>kind(x)==='site'),leave:L.filter(x=>kind(x)==='leave')},deps=[...new Set((B||[]).map(x=>x.dept))];
  const row=x=>`<div class="row"><span class="av" style="background:${kind(x)==='out'?'var(--bad)':kind(x)==='in'?'var(--ok)':'var(--blue)'}">${init(x.full_name)}</span><span class="t"><b>${esc(x.full_name)}</b><small>${esc(x.dept)}${x.position?' · '+esc(x.position):''}${x.manager_id?' · Yönetici: '+esc(nm(x.manager_id)):''}</small></span>${kind(x)==='in'?pill(['ok',`${tm(x.first_in)}${x.last_out?' - '+tm(x.last_out):''}`]):kind(x)==='site'?pill(['info','Sahada · '+x.projects]):kind(x)==='leave'?pill(CODES[x.code]):pill(['bad','Giriş yok'])}${attCan(x.id||x.employee_id)?`<button class="btn sm" data-act="day" data-e="${x.id||x.employee_id}" data-d="${ui.tday||TODAY}" style="margin-left:6px">Düzelt</button>`:''}</div>`;
  const sec=(t,k,c)=>G[k].length?`<div class="card"><div class="h"><h2>${t}</h2><span class="pill ${c}">${G[k].length}</span></div>${G[k].map(row).join('')}</div>`:'';
@@ -520,7 +522,7 @@ const WL_HEAD=['Kod','PERSONEL','PROJE KODU','Mesai Türü','Süre (saat)','TAR�
 const wlRow=e=>['',e.employee_name,e.project_code,e.kind,+e.hours||'',dmy(e.day)];
 
 PAGE.fm=()=>WL.fm();
-PAGE.plist=()=>{const t=ui.wt||'giris';return`<div class="seg">${[['giris','Liste girişi'],['fm','Fazla mesai izni'],['onay','Onay'+(D.planN?' ('+D.planN+')':'')],['projeler','Projeler'],['yeni','Yeni proje kodu'],['gecmis','Geçmiş ve adam-saat']].map(([k,l])=>`<button class="${t===k?'on':''}" data-act="wt" data-k="${k}">${l}</button>`).join('')}</div>`+WL[t]()};
+PAGE.plist=()=>{const lim=!can('proje')&&S.me.role!=='gm',t=lim?'giris':(ui.wt||'giris');return`<div class="seg">${(lim?[['giris','Liste girişi']]:[['giris','Liste girişi'],['fm','Fazla mesai izni'],['onay','Onay'+(D.planN?' ('+D.planN+')':'')],['projeler','Projeler'],['yeni','Yeni proje kodu'],['gecmis','Geçmiş ve adam-saat']]).map(([k,l])=>`<button class="${t===k?'on':''}" data-act="wt" data-k="${k}">${l}</button>`).join('')}</div>`+WL[t]()};
 const WL={};
 
 /* Liste girişi (Veri_Girisi sayfası) */
@@ -850,7 +852,7 @@ const lvBoss=()=>!!S.me&&(S.me.role!=='w'||S.people.some(p=>p.manager_id===S.me.
 const lvMin=()=>TODAY,lvMinOld=()=>{if(lvBoss())return TODAY;const h=+new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Istanbul',hour:'2-digit',hourCycle:'h23'}).format(new Date());return add(TODAY,h>=23?2:1)};
 const LV_LATE='Geçmiş tarihe izin girilemez. İzin en erken bugünden başlayabilir.';
 function newFormDlg(k){ui.modal=[newFormDlg,k];const me=S.me,LI=D['leave:'+me.id],mn=lvMin();let body='';
- if(k==='izin')body=`<label class="f">İzin türü<select class="inp" name="type">${opts(Object.entries(LEAVE),'','Seçin')}</select></label>${LI?`<div class="msg info">Kalan yıllık izin: <b>${LI.balance} gün</b>${LI.pending?` (${LI.pending} gün onay bekliyor)`:''}</div>`:''}
+ if(k==='izin')body=`${lvBoss()?'':`<div class="msg warn">İzin, izin gününden <b>bir önceki gün saat 18:00'e kadar</b> girilmelidir. Daha geç girilen izinde o gün <b>devamsız</b> sayılır (ücret kesilir) ve yıllık izinden de düşer.</div>`}<label class="f">İzin türü<select class="inp" name="type">${opts(Object.entries(LEAVE),'','Seçin')}</select></label>${LI?`<div class="msg info">Kalan yıllık izin: <b>${LI.balance} gün</b>${LI.pending?` (${LI.pending} gün onay bekliyor)`:''}</div>`:''}
   <label class="f">İzin şekli<select class="inp" name="unit" data-lv="1"><option value="">Seçin</option><option value="gun">Gün (tam gün / birden fazla gün)</option><option value="saat">Saat (gün içinde birkaç saat)</option></select></label>
   <div id="lvgun" class="three" style="display:none"><label class="f">Başlangıç<input class="inp" type="date" name="start" min="${mn}" data-lv="1"></label><label class="f">Bitiş<input class="inp" type="date" name="end" min="${mn}" data-lv="1"></label><label class="f">İşbaşı tarihi<input class="inp" type="date" name="back"></label></div>
   <div id="lvsaat" class="three" style="display:none"><label class="f">Tarih<input class="inp" type="date" name="sday" min="${mn}" data-lv="1"></label><label class="f">Başlangıç saati<select class="inp" name="from" data-lv="1">${opts(Q15.map(t=>[t,t]),'','Seçin')}</select></label><label class="f">Bitiş saati<select class="inp" name="to" data-lv="1">${opts(Q15.map(t=>[t,t]),'','Seçin')}</select></label></div>
@@ -2367,7 +2369,7 @@ WL.fm=()=>{const f=ui.fm||(ui.fm={day:'',code:''}),PH=need('ph',loadPH);if(!f.pl
  const meal=M?(M.confirmed_at?pill(['ok',`Mesai yemeği söylendi · ${tm(M.confirmed_at)}`]):pill(['warn',`İK'ya bildirildi (${M.total} kişi) · yemek bekleniyor`])):'';
  const cur=`<div class="card"><div class="h"><h2>${esc(trDL(f.day))} fazla mesai listesi</h2><span class="grow"></span>${meal}<span class="pill ${(P||[]).length?'info':'gray'}">${(P||[]).length} kişi</span></div>${[...byP.entries()].map(([c,L])=>`<div class="sect">${c?`<h3>${esc(c)} <small style="font-weight:400;color:var(--ink3)">${esc(projName(c))} · ${L.length} kişi</small></h3>`:''}${L.map(x=>`<div class="row" style="padding-inline:0"><span class="t"><b>${esc(nm(x.employee_id))}</b>${x.night?' '+pill(['info','Gece 00:00–08:00 · ertesi gün ücretli izin']):''}<small>${esc(pp(x.employee_id)?.position||'')}${x.est_hours?' · tahmini '+esc(String(x.est_hours).replace('.',','))+' sa':''} · yemek: ${x.place==='dis'?esc('dışarı'+(x.place_note?' ('+x.place_note+')':'')):'fabrika'} · ekleyen ${esc(nm(x.created_by)||'')} · ${esc(tm(x.created_at))}${new Date(x.created_at)>new Date(cut)?' · 16:30 sonrası (yemek bildirimi yok)':''}</small></span><button class="btn sm bad" data-act="fmdel" data-id="${x.employee_id}">Çıkar</button></div>`).join('')}</div>`).join('')||'<div class="empty">Bu gün için fazla mesai izni verilmedi</div>'}</div>`;
  if(WLON()&&!f.code)return head+'<div class="msg info">Kişi eklemek için projeyi seçin.</div>'+cur;
- const L=S.people.filter(p=>p.status==='aktif'&&!have.has(p.id)).sort((a,b)=>a.full_name.localeCompare(b.full_name,'tr'));
+ const L=[...S.people,...(S.people.some(p=>p.id===S.me.id)?[]:[S.me])].filter(p=>p.status==='aktif'&&!have.has(p.id)).sort((a,b)=>a.full_name.localeCompare(b.full_name,'tr'));
  return head+`<div class="card pad"><div class="tools" style="margin:0 0 6px"><input class="inp" style="flex:1;min-width:160px" data-wlf="1" aria-label="Personel ara"><button class="btn sm" data-act="fmall" data-on="1">Görünenlerin hepsini seç</button><button class="btn sm" data-act="fmall">Temizle</button></div>
  <div class="tw" style="max-height:50vh"><table><tbody>${L.map(p=>`<tr data-n="${esc(norm(p.full_name+' '+(p.position||'')+' '+p.dept))}"><td style="width:40px"><input type="checkbox" style="width:22px;height:22px;accent-color:var(--blue)" data-fmx="${p.id}" aria-label="${esc(p.full_name)}"></td><td><b>${esc(p.full_name)}</b><br><small style="color:var(--ink3)">${esc(p.position||'')} · ${esc(p.dept)}</small></td></tr>`).join('')||'<tr><td class="empty">Eklenecek kişi kalmadı</td></tr>'}</tbody></table></div>
  <div class="tools" style="margin-top:10px"><span class="grow"></span><button class="btn p" data-act="fmsave">${ic('check',18)}Seçilenlere ${WLON()?esc(f.code)+' için ':''}${f.night?'gece çalışması':'fazla mesai'} izni ver${WLON()&&f.hours?' ('+esc(String(f.hours).replace('.',','))+' sa)':''}</button></div></div>`+cur};
