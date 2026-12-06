@@ -39,7 +39,8 @@ button.stat:hover{background:#fafbfc}
 .btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}.btn.ok:hover{background:#176640}.btn.bad{color:var(--bad);border-color:#e4b4b4}.btn.bad:hover{background:var(--bad-l)}
 .btn:disabled{opacity:.5;cursor:not-allowed}.btn.sm{min-height:34px;padding:5px 11px;font-size:14px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.grow{flex:1}
-.seg{display:inline-flex;background:var(--gray-l);border-radius:8px;padding:3px}.seg button{padding:6px 12px;border-radius:6px;font-weight:600;color:var(--ink2);font-size:14px}.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px #0002}
+.seg{display:inline-flex;background:var(--gray-l);border-radius:8px;padding:3px;max-width:100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.seg::-webkit-scrollbar{display:none}.seg button{padding:6px 12px;border-radius:6px;font-weight:600;color:var(--ink2);font-size:14px;flex:0 0 auto;white-space:nowrap}
+.page{min-width:0;overflow-x:clip}.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px #0002}
 .inp,select.inp,textarea.inp{width:100%;min-height:42px;padding:8px 11px;border:1px solid #cfd4da;border-radius:8px;background:#fff}
 textarea.inp{min-height:76px;resize:vertical}.inp:focus{outline:2px solid var(--blue);outline-offset:-1px}
 label.f{display:block;font-size:13.5px;font-weight:600;color:var(--ink2);margin-bottom:12px}label.f .inp{margin-top:4px;font-weight:400;color:var(--ink)}
@@ -201,7 +202,17 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.tw{overflow-x:auto
  .top .mbrand{display:flex}
  .top h1{color:#c9d3dd;font-size:14px;text-align:right}
  .top .bell{color:#efe9dc}.top .bell:hover{background:rgba(239,233,220,.08)}
+ .top .msbtn{display:grid;margin-right:-6px}
 }
+/* Menü arama (v109) */
+.msr[hidden],.mstree[hidden],.top .msbtn{display:none!important}
+@media(max-width:860px){.top .msbtn{display:grid!important}}
+.msq{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:#fff;color:var(--ink3);margin-bottom:6px}
+.msq input{flex:1;min-width:0;border:0;outline:0;background:transparent;padding:9px 0;font:inherit;color:var(--ink)}
+.msq:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l)}
+.side .msq{margin:12px 12px 0;background:rgba(239,233,220,.06);border-color:rgba(239,233,220,.12);color:#8a96a3}
+.side .msq input{color:#efe9dc}.side .msq:focus-within{border-color:#8fb6ea;box-shadow:none}
+.side .msr{flex:1}.mse{padding:10px 12px;color:var(--ink3);font-size:13px}.side .mse{color:#8a96a3}
 .fgt{display:block;margin:12px auto 0;color:var(--blue);font-weight:600;font-size:14px;padding:6px 10px;border-radius:8px}.fgt:hover{background:var(--blue-l)}
 .fgo{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}.fgo b{font-size:15px}.fgo p{margin:6px 0 12px;color:var(--ink2);font-size:13.5px}
 .inst{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;width:100%;margin-top:16px;padding:12px 16px;border-radius:14px;border:1px dashed var(--line,#cfd6de);background:var(--bg2,#f4f6f8);color:var(--ink);text-align:left;cursor:pointer}
