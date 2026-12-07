@@ -183,7 +183,7 @@ function render(){
  const keep=$('.page')?scrollY:0,same=render.last===v;render.last=v;
  $('#root').innerHTML=`<div class="app"><aside class="side"><div class="brand" data-go="home">${TEM()}<span><small>DEFAS</small><b>TİREK</b></span></div>${msBox('side')}<div class="nav msr" hidden></div><nav class="nav mstree">${navTree(nv,v)}</nav><div class="me"><img class="dlogo" src="assets/logo.png" alt="DEFAS Mühendislik"><button class="who" data-act="logout"><span class="av">${init(me.full_name)}</span><span><b>${esc(me.full_name)}</b><small>${esc(me.dept)} · Çıkış yap</small></span></button></div></aside>
  <div class="main"><header class="top"><span class="mbrand" data-go="home">${TEM()}<span>DEFAS <b>TİREK</b></span></span><h1>${TITLES[v]||''}</h1><button class="bell msbtn" data-act="more" data-f="1" aria-label="Menüde ara">${ic('find',22)}</button><button class="bell" data-go="notif" aria-label="Bildirimler">${ic('bell',22)}${un?`<i>${un}</i>`:''}</button></header><main class="page${v==='puantaj'||v==='matrix'||v==='perms'?' wide':''}${same?'':' pin'}">${PAGE[v]()}</main></div></div>
- <nav class="bnav">${mob.map(x=>`<button class="${v===x[0]?'on':''}" data-go="${x[0]}">${ic(x[2],22)}${x[1].split(' ')[0]}</button>`).join('')}<button data-act="more">${ic('more',22)}Daha</button></nav>`;
+ <nav class="bnav">${bnavHtml(n,v)}</nav>`;
  const sr=$('#simres');if(sr)sr.innerHTML=simText();hydrate();
  if(same)scrollTo(0,keep)}
 function go(v){const nw=v!==S.view&&S.view&&S.me&&!S.me.kiosk;S.view=v;render.last=null;try{nw?history.pushState(null,'','#'+v):history.replaceState(null,'','#'+v)}catch{};render();scrollTo(0,0)}
@@ -356,9 +356,8 @@ PAGE.home=()=>{const me=S.me,m=ymOf(TODAY),A=need('my:'+m,()=>att([me.id],m)),P=
  const self=pp(me.id)||{},t=sumAtt(A||[]),ins=(T||[]).filter(p=>p.kind==='giris'),outs=(T||[]).filter(p=>p.kind==='cikis'),last=(T||[]).at(-1);
  const exp=(Dc||[]).filter(d=>d.expiry_date&&diff(d.expiry_date,TODAY)<=30).map(d=>({...d,t:S.docTypes.find(x=>x.id===d.doc_type_id)}));
  const greet=new Date().getHours()<12?'Günaydın':new Date().getHours()<18?'İyi günler':'İyi akşamlar';
- return`<div class="card hero"><div style="flex:1;min-width:200px"><small>${esc(trDL(TODAY))}</small><div class="big">${greet}, ${esc(me.full_name.split(' ')[0])}</div><small>${esc(me.dept)}${me.position?' · '+esc(me.position):''}</small></div>
-  <div class="tile"><small>Bugün giriş</small><b>${ins[0]?tm(ins[0].at):'—'}</b></div><div class="tile"><small>Bugün çıkış</small><b>${outs.length?tm(outs.at(-1).at):'—'}</b></div></div>
-  ${self.block&&self.status!=='aday'?`<div class="msg bad">${ic('warn',16)} Belgelerinde sorun var: <b>${esc(self.block)}</b>. Yenilenene kadar proje çalışma listesine yazılamazsın, İK ile görüş.</div>`:''}
+ // v124: selam kartı (hero) yerine en üstte lacivert D bandı geliyor (dBand, dosyanın sonundaki sarmalayıcı)
+ return`${self.block&&self.status!=='aday'?`<div class="msg bad">${ic('warn',16)} Belgelerinde sorun var: <b>${esc(self.block)}</b>. Yenilenene kadar proje çalışma listesine yazılamazsın, İK ile görüş.</div>`:''}
   ${self.status==='aday'?`<div class="msg warn">İşe giriş belgelerin henüz tamamlanmadı. İK tamamladığında hesabın aktif olacak.</div>`:''}
   
   ${(()=>{const n=(D.orders||[]).filter(o=>o.owner_id===me.id&&(o.work_date===TODAY||lateO(o))&&['bekliyor','geri'].includes(o.status)).length,a=jobApprovals().length;return n||a?`<div class="grid g2">${n?`<button class="card pad" data-go="jobs" style="display:flex;gap:12px;align-items:center;text-align:left">${ic('list',28)}<span><b>Bugün ${n} işin var</b><br><small style="color:var(--ink2)">Bakım ve görev listesi</small></span></button>`:''}${a?`<button class="card pad" data-go="japp" style="display:flex;gap:12px;align-items:center;text-align:left;border-color:var(--warn)">${ic('check',28)}<span><b>${a} iş onayını bekliyor</b><br><small style="color:var(--ink2)">Görev onayı</small></span></button>`:''}</div>`:''})()}
@@ -1460,7 +1459,7 @@ async function qrPoster(s){const q=(await loadQr())(0,'H');q.addData(qrUrl(s));q
 let jsqrLib;const loadJsQR=()=>jsqrLib||(jsqrLib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';s.onload=()=>ok(window.jsQR);s.onerror=()=>{jsqrLib=null;no(new Error('QR okuyucu yüklenemedi, internet bağlantınızı kontrol edin'))};document.head.append(s)}));
 const camStop=()=>{try{ui.cam&&ui.cam.getTracks().forEach(t=>t.stop())}catch{}ui.cam=null;clearTimeout(ui.camT)};
 const qrCard=()=>S.me&&!S.me.kiosk&&!S.me.no_punch&&S.me.status==='aktif'?`<div class="card pad" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${ic('qr',30)}<span style="flex:1;min-width:180px"><b>Giriş / çıkış</b><br><small style="color:var(--ink3)">Kapıdaki veya şantiyedeki QR kodu buradan okutun</small></span><button class="btn p" data-act="qrscan">${ic('cam',18)}QR okut</button></div>`:'';
-{const H=PAGE.home,M=PAGE.mytime,B=PAGE.boss;PAGE.home=()=>qrCard()+H();PAGE.mytime=()=>qrCard()+M();PAGE.boss=()=>qrCard()+B()}
+{const M=PAGE.mytime,B=PAGE.boss;PAGE.mytime=()=>qrCard()+M();PAGE.boss=()=>qrCard()+B()}
 // "Proje · bugün" kartı: settings.proje_board'daki kişilere (Mert, Ahmet Yazıcı, Harun, Zekeriya, Yalçın) Proje biriminden kim geldi / gelmedi
 function projeYokCard(){if(!(S.settings?.proje_board||[]).includes(S.me?.id))return'';const R=need('pyok:'+TODAY,()=>rpc('proje_yoklama',{d:TODAY}).catch(()=>[]));
  if(R===undefined)return'<div class="card pad" style="color:var(--ink3)">Proje yoklaması yükleniyor…</div>';const L=R||[];if(!L.length)return'';
@@ -1530,7 +1529,7 @@ const dayArgs=()=>({p_emp:ui.modal[1],p_day:ui.modal[2]});
 const A={
  async logout(){await sb.auth.signOut();location.hash='';location.reload()},
  navsec(d,el){const g=el.closest('.grp'),op=!g.classList.contains('open'),st=navOpen();g.classList.toggle('open',op);el.setAttribute('aria-expanded',op);st[d.k]=op;try{localStorage.setItem('navOpen',JSON.stringify(st))}catch{}},
- more(d){const top=new Set(navItems().slice(0,4).map(x=>x[0])),L=navs().filter(x=>!top.has(x[0]));dlg('Menü',S.me.full_name,msBox('dlg')+`<div class="msr" hidden></div><div class="mstree">`+L.map((x,i)=>x[0]==='§'?(L[i+1]&&L[i+1][0]!=='§'?`<div style="font-size:11.5px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.4px;margin:12px 0 2px">${esc(x[1])}</div>`:''):`<button class="row" style="padding-inline:0" data-go="${x[0]}">${ic(x[2])}<span class="t"><b>${x[1]}</b></span>${x[3]?`<span class="pill bad">${x[3]}</span>`:''}</button>`).join('')+`<button class="row" style="padding-inline:0" data-act="logout">${ic('out')}<span class="t"><b>Çıkış yap</b></span></button></div>`);if(d&&d.f)setTimeout(()=>$('#ov [data-msearch]')?.focus(),60)},
+ more(d){const top=new Set(bnavKeys()),L=navs().filter(x=>!top.has(x[0]));dlg('Menü',S.me.full_name,msBox('dlg')+`<div class="msr" hidden></div><div class="mstree">`+L.map((x,i)=>x[0]==='§'?(L[i+1]&&L[i+1][0]!=='§'?`<div style="font-size:11.5px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.4px;margin:12px 0 2px">${esc(x[1])}</div>`:''):`<button class="row" style="padding-inline:0" data-go="${x[0]}">${ic(x[2])}<span class="t"><b>${x[1]}</b></span>${x[3]?`<span class="pill bad">${x[3]}</span>`:''}</button>`).join('')+`<button class="row" style="padding-inline:0" data-act="logout">${ic('out')}<span class="t"><b>Çıkış yap</b></span></button></div>`);if(d&&d.f)setTimeout(()=>$('#ov [data-msearch]')?.focus(),60)},
  close,
  back(){empDlg(ui.modal[1])},
  month(d){const cur=ui[d.k]||ymOf(TODAY);ui[d.k]=addMonth(cur,+d.d);render()},
@@ -2626,6 +2625,21 @@ function rentDlg(id){const x=(D.rent||[]).find(r=>String(r.id)===String(id));if(
   `${(ad||x.requested_by===S.me.id)&&x.status==='talep'?`<button class="btn" style="color:var(--bad)" data-act="rentcancel" data-id="${x.id}">Talebi iptal et</button>`:''}<button class="btn" data-act="close">Kapat</button>${ad&&x.status==='talep'?`<button class="btn p" data-act="rentfill" data-id="${x.id}">Kiralandı, kaydet</button>`:''}${site&&x.status==='kirada'?`<button class="btn p" data-act="rentarr" data-id="${x.id}">Sahaya indi, onayla</button>`:''}${can2&&['kirada','sahada'].includes(x.status)?`<button class="btn" data-act="rentretreq" data-id="${x.id}">Teslim formu · aldırılsın</button>`:''}${ad&&RENT_ON.includes(x.status)?`<button class="btn p" data-act="rentret" data-id="${x.id}">Alındı, kapat</button>`:''}`,true)}
 const rentPend=()=>rentRole()==='admin'?((need('rent',loadRent)||[]).filter(x=>x.status==='talep').length):0;
 {const H=PAGE.home;PAGE.home=()=>{const n=rentPend();return(n&&S.me.role!=='gm'?`<button class="card pad" data-go="rent" style="display:flex;gap:12px;align-items:center;text-align:left;width:100%;border-color:var(--warn)">${ic('folder',28)}<span><b>${n} kiralama talebi bekliyor</b><br><small style="color:var(--ink2)">Kiralık ekipmanlar</small></span></button>`:'')+H()}}
+/* v124 Ana ekran D (07.12.2026, Berkay onayı): üstte lacivert bant ve altında kategorili hızlı menü.
+   Herkeste bantta arama kutusu. Alt menünün ortası: mavi yaka QR okutanlarda "QR okut", beyaz yaka ve QR zorunlu olmayanlarda "Ara".
+   QR okutan (kart basan) personelde ayrıca bantta beyaz QR dairesi.
+   QR zorunlu olmayan (kart basmaz, no_punch) kişilerde QR hiç görünmez. */
+const qrOn=()=>!!(S.me&&!S.me.kiosk&&!S.me.no_punch&&S.me.status==='aktif');
+const bq=()=>qrOn()&&/mavi/i.test((pp(S.me.id)||{}).emp_group||S.me.emp_group||'');
+const bnavKeys=()=>{const n=navItems().map(x=>x[0]);return['home','jobs','forms'].filter(k=>n.includes(k))};
+function bnavHtml(n,v){const b=k=>{const x=n.find(y=>y[0]===k);return x?`<button class="${v===k?'on':''}" data-go="${k}">${ic(x[2],22)}${k==='jobs'?'Görevler':k==='home'?'Ana sayfa':x[1].split(' ')[0]}${x[3]?`<span class="n">${x[3]}</span>`:''}</button>`:''};
+ return b('home')+b('jobs')+`${bq()?`<button class="bc" data-act="qrscan"><span>${ic('qr',22)}</span>QR okut</button>`:`<button class="bc" data-act="more" data-f="1"><span>${ic('find',22)}</span>Ara</button>`}`+b('forms')+`<button data-act="more">${ic('more',22)}Menü</button>`}
+function dBand(){const me=S.me,T=D['mypunch'],q=qrOn(),h=new Date().getHours(),greet=h<12?'Günaydın':h<18?'İyi günler':'İyi akşamlar';
+ const ins=(T||[]).filter(p=>p.kind==='giris'),outs=(T||[]).filter(p=>p.kind==='cikis'),tt=[ins[0]?'Giriş '+tm(ins[0].at):'',outs.length?'Çıkış '+tm(outs.at(-1).at):''].filter(Boolean).join(' · ');
+ const secs=[];let cur=null;for(const x of navs()){if(x[0]==='§'){cur={t:x[1],i:[]};secs.push(cur)}else if(cur&&!['home','news'].includes(x[0]))cur.i.push(x)}
+ const menu=secs.filter(s=>s.i.length).slice(0,2).map(s=>`<div class="dsec"><div class="dlbl">${esc(s.t)}</div><div class="dgr">${s.i.slice(0,8).map(x=>`<button data-go="${x[0]}"><span class="di">${ic(x[2],20)}${x[3]?`<i>${x[3]}</i>`:''}</span>${esc(x[1])}</button>`).join('')}</div></div>`).join('');
+ return`<div class="dband"><div class="dbt"><div class="dbg"><small>${esc(trDL(TODAY))} · ${esc(me.dept||'')}</small><b>${greet},<br>${esc((w=>w.charAt(0)+w.slice(1).toLocaleLowerCase('tr'))(me.full_name.split(' ')[0]))}</b>${q&&tt?`<small>${tt}</small>`:''}</div>${q?`<button class="dqr" data-act="qrscan">${ic('qr',30)}<b>QR okut</b></button>`:''}</div><button class="dsr" data-act="more" data-f="1">${ic('find',17)}<span>Ne yapmak istiyorsunuz?</span></button></div><div class="dmenu">${menu}</div>`}
+{const H=PAGE.home;PAGE.home=()=>dBand()+H()}
 Object.assign(A,{rentnew(){rentNew()},rentf(d){ui.rentF=d.k;render()},rentdlg(d){rentDlg(d.id)},
  async rentsave(){const g=n=>val(n),c=g('rq_c'),s=g('rq_s');if(!g('rq_p'))throw new Error('Projeyi seçin');if(!c)throw new Error('Ekipmanı seçin');if(!g('rq_e'))throw new Error('Ekipmanın tahmini bitiş tarihini girin');if(g('rq_d')&&g('rq_e')<g('rq_d'))throw new Error('Tahmini bitiş tarihi başlangıçtan önce olamaz');
   const spec=[s,g('rq_x')].filter(Boolean).join(' · ');await rpc('rent_request',{p_code:g('rq_p'),p_cat:c,p_spec:spec||null,p_qty:Math.max(1,+g('rq_q')||1),p_from:g('rq_d')||null,p_end:g('rq_e'),p_note:g('rq_n')||null});
