@@ -10,12 +10,24 @@
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TİREK">
-<link rel="stylesheet" href="style.css?v=118">
+<link rel="stylesheet" href="style.css?v=119">
+<style>
+#splash{position:fixed;inset:0;z-index:9999;background:#11171b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .35s ease,visibility .35s}
+#splash.out{opacity:0;visibility:hidden}
+#splash svg{width:64px;height:auto;fill:#efe9dc;animation:spIn .6s cubic-bezier(.2,.8,.2,1) both}
+#splash .w{font:600 13px/1 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;letter-spacing:.32em;color:#efe9dc;opacity:.85;animation:spIn .6s .1s cubic-bezier(.2,.8,.2,1) both}
+#splash .b{width:120px;height:2px;border-radius:2px;background:rgba(239,233,220,.14);overflow:hidden;position:relative}
+#splash .b::after{content:"";position:absolute;inset:0;width:40%;border-radius:2px;background:#efe9dc;animation:spBar 1.1s ease-in-out infinite}
+@keyframes spIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes spBar{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+</style>
 </head>
 <body>
+<div id="splash" aria-label="Açılıyor"><svg viewBox="0 0 180 186" aria-hidden="true"><rect x="0" y="0" width="180" height="28"/><path d="M73 28h34l10 130H63z"/><rect x="39" y="158" width="102" height="28"/></svg><div class="w">DEFAS TİREK</div><div class="b"></div></div>
+<script>setTimeout(function(){var s=document.getElementById('splash');if(s)s.remove()},12000)</script>
 <div id="root"></div><div id="ov"></div><div class="toast" id="toast"></div>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="app.js?v=118"></script>
+<script src="app.js?v=119"></script>
 </body>
 </html>
