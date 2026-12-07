@@ -35,7 +35,7 @@ const trM=m=>pd(m+'-01').toLocaleDateString('tr-TR',{month:'long',year:'numeric'
 const dmy=s=>s?s.slice(0,10).split('-').reverse().join('.'):'';
 const tm=t=>t?new Date(t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'}):'';
 const hh=t=>t?String(t).slice(0,5):'';
-const hrs=m=>(Math.round((m||0)/6)/10).toLocaleString('tr-TR');
+const hrs=m=>(Math.round((m||0)*10/6)/100).toLocaleString('tr-TR',{maximumFractionDigits:2});
 const dayStart=d=>`${d}T00:00:00+03:00`;
 const WD=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
 const dow=s=>(pd(s).getDay()+6)%7+1;
@@ -472,12 +472,12 @@ async function dayDlg(e,d){ui.modal=[dayDlg,e,d];const p=pp(e),m=ymOf(d),h=holOf
  ${ed?'':'<!--'}<div class="sect"><h3>Düzeltme</h3><label class="f">Açıklama (zorunlu)<input class="inp" name="note"></label>
   <div class="tools" style="margin-bottom:12px"><input class="inp" type="time" name="ptime" style="width:130px" value="${isWork(d)?hh(wdOf(d).start_time):'08:00'}"><select class="inp" name="pkind" style="width:auto"><option value="giris">Giriş</option><option value="cikis">Çıkış</option></select><button class="btn" data-act="addpunch">${ic('plus',16)}Okutma ekle</button></div><small style="display:block;margin:-6px 0 12px;color:var(--ink3)">Gece yarısından sonra (08:00'dan önce) yazılan çıkış, bu günün gece mesaisi çıkışı olarak ertesi sabaha kaydedilir.</small>
   <label class="f">Gün kodu</label><div class="chips" style="margin-bottom:12px">${['Y','R','U','M','S','D'].map(c=>`<button class="chip ${a?.manual&&a.code===c?'on':''}" data-act="setcode" data-c="${c}">${c} · ${CODES[c][1]}</button>`).join('')}${a?.manual?`<button class="chip" data-act="setcode" data-c="">Otomatik hesaba dön</button>`:''}</div>
-  <label class="f" style="margin-bottom:4px">Saatleri elle gir</label><div class="tools" style="align-items:flex-end"><label class="f" style="margin:0;width:110px">Normal (sa)<input class="inp" name="mn" type="number" step="0.5" min="0" value="${a?a.normal_min/60:''}"></label><label class="f" style="margin:0;width:110px">F. mesai (sa)<input class="inp" name="mo" type="number" step="0.5" min="0" value="${a?a.ot_min/60:''}"></label><label class="f" style="margin:0;width:110px">Tatil (sa)<input class="inp" name="mh" type="number" step="0.5" min="0" value="${a?a.hol_min/60:''}"></label><button class="btn" data-act="setmin">Kaydet</button></div></div>${ed?'':'-->'}`;
+  <label class="f" style="margin-bottom:4px">Saatleri elle gir</label><div class="tools" style="align-items:flex-end"><label class="f" style="margin:0;width:110px">Normal (sa)<input class="inp" name="mn" type="number" step="0.25" min="0" value="${a?a.normal_min/60:''}"></label><label class="f" style="margin:0;width:110px">F. mesai (sa)<input class="inp" name="mo" type="number" step="0.25" min="0" value="${a?a.ot_min/60:''}"></label><label class="f" style="margin:0;width:110px">Tatil (sa)<input class="inp" name="mh" type="number" step="0.25" min="0" value="${a?a.hol_min/60:''}"></label><button class="btn" data-act="setmin">Kaydet</button></div></div>${ed?'':'-->'}`;
  dlg(p.full_name,`${trDL(d)} · ${isWork(d)?'İş günü':h?h.label:'Hafta tatili'}`,body,'',true)}
 
 async function exportAtt(){const m=ui.pm||ymOf(TODAY),A=D['att:'+m]||[],days=monthDays(m),by=new Map(A.map(a=>[a.employee_id+'|'+a.day,a]));let P=S.people.filter(p=>inMonth(p,m));if(ui.adep)P=P.filter(p=>p.dept===ui.adep);
  const grid=[[`DEFAS MÜHENDİSLİK · PUANTAJ · ${trM(m).toLocaleUpperCase('tr')}`],[],['Sicil','Ad Soyad','Birim','Unvan',...days.map(d=>+d.slice(8)),'Çalışılan gün','Normal saat','Fazla mesai saat','Tatil çalışması saat','Devamsız','Yıllık izin','Rapor','Ücretsiz izin','Mazeret','Ücretli izin (gece çalışması)','Eksik kayıt']];
- P.forEach(p=>{const L=A.filter(a=>a.employee_id===p.id),t=sumAtt(L);grid.push([p.sicil||'',p.full_name,p.dept,p.position||'',...days.map(d=>{const a=by.get(p.id+'|'+d);if(!a)return isWork(d)?'':'-';return a.code==='C'?Math.round((a.normal_min+a.hol_min)/6)/10:a.code}),t.w,t.n/60,t.o/60,t.h/60,t.D,t.Y,t.R,t.U,t.M,t.P,t.E])});
+ P.forEach(p=>{const L=A.filter(a=>a.employee_id===p.id),t=sumAtt(L);grid.push([p.sicil||'',p.full_name,p.dept,p.position||'',...days.map(d=>{const a=by.get(p.id+'|'+d);if(!a)return isWork(d)?'':'-';return a.code==='C'?Math.round((a.normal_min+a.hol_min)*10/6)/100:a.code}),t.w,t.n/60,t.o/60,t.h/60,t.D,t.Y,t.R,t.U,t.M,t.P,t.E])});
  grid.push([],['Kodlar: sayı = çalışılan saat, S sahada, E eksik kayıt, D devamsız, Y yıllık izin, R rapor, U ücretsiz izin, M mazeret izni, P ücretli izin (gece çalışması ertesi günü), - hafta tatili/bayram']);
  const det=[['Sicil','Ad Soyad','Birim','Tarih','Gün','Durum','İlk giriş','Son çıkış','Hesaplanan giriş','Hesaplanan çıkış','Normal saat','Fazla mesai saat','Tatil çalışması saat','Elle düzeltme','Açıklama']];
  A.filter(a=>P.some(p=>p.id===a.employee_id)).sort((a,b)=>(nm(a.employee_id).localeCompare(nm(b.employee_id),'tr'))||(a.day<b.day?-1:1)).forEach(a=>{const p=pp(a.employee_id);det.push([p.sicil||'',p.full_name,p.dept,dmy(a.day),WD[dow(a.day)-1],CODES[a.code][1],tm(a.first_in),tm(a.last_out),hh(a.in_r),hh(a.out_r),a.normal_min/60,a.ot_min/60,a.hol_min/60,a.manual?'Evet':'',a.note||''])});
@@ -1190,7 +1190,7 @@ async function chunked(fn,rows,size){const out={added:0,updated:0,same:0,skipped
 /* ---------- FRM-027 Puantaj Formu (kişi bazlı, A4) ---------- */
 const GUN=['PAZARTESİ','SALI','ÇARŞAMBA','PERŞEMBE','CUMA','CUMARTESİ','PAZAR'];
 const schedMin=d=>{const w=wdOf(d),h=holOf(d);if(!w?.start_time||(h&&!h.half))return 0;const st=S.settings,sm=tmin(w.start_time);let em=tmin(w.end_time);if(h?.half)em=Math.min(em,780);return(em-sm)-Math.max(0,Math.min(em,tmin(st.break_end))-Math.max(sm,tmin(st.break_start)))-teaOv(sm,em)};
-const hnum=m=>m?Math.round(m/6)/10:'';
+const hnum=m=>m?Math.round(m*10/6)/100:'';
 // Her gün için: [gün adı, tarih, giriş, çıkış, mesai saat, izin (eksik) saat]
 // İzin/eksik saat sadece sunucu o gün gerçekten eksik (absent_min) ya da izin (leave_frac) hesapladıysa yazılır;
 // kural değişikliğinden (öğle/çay arası) önce hesaplanmış ya da elle düzeltilmiş tam günlerde sahte "0,3" çıkmasın
