@@ -198,7 +198,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.tw{overflow-x:auto
 .mbrand span{font:800 15px/1 "Segoe UI",sans-serif;letter-spacing:.12em;color:#9fb3c6}
 .mbrand b{color:#efe9dc}
 @media(max-width:860px){
- .top{background:#11171b;color:#efe9dc;box-shadow:none}
+ .top{background:#0f1d33;color:#efe9dc;box-shadow:none;border:0}
  .top .mbrand{display:flex}
  .top h1{color:#c9d3dd;font-size:14px;text-align:right}
  .top .bell{color:#efe9dc}.top .bell:hover{background:rgba(239,233,220,.08)}
@@ -322,3 +322,5 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.tw{overflow-x:auto
  .fab{display:grid;place-items:center;position:fixed;right:28px;bottom:28px;width:56px;height:56px;border-radius:18px;background:#0f1d33;color:#fff;box-shadow:0 10px 22px rgba(15,29,51,.35);z-index:9}
  .dband{margin-bottom:14px}
 }
+/* v131: telefonda üst çubuk bantla aynı lacivert, ana sayfa/özet başlık yazısı gizli */
+@media(max-width:860px){.top:not(.pt) h1{visibility:hidden}}
