@@ -14,7 +14,28 @@ const sb = CFG.url && window.supabase ? supabase.createClient(CFG.url, CFG.anon,
 
 /* ---------- ikonlar ---------- */
 const IC={home:'M3 11l9-8 9 8M5 10v10h14V10',check:'M4 12l5 5L20 6',folder:'M3 6h6l2 3h10v10H3z',clock:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',gear:'M12 15a3 3 0 100-6 3 3 0 000 6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',bell:'M6 16V10a6 6 0 1112 0v6l2 2H4zM10 21h4',find:'M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4.2-4.2',more:'M5 12h.01M12 12h.01M19 12h.01',plus:'M12 5v14M5 12h14',down:'M12 4v12M6 11l6 6 6-6M4 21h16',up:'M12 16V4M6 9l6-6 6 6M4 21h16',users:'M16 20v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 10a4 4 0 100-8 4 4 0 000 8zM22 20v-2a4 4 0 00-3-3.9M16 2.1a4 4 0 010 7.8',out:'M9 21H4V3h5M16 17l5-5-5-5M21 12H9',doc:'M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8',shield:'M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5zM9 12l2 2 4-4',cal:'M3 5h18v16H3zM3 10h18M8 2v5M16 2v5',qr:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2',left:'M15 6l-6 6 6 6',right:'M9 6l6 6-6 6',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z',x:'M6 6l12 12M18 6L6 18',warn:'M12 3l10 18H2zM12 10v4M12 17h.01',refresh:'M20 11a8 8 0 10-2.3 5.7M20 4v7h-7',list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',cam:'M3 8h4l2-3h6l2 3h4v12H3zM12 17a4 4 0 100-8 4 4 0 000 8z'};
-const ic=(k,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
+// v125 S2 çift ton simgeler (07.12.2026, Berkay seçimi): gövde hafif dolgulu, çizgi 1.8. Eski tek çizgili olanlar (path) aynen kalır.
+{const F=' fill="currentColor" fill-opacity=".16"',P=(d,f)=>`<path d="${d}"${f?F:''}/>`,C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}"${f?F:''}/>`,R=(x,y,w,h,r,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"${f?F:''}/>`;
+ Object.assign(IC,{home:P('M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5',1)+P('M3 10.5 12 3l9 7.5'),
+  list:R(4,3,16,18,3,1)+P('M8 9l1.5 1.5L12 8')+P('M14.5 9.5h2')+P('M8 15l1.5 1.5L12 14')+P('M14.5 15.5h2'),
+  doc:P('M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z',1)+P('M14 3v5h5')+P('M9 13h6')+P('M9 17h4'),
+  clock:C(12,12,9,1)+P('M12 7v5l3 2'),
+  idcard:R(3,5,18,14,2.5,1)+C(9,11,2.2)+P('M6.2 16.2c.6-1.4 1.6-2.1 2.8-2.1s2.2.7 2.8 2.1')+P('M14.5 10h4')+P('M14.5 13.5h3'),
+  leave:P('M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9z',1)+P('M12 12v6.5a2 2 0 0 1-4 0')+P('M12 3v1'),
+  cash:R(2,6,20,12,2.5,1)+C(12,12,2.7)+P('M6 9.5v.01')+P('M18 14.5v.01'),
+  receipt:P('M6 3h12v18l-3-2-3 2-3-2-3 2z',1)+P('M9 8h6')+P('M9 12h6')+P('M9 16h3'),
+  car:P('M3 15.5V13l2-5.2A2 2 0 0 1 6.9 6.5h10.2a2 2 0 0 1 1.9 1.3L21 13v2.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5z',1)+P('M3.5 12.5h17')+C(7.5,17,2)+C(16.5,17,2)+P('M6 14.8h1.5')+P('M16.5 14.8H18'),
+  card:R(2.5,5,19,14,2.5,1)+P('M2.5 10h19')+P('M6 15h4')+P('M15 15h3'),
+  chart:R(3,3,18,18,3.5,1)+P('M8 16v-4')+P('M12 16V8')+P('M16 16v-6'),
+  users:C(9,8,3.5,1)+P('M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6')+P('M16 4.5a3.5 3.5 0 0 1 0 7')+P('M21 20c0-2.6-1.6-4.8-4-5.6'),
+  qr:R(3,3,7,7,1.5,1)+R(14,3,7,7,1.5,1)+R(3,14,7,7,1.5,1)+P('M14 14h3v3h-3z')+P('M20.5 14v.01')+P('M14 20.5h.01')+P('M17.5 20.5H21V17.5'),
+  bell:P('M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z',1)+P('M10 20a2 2 0 0 0 4 0'),
+  find:C(11,11,7,1)+P('M20 20l-4-4'),
+  news:P('M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z',1)+P('M17 9a4 4 0 0 1 0 6')+P('M7.5 15l1 5'),
+  shield:P('M12 3l8 3v5.5c0 4.6-3.3 8.4-8 9.5-4.7-1.1-8-4.9-8-9.5V6z',1)+P('M9 12l2 2 4-4'),
+  cal:R(3,4.5,18,16.5,3,1)+P('M3 9.5h18')+P('M8 2.5v4')+P('M16 2.5v4'),
+  folder:P('M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',1)})}
+const ic=(k,s=20)=>{const v=IC[k]||'';return`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${v[0]==='<'?1.8:2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${v[0]==='<'?v:`<path d="${v}"/>`}</svg>`};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
@@ -126,11 +147,11 @@ function sumAtt(L){const t={n:0,o:0,h:0,w:0,D:0,E:0,Y:0,R:0,U:0,M:0,S:0,P:0};L.f
 function toast(t,sub){const e=document.createElement('div');e.innerHTML=`${esc(t)}${sub?`<small>${esc(sub)}</small>`:''}`;$('#toast').append(e);setTimeout(()=>e.remove(),4500)}
 // Menü; '§' satırları kenar çubuğunda bölüm başlığıdır
 function navs(){const L=[],sec=t=>L.push(['§',t]),me=S.me.id,mg=isMgr(),apN=jobApprovals().length;
- if(S.me.role==='gm'||(myGroup()?.tabs||[]).includes('boss'))L.push(['boss','Yönetim özeti','chart']);L.push(['home','Ana sayfa','home'],['news','Duyurular','bell',D.newsN||'']);sec('Benim işlerim');L.push(['jobs','Görevlerim','list'],['forms','Formlar','doc'],['mytime','Puantajım','clock'],['mydocs','Belgelerim','doc']);if(FEATURES.equip&&(D.myeqn||0)>0)L.push(['myeq','Zimmetim','list']);
+ if(S.me.role==='gm'||(myGroup()?.tabs||[]).includes('boss'))L.push(['boss','Yönetim özeti','chart']);L.push(['home','Ana sayfa','home'],['news','Duyurular','news',D.newsN||'']);sec('Benim işlerim');L.push(['jobs','Görevlerim','list'],['forms','Formlar','doc'],['mytime','Puantajım','clock'],['mydocs','Belgelerim','idcard']);if(FEATURES.equip&&(D.myeqn||0)>0)L.push(['myeq','Zimmetim','list']);
  const bk=[];if(mg||apN||(D.tasks||[]).some(t=>t.approver_id===me))bk.push(['japp','İş onayı','check',apN]);
  if(mg)bk.push(['jpanel','Görev paneli','chart'],['tasks','Görevler','list'],['jrep','Görev raporu','chart']);
  if(bk.length){sec('Bakım ve görevler');L.push(...bk)}
- const hr=[];if(leads())hr.push(['today','Yoklama','check']);if(can('personel'))hr.push(['people','Personel','users'],['matrix','Belge matrisi','doc'],['expiry','Belge takibi','shield']);if(can('puantaj'))hr.push(['puantaj','Puantaj','cal']);if(can('personel'))hr.push(['vehicles','Şirket araçları','folder']);if(S.me.role==='mgr'&&!can('proje'))hr.push(['fm','Fazla mesai izni','clock']);
+ const hr=[];if(leads())hr.push(['today','Yoklama','check']);if(can('personel'))hr.push(['people','Personel','users'],['matrix','Belge matrisi','doc'],['expiry','Belge takibi','shield']);if(can('puantaj'))hr.push(['puantaj','Puantaj','cal']);if(can('personel'))hr.push(['vehicles','Şirket araçları','car']);if(S.me.role==='mgr'&&!can('proje'))hr.push(['fm','Fazla mesai izni','clock']);
  if(hr.length){sec('Personel ve puantaj');L.push(...hr)}
  if(FEATURES.equip&&can('depo')){sec('Depo ve zimmet');L.push(['equip','Ekipmanlar','folder'])}
  // Proje bölümü (açılır-kapanır): Çalışma listesi · Künye · Kiralık ekipmanlar
@@ -2631,15 +2652,20 @@ const rentPend=()=>rentRole()==='admin'?((need('rent',loadRent)||[]).filter(x=>x
    QR zorunlu olmayan (kart basmaz, no_punch) kişilerde QR hiç görünmez. */
 const qrOn=()=>!!(S.me&&!S.me.kiosk&&!S.me.no_punch&&S.me.status==='aktif');
 const bq=()=>qrOn()&&/mavi/i.test((pp(S.me.id)||{}).emp_group||S.me.emp_group||'');
-const bnavKeys=()=>{const n=navItems().map(x=>x[0]);return['home','jobs','forms'].filter(k=>n.includes(k))};
-function bnavHtml(n,v){const b=k=>{const x=n.find(y=>y[0]===k);return x?`<button class="${v===k?'on':''}" data-go="${k}">${ic(x[2],22)}${k==='jobs'?'Görevler':k==='home'?'Ana sayfa':x[1].split(' ')[0]}${x[3]?`<span class="n">${x[3]}</span>`:''}</button>`:''};
- return b('home')+b('jobs')+`${bq()?`<button class="bc" data-act="qrscan"><span>${ic('qr',22)}</span>QR okut</button>`:`<button class="bc" data-act="more" data-f="1"><span>${ic('find',22)}</span>Ara</button>`}`+b('forms')+`<button data-act="more">${ic('more',22)}Menü</button>`}
+const bnavKeys=()=>{const n=navItems().map(x=>x[0]);return(n.includes('boss')?['boss','home','forms']:['home','jobs','forms']).filter(k=>n.includes(k))};
+function bnavHtml(n,v){const b=k=>{const x=n.find(y=>y[0]===k);return x?`<button class="${v===k?'on':''}" data-go="${k}">${ic(x[2],22)}${k==='jobs'?'Görevler':k==='home'?'Ana sayfa':k==='boss'?'Özet':x[1].split(' ')[0]}${x[3]?`<span class="n">${x[3]}</span>`:''}</button>`:''};
+ const k=bnavKeys().filter(x=>x!=='forms');return k.map(b).join('')+`${bq()?`<button class="bc" data-act="qrscan"><span>${ic('qr',22)}</span>QR okut</button>`:`<button class="bc" data-act="more" data-f="1"><span>${ic('find',22)}</span>Ara</button>`}`+b('forms')+`<button data-act="more">${ic('more',22)}Menü</button>`}
 function dBand(){const me=S.me,T=D['mypunch'],q=qrOn(),h=new Date().getHours(),greet=h<12?'Günaydın':h<18?'İyi günler':'İyi akşamlar';
  const ins=(T||[]).filter(p=>p.kind==='giris'),outs=(T||[]).filter(p=>p.kind==='cikis'),tt=[ins[0]?'Giriş '+tm(ins[0].at):'',outs.length?'Çıkış '+tm(outs.at(-1).at):''].filter(Boolean).join(' · ');
  const secs=[];let cur=null;for(const x of navs()){if(x[0]==='§'){cur={t:x[1],i:[]};secs.push(cur)}else if(cur&&!['home','news'].includes(x[0]))cur.i.push(x)}
  const menu=secs.filter(s=>s.i.length).slice(0,2).map(s=>`<div class="dsec"><div class="dlbl">${esc(s.t)}</div><div class="dgr">${s.i.slice(0,8).map(x=>`<button data-go="${x[0]}"><span class="di">${ic(x[2],20)}${x[3]?`<i>${x[3]}</i>`:''}</span>${esc(x[1])}</button>`).join('')}</div></div>`).join('');
  return`<div class="dband"><div class="dbt"><div class="dbg"><small>${esc(trDL(TODAY))} · ${esc(me.dept||'')}</small><b>${greet},<br>${esc((w=>w.charAt(0)+w.slice(1).toLocaleLowerCase('tr'))(me.full_name.split(' ')[0]))}</b>${q&&tt?`<small>${tt}</small>`:''}</div>${q?`<button class="dqr" data-act="qrscan">${ic('qr',30)}<b>QR okut</b></button>`:''}</div><button class="dsr" data-act="more" data-f="1">${ic('find',17)}<span>Ne yapmak istiyorsunuz?</span></button></div><div class="dmenu">${menu}</div>`}
 {const H=PAGE.home;PAGE.home=()=>dBand()+H()}
+/* v125 Yönetim özeti Y2 (07.12.2026, Berkay seçimi): üstte lacivert bant; selam, bugünün dört rakamı (içeride, şantiyede, izinli, gelmedi) ve arama. */
+function bossBand(){const me=S.me,h=new Date().getHours(),greet=h<12?'Günaydın':h<18?'İyi günler':'İyi akşamlar',w=me.full_name.split(' ')[0],B=D['board:'+TODAY]||[];
+ const kind=x=>x.first_in?'in':x.projects?'site':['Y','R','U','M','P'].includes(x.code)?'leave':'out',cnt=k=>B.filter(x=>kind(x)===k).length;
+ return`<div class="dband"><div class="dbg"><small>${esc(trDL(TODAY))} · ${esc(me.dept||'')}</small><b>${greet}, ${esc(w.charAt(0)+w.slice(1).toLocaleLowerCase('tr'))}</b></div><div class="dtl">${[['in','İçeride'],['site','Şantiyede'],['leave','İzinli'],['out','Gelmedi']].map(([k,t])=>`<div><b>${cnt(k)}</b><small>${t}</small></div>`).join('')}</div><button class="dsr" data-act="more" data-f="1">${ic('find',17)}<span>Ne yapmak istiyorsunuz?</span></button></div>`}
+{const B=PAGE.boss;PAGE.boss=()=>bossBand()+B()}
 Object.assign(A,{rentnew(){rentNew()},rentf(d){ui.rentF=d.k;render()},rentdlg(d){rentDlg(d.id)},
  async rentsave(){const g=n=>val(n),c=g('rq_c'),s=g('rq_s');if(!g('rq_p'))throw new Error('Projeyi seçin');if(!c)throw new Error('Ekipmanı seçin');if(!g('rq_e'))throw new Error('Ekipmanın tahmini bitiş tarihini girin');if(g('rq_d')&&g('rq_e')<g('rq_d'))throw new Error('Tahmini bitiş tarihi başlangıçtan önce olamaz');
   const spec=[s,g('rq_x')].filter(Boolean).join(' · ');await rpc('rent_request',{p_code:g('rq_p'),p_cat:c,p_spec:spec||null,p_qty:Math.max(1,+g('rq_q')||1),p_from:g('rq_d')||null,p_end:g('rq_e'),p_note:g('rq_n')||null});
