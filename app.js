@@ -249,7 +249,7 @@ const k3hero=()=>`<div class="kh">${K3T}<div class="kn">DEFAS TİREK</div><div c
 const K3T='<svg class="kt" viewBox="0 0 180 186" aria-hidden="true"><rect x="0" y="0" width="180" height="28"/><path d="M73 28h34l10 130H63z"/><rect x="39" y="158" width="102" height="28"/></svg>';
 const k3pw=(n,ac,show)=>`<div class="ki"><input name="${n}" type="password" autocomplete="${ac}" ${n==='p'&&ac==='current-password'?'':'minlength="8"'} required>${show?`<label class="kg"><input type="checkbox" data-showpw="1">Göster</label>`:''}</div>`;
 const k3foot=`<div class="kf">© DEFAS Mühendislik · <a href="https://defas.com.tr/" target="_blank" rel="noopener">defas.com.tr</a></div>`;
-const loginPage=()=>ui.auth==='signup'?signupPage():`${K3CSS}<div class="k3"><div class="kw">${k3hero()}<form class="kb" id="lf"><h1>Giriş yap</h1><p class="ks">Şirket e-postanız ve şifrenizle giriş yapın.</p>
+const loginPage=()=>ui.auth==='signup'?signupPage():`${K3CSS}<div class="k3"><div class="kw">${k3hero()}<form class="kb" id="lf"><h1>Giriş yap</h1>
  ${ui.authMsg?`<div class="msg info">${esc(ui.authMsg)}</div>`:''}${sessionStorage.getItem('qr')?'<div class="msg info">Giriş yaptıktan sonra QR okutmanız kaydedilecek.</div>':''}
  <label class="kl">E-posta</label><div class="ki"><input name="u" type="email" inputmode="email" autocomplete="username" autocapitalize="none" value="${esc(remOn()?LS.get('defas-user')||'':'')}" required></div>
  <label class="kl">Şifre</label>${k3pw('p','current-password',true)}
