@@ -264,3 +264,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.tw{overflow-x:auto
  .bnav button.on{color:#0f1d33}
  .bnav .bc{color:#0f1d33}
 }
+/* v125 Yönetim özeti Y2 bandı ve S2 simge kutuları */
+.dtl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.dtl div{background:rgba(255,255,255,.1);border-radius:13px;padding:10px 4px;text-align:center}
+.dtl b{display:block;font-size:22px;line-height:1.1}
+.dtl small{font-size:11px;color:#c5d0e0}
+.di{background:#eef3fa;border-color:#e1e8f2}
