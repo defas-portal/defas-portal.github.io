@@ -2671,7 +2671,7 @@ document.addEventListener('change',e=>{if(!e.target?.dataset?.pil)return;const s
   if(PW_RECOVERY&&S.me)S.me.must_change_pw=true;
  render();
  // Açılış ekranı ilk sayfanın verileri gelene kadar kalır (en fazla 4 sn), sonra sayfa tek seferde görünür
- {const t0=Date.now();const wait=()=>{if(!Object.keys(PEND).length||Date.now()-t0>4000){clearTimeout(reRender.t);reRender.s=0;render();requestAnimationFrame(hideSplash)}else setTimeout(wait,60)};setTimeout(wait,30)}if(S.me&&!S.me.kiosk&&!S.me.must_change_pw&&S.me.status!=='ayrildi')doQr();
+ {const t0=Date.now();const wait=()=>{if(!Object.keys(PEND).length||Date.now()-t0>4000){clearTimeout(reRender.t);reRender.s=0;render();setTimeout(hideSplash,30)}else setTimeout(wait,60)};setTimeout(wait,30)}if(S.me&&!S.me.kiosk&&!S.me.must_change_pw&&S.me.status!=='ayrildi')doQr();
  pushInit().then(()=>{if(S.push)render()});if(S.me&&!S.me.kiosk&&S.me.status==='aktif'&&!S.me.portal_wait)doEq();
  sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&S.me){S.me=null;render()}if(ev==='PASSWORD_RECOVERY')setTimeout(async()=>{if(!S.me)await loadBase();if(S.me){S.me.must_change_pw=true;render()}},0)});
  if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
