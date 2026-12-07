@@ -229,33 +229,41 @@ const TEM=(c='')=>`<svg class="tem ${c}" viewBox="0 0 180 186" aria-hidden="true
 const greet=()=>{const h=new Date().getHours();return h<5?'İyi geceler':h<11?'Günaydın':h<17?'İyi günler':h<22?'İyi akşamlar':'İyi geceler'};
 const authHero=()=>`<aside class="tw-hero">${TEM('big')}<div class="tw-greet">${greet()}, hoş geldin.</div><h1 class="tw-name">DEFAS <b>TİREK</b></h1><p class="tw-slogan">İşin taşıyıcısı.</p><p class="tw-quote">Bir çadırı ayakta tutan şey süsü değil, tireğidir.</p>
  <ul class="tw-feat"><li><i>▣</i>QR ile giriş-çıkış</li><li><i>✓</i>Görevlerin cebinde</li><li><i>◷</i>Puantajın her gün önünde</li></ul><a class="tw-site" href="https://defas.com.tr/" target="_blank" rel="noopener"><img class="tw-logo" src="assets/logo.png" alt="DEFAS Mühendislik"><span>defas.com.tr <b>↗</b><small>Kurumsal siteyi ziyaret et</small></span></a></aside>`;
-// Giriş / üye ol: K3 · koyu lacivert, sade kurumsal (01.12.2026). Altın sadece düğmede.
-const K3CSS=`<style id="k3css">.k3{min-height:100vh;min-height:100dvh;background:#0f1b33;color:#fff;display:flex;justify-content:center}.k3 .kb{width:100%;max-width:420px;padding:60px 28px 24px;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
-.k3 .kt{width:36px;height:37px;display:block}.k3 .kt rect,.k3 .kt path{fill:#d8c49a}.k3 h1{font-size:26px;font-weight:700;margin:26px 0 4px;letter-spacing:1px;color:#fff}.k3 .ks{color:#97a3ba;font-size:14px;margin:0 0 28px}
-.k3 .kl{display:block;font-size:12.5px;font-weight:600;color:#b9c3d6;margin:0 0 6px}.k3 .ki{position:relative;margin-bottom:14px}.k3 .ki input{width:100%;height:48px;border-radius:8px;background:#16264a;border:1px solid #2a3b61;color:#fff;padding:0 14px;font-size:15px;outline:none}.k3 .ki input:focus{border-color:#d8c49a}
-.k3 .ki .kg{position:absolute;right:10px;top:0;height:48px;display:flex;align-items:center;font-size:12.5px;font-weight:600;color:#e9dcc2;cursor:pointer}.k3 .ki .kg input{position:absolute;opacity:0;width:1px;height:1px}
-.k3 .kr{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#b9c3d6;margin:-2px 0 18px}.k3 .kr label{display:flex;gap:8px;align-items:center;cursor:pointer}.k3 .kr input{width:16px;height:16px;accent-color:#d8c49a}
-.k3 .kbt{width:100%;height:48px;border:0;border-radius:8px;background:#d8c49a;color:#0f1b33;font-weight:700;font-size:15px;cursor:pointer}.k3 .kln{background:none;border:0;color:#e9dcc2;font-weight:600;font-size:13px;cursor:pointer;padding:0}
-.k3 .kj{text-align:center;font-size:13.5px;color:#97a3ba;margin-top:18px}.k3 .kf{margin-top:auto;padding-top:28px;text-align:center;font-size:11.5px;color:#6f7d98}.k3 .kf a{color:#b9c3d6;text-decoration:none}
-.k3 .msg{margin-bottom:14px}.k3 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.k3 .kv{color:#111827}.k3 .kins{display:block;width:100%;margin-top:14px;background:none;border:1px solid #2a3b61;color:#b9c3d6;border-radius:8px;padding:10px;font-size:13px;cursor:pointer}</style>`;
+// Giriş / üye ol: R2 · gece laciverti üst bölüm + "BİR DEFAS Mühendislik UYGULAMASIDIR" imzası + beyaz form kartı (07.12.2026)
+const K3CSS=`<style id="k3css">.k3{min-height:100vh;min-height:100dvh;background:#0f1d33;color:#111;display:flex;justify-content:center}.k3 .kw{width:100%;max-width:460px;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.k3 .kh{flex:none;padding:46px 24px 40px;display:flex;flex-direction:column;align-items:center;text-align:center;color:#efe9dc}.k3 .kt{width:50px;height:52px;display:block}.k3 .kt rect,.k3 .kt path{fill:#efe9dc}
+.k3 .kn{letter-spacing:.32em;padding-left:.32em;font-weight:700;font-size:15px;margin-top:16px}.k3 .kg2{color:#93a3bb;font-size:12.5px;margin-top:6px}
+.k3 .kd{display:flex;align-items:center;gap:10px;color:#93a3bb;font-size:10.5px;letter-spacing:.2em;margin:22px 0 6px}.k3 .kd i{width:30px;height:1px;background:#93a3bb;opacity:.5}
+.k3 .ksite{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;padding:8px 14px;border-radius:12px;transition:background .15s}.k3 .ksite:hover{background:rgba(255,255,255,.06)}
+.k3 .ksite img{height:44px;display:block;filter:grayscale(1) invert(1) contrast(1.7) brightness(1.08);mix-blend-mode:screen}.k3 .ksite small{color:#93a3bb;font-size:10.5px;letter-spacing:.16em}
+.k3 .kb{flex:1;background:#fff;border-radius:24px 24px 0 0;padding:28px 24px 22px;display:flex;flex-direction:column}
+.k3 h1{font-size:22px;font-weight:700;margin:0 0 4px;color:#111}.k3 .ks{color:#6b7280;font-size:13.5px;margin:0 0 20px}
+.k3 .kl{display:block;font-size:12.5px;font-weight:600;color:#374151;margin:0 0 6px}.k3 .ki{position:relative;margin-bottom:14px}.k3 .ki input{width:100%;height:48px;border-radius:12px;background:#fff;border:1px solid #dfe3e9;color:#111;padding:0 14px;font-size:15px;outline:none}.k3 .ki input:focus{border-color:#0f1d33;box-shadow:0 0 0 3px rgba(15,29,51,.1)}
+.k3 .ki .kg{position:absolute;right:12px;top:0;height:48px;display:flex;align-items:center;font-size:12.5px;font-weight:600;color:#0f1d33;cursor:pointer}.k3 .ki .kg input{position:absolute;opacity:0;width:1px;height:1px}
+.k3 .kr{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#4b5563;margin:-2px 0 18px}.k3 .kr label{display:flex;gap:8px;align-items:center;cursor:pointer}.k3 .kr input{width:16px;height:16px;accent-color:#0f1d33}
+.k3 .kbt{width:100%;height:48px;border:0;border-radius:12px;background:#0f1d33;color:#fff;font-weight:700;font-size:15px;cursor:pointer}.k3 .kbt:hover{background:#1a2d4d}.k3 .kln{background:none;border:0;color:#0f1d33;font-weight:700;font-size:13px;cursor:pointer;padding:0}
+.k3 .kj{text-align:center;font-size:13.5px;color:#6b7280;margin-top:18px}.k3 .kf{margin-top:auto;padding-top:26px;text-align:center;font-size:11.5px;color:#9ca3af}.k3 .kf a{color:#374151;text-decoration:none}
+.k3 .msg{margin-bottom:14px}.k3 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.k3 .kv{color:#111827}.k3 .kins{display:block;width:100%;margin-top:14px;background:none;border:1px solid #dfe3e9;color:#374151;border-radius:12px;padding:10px;font-size:13px;cursor:pointer}
+@media (min-width:700px){.k3{align-items:center}.k3 .kw{min-height:0;margin:36px 0}.k3 .kb{flex:none;border-radius:24px}}</style>`;
+const k3hero=()=>`<div class="kh">${K3T}<div class="kn">DEFAS TİREK</div><div class="kd"><i></i>BİR<i></i></div><a class="ksite" href="https://www.defas.com.tr/" target="_blank" rel="noopener" aria-label="DEFAS Mühendislik web sitesi"><img src="assets/logo.png" alt="DEFAS Mühendislik"><small>UYGULAMASIDIR · defas.com.tr ↗</small></a></div>`;
 const K3T='<svg class="kt" viewBox="0 0 180 186" aria-hidden="true"><rect x="0" y="0" width="180" height="28"/><path d="M73 28h34l10 130H63z"/><rect x="39" y="158" width="102" height="28"/></svg>';
 const k3pw=(n,ac,show)=>`<div class="ki"><input name="${n}" type="password" autocomplete="${ac}" ${n==='p'&&ac==='current-password'?'':'minlength="8"'} required>${show?`<label class="kg"><input type="checkbox" data-showpw="1">Göster</label>`:''}</div>`;
 const k3foot=`<div class="kf">© DEFAS Mühendislik · <a href="https://defas.com.tr/" target="_blank" rel="noopener">defas.com.tr</a></div>`;
-const loginPage=()=>ui.auth==='signup'?signupPage():`${K3CSS}<div class="k3"><form class="kb" id="lf">${K3T}<h1>DEFAS TİREK</h1><p class="ks">${greet()}. Hesabınızla giriş yapın.</p>
+const loginPage=()=>ui.auth==='signup'?signupPage():`${K3CSS}<div class="k3"><div class="kw">${k3hero()}<form class="kb" id="lf"><h1>Giriş yap</h1><p class="ks">Şirket e-postanız ve şifrenizle giriş yapın.</p>
  ${ui.authMsg?`<div class="msg info">${esc(ui.authMsg)}</div>`:''}${sessionStorage.getItem('qr')?'<div class="msg info">Giriş yaptıktan sonra QR okutmanız kaydedilecek.</div>':''}
  <label class="kl">E-posta</label><div class="ki"><input name="u" type="email" inputmode="email" autocomplete="username" autocapitalize="none" value="${esc(remOn()?LS.get('defas-user')||'':'')}" required></div>
  <label class="kl">Şifre</label>${k3pw('p','current-password',true)}
  <div class="kr"><label><input type="checkbox" name="rem" ${remOn()?'checked':''}>Beni hatırla</label><button type="button" class="kln" data-act="forgot">Şifremi unuttum</button></div>
  <button class="kbt">Giriş yap</button>
  <div class="kj">Hesabınız yok mu? <button type="button" class="kln" data-act="authtab" data-k="signup">Üye olun</button></div>
- ${isApp()?'':'<button type="button" class="kins" data-act="install">TİREK\'i telefona kur</button>'}${k3foot}</form></div>`;
-const signupPage=()=>`${K3CSS}<div class="k3"><form class="kb" id="rf" autocomplete="on">${K3T}<h1>Üye olun</h1><p class="ks">DEFAS TİREK · Personel üyeliği</p>
+ ${isApp()?'':'<button type="button" class="kins" data-act="install">TİREK\'i telefona kur</button>'}${k3foot}</form></div></div>`;
+const signupPage=()=>`${K3CSS}<div class="k3"><div class="kw">${k3hero()}<form class="kb" id="rf" autocomplete="on"><h1>Üye olun</h1><p class="ks">DEFAS TİREK · Personel üyeliği</p>
  <div class="two"><div><label class="kl">Ad</label><div class="ki"><input name="fn" autocomplete="given-name" required></div></div><div><label class="kl">Soyad</label><div class="ki"><input name="ln" autocomplete="family-name" required></div></div></div>
  <label class="kl">E-posta</label><div class="ki"><input name="em" type="email" autocomplete="email" autocapitalize="none" required></div>
  <label class="kl">Şifre (en az 8 karakter)</label>${k3pw('p','new-password',true)}<label class="kl">Şifre (tekrar)</label>${k3pw('p2','new-password',false)}
  <div class="kv">${kvkkBox()}</div><button class="kbt">Üye ol</button>
  <p style="margin:14px 0 0;font-size:12.5px;color:#97a3ba">Başvurunuz genel yönetici veya İK tarafından onaylanır. Onaydan sonra işe giriş belgeleriniz tamamlanınca sisteme erişebilirsiniz.</p>
- <div class="kj">Hesabınız var mı? <button type="button" class="kln" data-act="authtab" data-k="login">Giriş yapın</button></div>${k3foot}</form></div>`;
+ <div class="kj">Hesabınız var mı? <button type="button" class="kln" data-act="authtab" data-k="login">Giriş yapın</button></div>${k3foot}</form></div></div>`;
 // Onay bekleyen / reddedilen başvuru
 const regPage=()=>{const r=S.reg;return`<div class="login"><div class="lbox"><img src="assets/logo.png" alt="DEFAS Mühendislik"><p>${esc(r.first_name+' '+r.last_name)} · ${esc(r.email)}</p>${r.status==='reddedildi'?`<div class="okbox"><div class="ring bad">${ic('x',44)}</div><b>Üyelik başvurunuz onaylanmadı</b>${r.note?`<span>${esc(r.note)}</span>`:''}<span>Sorunuz için İK birimine başvurun.</span></div>`:`<div class="okbox"><div class="ring warn">${ic('clock',44)}</div><b>Başvurunuz onay bekliyor</b><span>Genel yönetici veya İK onayladığında e-posta alacaksınız. Ardından işe giriş belgeleriniz tamamlanınca sisteme erişebileceksiniz.</span></div><div style="text-align:left;margin-top:14px">${permCard(true)}</div>`}<button class="btn" style="width:100%;margin-top:14px" data-act="regcheck">Durumu yenile</button><button class="btn" style="width:100%;margin-top:8px" data-act="logout">Çıkış yap</button></div></div>`};
 // Onaylanmış aday: işe giriş belgeleri tamamlanana kadar sadece kendi belgeleri
@@ -1640,8 +1648,10 @@ const A={
  fwd(d){fwdDlg(d.id)},
  async bossref(){BOSS_KEYS().filter(k=>k!=='orders').forEach(k=>delete D[k]);await reloadJobs().catch(()=>{});render();toast('Güncellendi')},
  authtab(d){ui.auth=d.k;ui.authMsg='';render()},
- async install(){if(INSTALL_EVT){const e=INSTALL_EVT;INSTALL_EVT=null;e.prompt();await e.userChoice.catch(()=>{});return}
+ async install(){
   const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),safari=ios&&!/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua);
+  // Android ve diğerleri: Google Play'deki DEFAS TİREK uygulaması (07.12.2026). iPhone: ana ekrana ekleme tarifi.
+  if(!ios){const u='https://play.google.com/store/apps/details?id=com.defas.tirek';if(/Android/i.test(ua))location.href=u;else open(u,'_blank','noopener');return}
   const st=(n,t)=>`<li><i>${n}</i><span>${t}</span></li>`;
   const body=ios?(safari?`<ol class="ins">${st(1,'Ekranın altındaki <b>Paylaş</b> düğmesine dokun <span class="ik">⬆︎</span>')}${st(2,'Listeyi aşağı kaydır, <b>Ana Ekrana Ekle</b>\'ye dokun')}${st(3,'Sağ üstte <b>Ekle</b>\'ye dokun')}${st(4,'Ana ekrandaki <b>TİREK</b> simgesinden aç')}</ol>`:`<p>iPhone'da kurulum sadece <b>Safari</b>'den yapılabilir.</p><ol class="ins">${st(1,'Bu sayfanın adresini kopyala: <b>tirekdefas.com</b>')}${st(2,'<b>Safari</b>\'yi açıp adresi yapıştır')}${st(3,'Paylaş › <b>Ana Ekrana Ekle</b> › Ekle')}</ol>`)
    :`<ol class="ins">${st(1,'Sağ üstteki <b>⋮</b> menüsüne dokun')}${st(2,'<b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>\'ye dokun')}${st(3,'<b>Yükle</b> de')}${st(4,'Ana ekrandaki <b>TİREK</b> simgesinden aç')}</ol>`;
