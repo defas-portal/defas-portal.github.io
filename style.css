@@ -312,3 +312,13 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.tw{overflow-x:auto
  .ov .dlg.mfull{max-height:100vh;height:100vh;border-radius:0;background:var(--bg)}
  .b2{grid-template-columns:1fr 1fr}
 }
+
+/* v130: bilgisayar görünümü telefondaki tasarımla aynı (P2 bant, F2 + düğmesi) */
+@media(min-width:861px){
+ .top.pt h1{visibility:hidden}
+ .pband{display:block;background:#0f1d33;color:#fff;border-radius:22px;padding:18px 22px;margin-bottom:14px}
+ .pband b{font-size:24px;font-weight:700}
+ .fnew{display:none}
+ .fab{display:grid;place-items:center;position:fixed;right:28px;bottom:28px;width:56px;height:56px;border-radius:18px;background:#0f1d33;color:#fff;box-shadow:0 10px 22px rgba(15,29,51,.35);z-index:9}
+ .dband{margin-bottom:14px}
+}
