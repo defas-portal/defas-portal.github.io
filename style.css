@@ -173,7 +173,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.tw{overflow-x:auto
 @media (prefers-reduced-motion:reduce){.tw *{animation:none!important}}
 
 /* DEFAS TİREK uygulama kabuğu: koyu markalı yan menü */
-.side{background:#11171b;border-right:0;color:#d8d2c6}
+.side{background:#0f1d33;border-right:0;color:#d8d2c6}
 .side .brand{display:flex;align-items:center;gap:12px;padding:20px 18px 16px;border-bottom:1px solid rgba(239,233,220,.08);cursor:pointer}
 .side .brand .tem{width:28px;height:auto;fill:#efe9dc;flex:none}
 .side .brand small{display:block;font-size:10.5px;letter-spacing:.34em;color:#8a96a3;font-weight:700;line-height:1}
@@ -191,7 +191,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.tw{overflow-x:auto
 .side .dlogo{display:block;width:118px;background:#fff;border-radius:8px;padding:5px 9px;margin:2px 6px 10px;opacity:.92}
 .side .who:hover{background:rgba(239,233,220,.06)}
 .side .who b{color:#efe9dc}.side .who small{color:#8a96a3}
-.side .av{background:#8fb6ea;color:#11171b}
+.side .av{background:#8fb6ea;color:#0f1d33}
 .top{box-shadow:0 1px 0 var(--line);border-bottom:0}
 .mbrand{display:none;align-items:center;gap:8px;cursor:pointer;flex:none}
 .mbrand .tem{width:20px;height:auto;fill:#efe9dc}
@@ -238,3 +238,29 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.tw{overflow-x:auto
 .skel{padding:16px;display:flex;flex-direction:column;gap:10px}.skel i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--gray-l) 0%,#f7f8f9 50%,var(--gray-l) 100%);background-size:200% 100%;animation:skel 1.2s ease-in-out infinite}.skel i:nth-child(1){width:42%}.skel i:nth-child(2){width:86%}.skel i:nth-child(3){width:64%}
 @keyframes skel{from{background-position:100% 0}to{background-position:-100% 0}}
 .page.pin{animation:pgIn .18s ease-out}@keyframes pgIn{from{opacity:.0}to{opacity:1}}
+/* v124 Ana ekran D: lacivert bant, QR dairesi / arama (K4), kategorili hızlı menü, alt menüde orta düğme */
+.dband{background:#0f1d33;color:#fff;border-radius:22px;padding:20px 22px 22px}
+.dbt{display:flex;align-items:center;gap:16px}
+.dbg{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.dbg small{color:#9fb0c8;font-size:12.5px}
+.dbg b{font-size:26px;line-height:1.15;font-weight:700}
+.dqr{flex:none;width:112px;height:112px;border-radius:50%;background:#fff;color:#0f1d33;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:0 0 0 9px rgba(255,255,255,.12)}
+.dqr b{font-size:12.5px}
+.dqr:active{transform:scale(.96)}
+.dsr{margin-top:16px;width:100%;display:flex;align-items:center;gap:9px;background:#fff;color:#7d8aa0;border-radius:13px;padding:12px 14px;font-size:14px;text-align:left}
+.dmenu{display:none}
+.dsec{display:flex;flex-direction:column;gap:8px}
+.dlbl{font-size:11.5px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.12em}
+.dgr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px}
+.dgr button{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--ink);text-align:center;line-height:1.2}
+.di{position:relative;width:50px;height:50px;border-radius:15px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;color:#0f1d33}
+.di i{position:absolute;top:-6px;right:-6px;background:#0f1d33;color:#fff;font:700 10.5px/17px "Segoe UI",sans-serif;min-width:17px;padding:0 4px;border-radius:9px;font-style:normal}
+.bc span{width:50px;height:50px;border-radius:50%;background:#0f1d33;color:#fff;display:grid;place-items:center;margin-top:-26px;box-shadow:0 0 0 5px var(--card)}
+@media(max-width:860px){
+ .dband{margin:-14px -12px 0;border-radius:0 0 26px 26px;padding:14px 18px 24px}
+ .dbg b{font-size:22px}
+ .dqr{width:100px;height:100px}
+ .dmenu{display:flex;flex-direction:column;gap:14px;padding:4px 2px 2px}
+ .bnav button.on{color:#0f1d33}
+ .bnav .bc{color:#0f1d33}
+}
