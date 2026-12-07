@@ -2756,7 +2756,8 @@ document.addEventListener('change',e=>{if(!e.target?.dataset?.pil)return;const s
 /* açılış */
 (async()=>{
  const sp=new URLSearchParams(location.search),qp=sp.get('qr'),ep=sp.get('eq');if(qp)sessionStorage.setItem('qr',qp);if(ep)sessionStorage.setItem('eq',ep);if(qp||ep)history.replaceState(null,'',location.pathname+location.hash)
- const h=location.hash.slice(1);if(h)S.view=h;
+ // v133: uygulama açılışında herkes Ana sayfa ile başlar (son açık sayfa / yönetim özeti değil)
+ S.view='home';try{if(location.hash&&!PW_RECOVERY)history.replaceState(null,'',location.pathname+location.search+'#home')}catch{}
  if(!sb){render();return hideSplash()}
  try{const{data:{session}}=await sb.auth.getSession();if(session)await loadBase()}catch(e){toast(trErr(e.message))}
   if(PW_RECOVERY&&S.me)S.me.must_change_pw=true;
