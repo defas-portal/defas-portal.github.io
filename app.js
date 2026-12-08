@@ -2618,6 +2618,9 @@ const rentLbl=x=>`${x.category}${x.spec?' '+x.spec:''}${x.qty>1?' ×'+x.qty:''}`
 const rentDays=x=>x.start_date?diff(x.returned_at||TODAY,x.start_date)+1:0;
 // v136 (08.12.2026): kiralama 5 adımda izlenir; her kayıtta adım çubuğu, "Sıra sizde" ve sıradaki adımı yapacak kişiler
 const RENT_STEPS=['Talep','Kiralandı','Sahaya indi','İşi bitti','Alındı'];
+// v139: sık kullanılan işletmeler çekmecede; listede yoksa altına elle yazılır (yazılan öncelikli)
+const RENT_SITES=['ES GLOBAL','TEİ','KANUF ESKİŞEHİR','DEFAS MERKEZ İŞLETMESİ','BARRY CALLEBAUT'];
+const rentSiteF=(a,b,t,cur)=>{const on=RENT_SITES.includes(cur);return`<label class="f">${t}<select class="inp" name="${a}">${opts(RENT_SITES.map(s=>[s,s]),on?cur:'','Listeden seçin')}</select></label><label class="f">Listede yoksa işletme adını yazın<input class="inp" name="${b}" value="${on?'':esc(cur||'')}"></label>`};
 const rentCur=x=>({talep:2,kirada:3,sahada:4,iade_talep:5,iade:6})[x.status]||0;
 const rentNext=x=>{const s=S.settings||{};return x.status==='talep'?['Kiralama','Satın alma firmayı ve tarihleri girip "Kiralandı, kaydet" der.',s.rent_admin]
  :x.status==='kirada'?['Sahaya iniş onayı','Makine gelince işletmeyi seçin, makinenin tam yerini yazın, makinenin yanındayken telefonun konumunu ekleyin ve "Sahaya indi, onayla" deyin.',(x.inis_to||[]).length?x.inis_to:s.rent_site]
@@ -2668,12 +2671,12 @@ function rentDlg(id){const x=(D.rent||[]).find(r=>String(r.id)===String(id));if(
   <label class="f">Sözleşme / irsaliye no<input class="inp" name="rf_d" value="${esc(x.doc_no||'')}"></label><label class="f">Not<input class="inp" name="rf_n" value="${esc(x.rent_note||'')}"></label>
   ${x.status!=='talep'?`<button class="btn sm" data-act="rentfill" data-id="${x.id}">Bilgileri kaydet</button>`:''}</${x.status==='talep'?'div':'details'}>`:'';
  const arr=site&&x.status==='kirada'?`<h3 style="margin:14px 0 6px">Sahaya indi mi?</h3>
-  <label class="f">İndiği işletme (zorunlu)<input class="inp" name="ra_s" list="rentsite" value="" placeholder="Listeden seçin ya da yazın"><datalist id="rentsite">${sites.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></label>
+  ${rentSiteF('ra_sel','ra_s','İndiği işletme (zorunlu)','')}
   <label class="f">Makine tam olarak nereye indi? (zorunlu)<input class="inp" name="ra_l"></label>
   <div class="tools" style="margin:0 0 6px"><button class="btn sm" data-act="rentgps">Telefonun konumunu ekle (zorunlu)</button><small id="rentgps" style="color:var(--ink3)">${ui.rgps?'Konum eklendi ✓':'Makinenin yanındayken basın'}</small></div>
   <div class="msg info" style="margin-top:4px">Makine aldırılana kadar bu yer kayıtlı kalır. Yeri değişirse kayıttan "Diğer işlemler › Yeri değişti" ile güncelleyin.</div>`:'';
  const mvf=mv?`<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;margin:6px 0">Yeri değişti</summary>
-  <label class="f">İşletme<input class="inp" name="rm_s" list="rentsite2" value="${esc(x.site_name||'')}"><datalist id="rentsite2">${sites.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></label>
+  ${rentSiteF('rm_sel','rm_s','İşletme',x.site_name||'')}
   <label class="f">Makinenin yeni yeri<input class="inp" name="rm_l"></label>
   <div class="tools" style="margin:0 0 6px"><button class="btn sm" data-act="rentgps">Telefonun konumunu ekle</button><small id="rentgps" style="color:var(--ink3)">İsteğe bağlı</small><span class="grow"></span><button class="btn sm p" data-act="rentmove" data-id="${x.id}">Yeni yeri kaydet</button></div></details>`:'';
  const ll=(x.loc_log||[]).length>1?R('Yer geçmişi',x.loc_log.map(e=>esc(dmy(String(e.at).slice(0,10)))+' · '+esc(e.site||'')+' · '+esc(e.loc||'')+' · '+esc(nm(e.by)||'')).join('<br>')):'';
@@ -2763,9 +2766,9 @@ Object.assign(A,{rentnew(){rentNew()},rentf(d){ui.rentF=d.k;render()},rentdlg(d)
   close();delete D.rent;ui.rentF='talep';if(S.view!=='rent')go('rent');else render();toast('Kiralama talebi gönderildi','Berkay ve Veli\'ye bildirim gitti')},
  async rentfill(d){const g=n=>val(n),p=g('rf_p');await rpc('rent_fill',{p_id:+d.id,p_supplier:String(g('rf_s')||'').trim().toLocaleUpperCase('tr'),p_start:g('rf_a')||null,p_end:g('rf_b')||null,p_price:p===''?null:+p,p_unit:g('rf_u'),p_doc:g('rf_d'),p_note:g('rf_n')});close();delete D.rent;ui.rentF='kirada';render();toast('Kiralama kaydedildi','Projeye bağlandı; talep edene bildirim gitti')},
  async rentgps(){const e=$('#rentgps');if(e)e.textContent='Konum alınıyor…';const c=await getPos();ui.rgps={lat:c.latitude,lng:c.longitude};if(e)e.textContent=`Konum eklendi ✓ (±${Math.round(c.accuracy)} m)`},
- async rentmove(d){const s=val('rm_s'),l=val('rm_l');if(!s)throw new Error('İşletmeyi seçin');if(!l||l.length<4)throw new Error('Makinenin yeni yerini yazın');
+ async rentmove(d){const s=val('rm_s')||val('rm_sel'),l=val('rm_l');if(!s)throw new Error('İşletmeyi seçin');if(!l||l.length<4)throw new Error('Makinenin yeni yerini yazın');
   await rpc('rent_move',{p_id:+d.id,p_site:s,p_loc:l,p_lat:ui.rgps?.lat??null,p_lng:ui.rgps?.lng??null});ui.rgps=null;close();delete D.rent;render();toast('Makinenin yeni yeri kaydedildi')},
- async rentarr(d){const s=val('ra_s'),l=val('ra_l');if(!s)throw new Error('Makinenin indiği işletmeyi seçin');if(!l||l.length<4)throw new Error('Makinenin tam olarak nereye indiğini yazın');if(ui.rgps?.lat==null)throw new Error('Makinenin yanındayken "Telefonun konumunu ekle" butonuna basın, konum zorunlu');
+ async rentarr(d){const s=val('ra_s')||val('ra_sel'),l=val('ra_l');if(!s)throw new Error('Makinenin indiği işletmeyi seçin');if(!l||l.length<4)throw new Error('Makinenin tam olarak nereye indiğini yazın');if(ui.rgps?.lat==null)throw new Error('Makinenin yanındayken "Telefonun konumunu ekle" butonuna basın, konum zorunlu');
   await rpc('rent_arrive',{p_id:+d.id,p_site:s,p_loc:l,p_lat:ui.rgps?.lat??null,p_lng:ui.rgps?.lng??null});ui.rgps=null;close();delete D.rent;render();toast('Sahaya iniş onaylandı','Satın almaya bildirim gitti')},
  async rentretreq(d){const n=prompt('Makinenin projedeki işi bitti, aldırılsın mı? Not (isteğe bağlı):','');if(n===null)return;await rpc('rent_ret_req',{p_id:+d.id,p_note:n||null});close();delete D.rent;render();toast('Aldırma talebi gönderildi','Satın alma firmaya bildirip makineyi aldıracak')},
  async rentext(d){const v=val('re_d');if(!v)throw new Error('Yeni bitiş tarihini seçin');await rpc('rent_extend',{p_id:+d.id,p_end:v});close();delete D.rent;render();toast('Kiralama süresi güncellendi','Satın almaya (Berkay, Veli) bildirim gitti')},
