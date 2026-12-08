@@ -2630,7 +2630,7 @@ const rentNow=x=>{const q=rentNext(x);if(!q)return x.status==='iade'?`<div class
 PAGE.rent=()=>{const L=need('rent',loadRent),rr=rentRole();if(L===undefined)return loading();const f=ui.rentF==='gecmis'?'gecmis':'aktif';
  const inT=(x,k)=>k==='gecmis'?['iade','iptal'].includes(x.status):['talep',...RENT_ON].includes(x.status),n=k=>L.filter(x=>inT(x,k)).length,V=L.filter(x=>inT(x,f)).sort((a,b)=>rentMine(b)-rentMine(a));
  const sub=x=>x.status==='talep'?`${esc(nm(x.requested_by)||'')} · ${esc(dmy(x.requested_at.slice(0,10)))}${x.need_from?' · '+esc(dmy(x.need_from))+' itibarıyla':''}${x.need_for?' · '+esc(x.need_for):''}`
-  :x.status==='kirada'?`${esc(x.supplier||'')} · ${esc(dmy(x.start_date))}'den itibaren`
+  :x.status==='kirada'?`${esc(x.supplier||'')} · başlangıç ${esc(dmy(x.start_date))}`
   :x.status==='sahada'?`${esc(x.supplier||'')} · ${esc(x.site_name||'')} · ${esc(x.site_loc||'')} · ${rentDays(x)}. gün`
   :x.status==='iade_talep'?`${esc(x.supplier||'')} · ${esc(x.site_name||'')} · alım talebi ${esc(nm(x.ret_req_by)||'')}`
   :x.status==='iade'?`${esc(x.supplier||'')} · ${esc(dmy(x.start_date))} – ${esc(dmy(x.returned_at))} · ${rentDays(x)} gün`:`İptal${x.cancel_note?' · '+esc(x.cancel_note):''}`;
@@ -2648,7 +2648,7 @@ PAGE.rent=()=>{const L=need('rent',loadRent),rr=rentRole();if(L===undefined)retu
   <small style="color:var(--ink3)">Sıra kimdeyse kayıtta "Sıra sizde" yazar ve bildirim gider.</small></details>`;
  return`<div class="tools">${['admin','req'].includes(rr)?`<button class="btn p" data-act="rentnew">${ic('plus',18)}Kiralama talebi aç</button>`:''}<span class="grow"></span><div class="seg">${[['aktif','Devam eden'],['gecmis','Geçmiş']].map(([k,t])=>`<button class="${f===k?'on':''}" data-act="rentf" data-k="${k}">${t} (${n(k)})</button>`).join('')}</div></div>
  ${f==='aktif'&&my?`<div class="msg warn" style="margin:0 0 12px"><b>${my} kayıtta sıra sizde.</b> Kayda dokunun, yapmanız gereken adım en üstte.</div>`:''}${how}
- <div class="card">${V.map(x=>`<button class="row" data-act="rentdlg" data-id="${x.id}"><span class="t" style="flex:1;min-width:0"><b>${esc(x.project_code)} · ${esc(rentLbl(x))}</b><small><b style="font-weight:600">${stp(x)}</b> · ${sub(x)}</small>${mini(x)}</span>${f==='aktif'&&rentMine(x)?pill(['warn','Sıra sizde']):late(x)?pill(['bad','Süresi doldu']):pill(RENT_ST[x.status])}</button>`).join('')||`<div class="empty">${f==='aktif'?'Devam eden kiralama yok':'Kayıt yok'}</div>`}</div>
+ <div class="card">${V.map(x=>`<button class="row" data-act="rentdlg" data-id="${x.id}"><span class="t" style="flex:1;min-width:0"><b>${esc(x.project_code)} · ${esc(rentLbl(x))}</b><small><b style="font-weight:600">${stp(x)}</b><br>${sub(x)}</small>${mini(x)}</span>${f==='aktif'&&rentMine(x)?pill(['warn','Sıra sizde']):late(x)?pill(['bad','Süresi doldu']):pill(RENT_ST[x.status])}</button>`).join('')||`<div class="empty">${f==='aktif'?'Devam eden kiralama yok':'Kayıt yok'}</div>`}</div>
 `};
 function rentNew(){const P=(S.projects||[]).filter(p=>p.active&&!p.special&&p.status==='DEVAM EDİYOR').sort((a,b)=>a.code.localeCompare(b.code));ui.modal=[rentNew];
  dlg('Kiralama talebi','Satın almaya (Berkay, Veli) gider',`<label class="f">Proje<select class="inp" name="rq_p">${opts(P.map(p=>[p.code,p.code+(p.name?' · '+p.name:'')]),'','Proje seçin')}</select></label>
@@ -2671,7 +2671,7 @@ function rentDlg(id){const x=(D.rent||[]).find(r=>String(r.id)===String(id));if(
   <label class="f">İndiği işletme<input class="inp" name="ra_s" list="rentsite" value="${esc(P?.firm||'')}" placeholder="Listeden seçin ya da yazın"><datalist id="rentsite">${sites.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></label>
   <label class="f">Makine tam olarak nereye indi? (zorunlu)<input class="inp" name="ra_l"></label>
   <div class="tools" style="margin:0 0 6px"><button class="btn sm" data-act="rentgps">Telefonun konumunu ekle</button><small id="rentgps" style="color:var(--ink3)">${ui.rgps?'Konum eklendi ✓':'İsteğe bağlı, makinenin yanındaysanız ekleyin'}</small></div>
-  <div class="msg info" style="margin-top:4px">Makine aldırılana kadar bu yer kayıtlı kalır. Yeri değişirse kayıttan "Yeri değişti" ile güncelleyin.</div>`:'';
+  <div class="msg info" style="margin-top:4px">Makine aldırılana kadar bu yer kayıtlı kalır. Yeri değişirse kayıttan "Diğer işlemler › Yeri değişti" ile güncelleyin.</div>`:'';
  const mvf=mv?`<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;margin:6px 0">Yeri değişti</summary>
   <label class="f">İşletme<input class="inp" name="rm_s" list="rentsite2" value="${esc(x.site_name||'')}"><datalist id="rentsite2">${sites.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></label>
   <label class="f">Makinenin yeni yeri<input class="inp" name="rm_l"></label>
