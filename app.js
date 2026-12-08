@@ -2620,7 +2620,7 @@ const rentDays=x=>x.start_date?diff(x.returned_at||TODAY,x.start_date)+1:0;
 const RENT_STEPS=['Talep','Kiralandı','Sahaya indi','İşi bitti','Alındı'];
 const rentCur=x=>({talep:2,kirada:3,sahada:4,iade_talep:5,iade:6})[x.status]||0;
 const rentNext=x=>{const s=S.settings||{};return x.status==='talep'?['Kiralama','Satın alma firmayı ve tarihleri girip "Kiralandı, kaydet" der.',s.rent_admin]
- :x.status==='kirada'?['Sahaya iniş onayı','Makine gelince işletmeyi ve makinenin tam yerini girip "Sahaya indi, onayla" deyin.',(x.inis_to||[]).length?x.inis_to:s.rent_site]
+ :x.status==='kirada'?['Sahaya iniş onayı','Makine gelince işletmeyi seçin, makinenin tam yerini yazın, makinenin yanındayken telefonun konumunu ekleyin ve "Sahaya indi, onayla" deyin.',(x.inis_to||[]).length?x.inis_to:s.rent_site]
  :x.status==='sahada'?['İşi bitti, aldırılsın','Makinenin işi bitince "İşi bitti, aldırılsın" deyin. Yeri değişirse "Diğer işlemler › Yeri değişti" ile güncelleyin.',null]
  :x.status==='iade_talep'?['Makineyi aldır','Satın alma firmayla görüşüp makineyi aldırır ve "Alındı, işi bitti" der.',s.rent_admin]:null};
 const rentMine=x=>{const ad=rentRole()==='admin';return x.status==='talep'?ad:x.status==='kirada'?rentCanArr(x):x.status==='sahada'?rentDone():x.status==='iade_talep'?ad:false};
@@ -2642,7 +2642,7 @@ PAGE.rent=()=>{const L=need('rent',loadRent),rr=rentRole();if(L===undefined)retu
   <ol style="margin:10px 0 2px;padding-left:22px;line-height:1.75">
   <li><b>Talep</b> · proje ekibi "Kiralama talebi aç" ile ekipmanı ister</li>
   <li><b>Kiralandı</b> · satın alma firmayı ve tarihleri girer</li>
-  <li><b>Sahaya indi</b> · makine gelince proje ekibi işletmeyi ve tam yerini girer</li>
+  <li><b>Sahaya indi</b> · makine gelince proje ekibi işletmeyi, tam yerini ve telefon konumunu girer</li>
   <li><b>İşi bitti</b> · makinenin işi bitince "İşi bitti, aldırılsın" denir</li>
   <li><b>Alındı</b> · satın alma makineyi aldırır, iş kapanır</li></ol>
   <small style="color:var(--ink3)">Sıra kimdeyse kayıtta "Sıra sizde" yazar ve bildirim gider.</small></details>`;
@@ -2668,9 +2668,9 @@ function rentDlg(id){const x=(D.rent||[]).find(r=>String(r.id)===String(id));if(
   <label class="f">Sözleşme / irsaliye no<input class="inp" name="rf_d" value="${esc(x.doc_no||'')}"></label><label class="f">Not<input class="inp" name="rf_n" value="${esc(x.rent_note||'')}"></label>
   ${x.status!=='talep'?`<button class="btn sm" data-act="rentfill" data-id="${x.id}">Bilgileri kaydet</button>`:''}</${x.status==='talep'?'div':'details'}>`:'';
  const arr=site&&x.status==='kirada'?`<h3 style="margin:14px 0 6px">Sahaya indi mi?</h3>
-  <label class="f">İndiği işletme<input class="inp" name="ra_s" list="rentsite" value="${esc(P?.firm||'')}" placeholder="Listeden seçin ya da yazın"><datalist id="rentsite">${sites.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></label>
+  <label class="f">İndiği işletme (zorunlu)<input class="inp" name="ra_s" list="rentsite" value="" placeholder="Listeden seçin ya da yazın"><datalist id="rentsite">${sites.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></label>
   <label class="f">Makine tam olarak nereye indi? (zorunlu)<input class="inp" name="ra_l"></label>
-  <div class="tools" style="margin:0 0 6px"><button class="btn sm" data-act="rentgps">Telefonun konumunu ekle</button><small id="rentgps" style="color:var(--ink3)">${ui.rgps?'Konum eklendi ✓':'İsteğe bağlı, makinenin yanındaysanız ekleyin'}</small></div>
+  <div class="tools" style="margin:0 0 6px"><button class="btn sm" data-act="rentgps">Telefonun konumunu ekle (zorunlu)</button><small id="rentgps" style="color:var(--ink3)">${ui.rgps?'Konum eklendi ✓':'Makinenin yanındayken basın'}</small></div>
   <div class="msg info" style="margin-top:4px">Makine aldırılana kadar bu yer kayıtlı kalır. Yeri değişirse kayıttan "Diğer işlemler › Yeri değişti" ile güncelleyin.</div>`:'';
  const mvf=mv?`<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;margin:6px 0">Yeri değişti</summary>
   <label class="f">İşletme<input class="inp" name="rm_s" list="rentsite2" value="${esc(x.site_name||'')}"><datalist id="rentsite2">${sites.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></label>
@@ -2765,7 +2765,7 @@ Object.assign(A,{rentnew(){rentNew()},rentf(d){ui.rentF=d.k;render()},rentdlg(d)
  async rentgps(){const e=$('#rentgps');if(e)e.textContent='Konum alınıyor…';const c=await getPos();ui.rgps={lat:c.latitude,lng:c.longitude};if(e)e.textContent=`Konum eklendi ✓ (±${Math.round(c.accuracy)} m)`},
  async rentmove(d){const s=val('rm_s'),l=val('rm_l');if(!s)throw new Error('İşletmeyi seçin');if(!l||l.length<4)throw new Error('Makinenin yeni yerini yazın');
   await rpc('rent_move',{p_id:+d.id,p_site:s,p_loc:l,p_lat:ui.rgps?.lat??null,p_lng:ui.rgps?.lng??null});ui.rgps=null;close();delete D.rent;render();toast('Makinenin yeni yeri kaydedildi')},
- async rentarr(d){const s=val('ra_s'),l=val('ra_l');if(!s)throw new Error('Makinenin indiği işletmeyi seçin');if(!l||l.length<4)throw new Error('Makinenin tam olarak nereye indiğini yazın');
+ async rentarr(d){const s=val('ra_s'),l=val('ra_l');if(!s)throw new Error('Makinenin indiği işletmeyi seçin');if(!l||l.length<4)throw new Error('Makinenin tam olarak nereye indiğini yazın');if(ui.rgps?.lat==null)throw new Error('Makinenin yanındayken "Telefonun konumunu ekle" butonuna basın, konum zorunlu');
   await rpc('rent_arrive',{p_id:+d.id,p_site:s,p_loc:l,p_lat:ui.rgps?.lat??null,p_lng:ui.rgps?.lng??null});ui.rgps=null;close();delete D.rent;render();toast('Sahaya iniş onaylandı','Satın almaya bildirim gitti')},
  async rentretreq(d){const n=prompt('Makinenin projedeki işi bitti, aldırılsın mı? Not (isteğe bağlı):','');if(n===null)return;await rpc('rent_ret_req',{p_id:+d.id,p_note:n||null});close();delete D.rent;render();toast('Aldırma talebi gönderildi','Satın alma firmaya bildirip makineyi aldıracak')},
  async rentext(d){const v=val('re_d');if(!v)throw new Error('Yeni bitiş tarihini seçin');await rpc('rent_extend',{p_id:+d.id,p_end:v});close();delete D.rent;render();toast('Kiralama süresi güncellendi','Satın almaya (Berkay, Veli) bildirim gitti')},
