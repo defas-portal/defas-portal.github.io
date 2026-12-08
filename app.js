@@ -155,7 +155,7 @@ function navs(){const L=[],sec=t=>L.push(['§',t]),me=S.me.id,mg=isMgr(),apN=job
  if(hr.length){sec('Personel ve puantaj');L.push(...hr)}
  if(FEATURES.equip&&can('depo')){sec('Depo ve zimmet');L.push(['equip','Ekipmanlar','folder'])}
  // Proje bölümü (açılır-kapanır): Çalışma listesi · Künye · Kiralık ekipmanlar
- const pj=[];if((can('proje')&&(WLON()||S.me.role==='gm'))||wlUser())pj.push(['plist','Çalışma listesi','folder',D.planN||'']);if(kunyeRole())pj.push(['kunye','Künye','list',kunyeRole()==='team'?(D.knN||''):'']);if(rentRole())pj.push(['rent','Kiralık ekipmanlar','folder',rentRole()==='admin'?(D.rentN||''):'']);
+ const pj=[];if((can('proje')&&(WLON()||S.me.role==='gm'))||wlUser())pj.push(['plist','Çalışma listesi','folder',D.planN||'']);if(kunyeRole())pj.push(['kunye','Künye','list',kunyeRole()==='team'?(D.knN||''):'']);if(rentMenu())pj.push(['rent','Kiralık ekipmanlar','folder',rentRole()==='admin'?(D.rentN||''):'']);
  if(pj.length){sec('Proje');L.push(...pj)}
  if(can('ayar')||canQr()){sec('Sistem');if(can('ayar'))L.push(['settings','Ayarlar','gear']);if(canQr())L.push(['qrsites','QR noktaları','check']);if(S.me.role==='gm')L.push(['perms','Yetki ekranı','shield'])}
  // Grubunda işaretli olmayan sekmeler gizlenir; onayı bekleyen işi olan kişi İş onayını yine görür
@@ -209,7 +209,7 @@ function render(){
  if(S.kioskTimer){clearInterval(S.kioskTimer);S.kioskTimer=null}
  if(TODAY==='2026-12-01'||/[?&]kutlama=1/.test(location.search))setTimeout(party,400);
  else if(TODAY==='2026-11-30'||/[?&]arife=1/.test(location.search))setTimeout(()=>party('eve'),400);
- const nv=navs(),n=nv.filter(x=>x[0]!=='§');if(!S.view||(!n.some(x=>x[0]===S.view)&&S.view!=='notif'))S.view=n[0][0];
+ const nv=navs(),n=nv.filter(x=>x[0]!=='§');if(!S.view||(!n.some(x=>x[0]===S.view)&&S.view!=='notif'&&!(S.view==='rent'&&typeof rentRole==='function'&&rentRole())))S.view=n[0][0];
  const v=S.view,un=S.notifs.filter(x=>!x.read).length,mob=n.slice(0,4),me=S.me;
  const keep=$('.page')?scrollY:0,same=render.last===v;render.last=v;
  $('#root').innerHTML=`<div class="app"><aside class="side"><div class="brand" data-go="home">${TEM()}<span><small>DEFAS</small><b>TİREK</b></span></div>${msBox('side')}<div class="nav msr" hidden></div><nav class="nav mstree">${navTree(nv,v)}</nav><div class="me"><img class="dlogo" src="assets/logo.png" alt="DEFAS Mühendislik"><button class="who" data-act="logout"><span class="av">${init(me.full_name)}</span><span><b>${esc(me.full_name)}</b><small>${esc(me.dept)} · Çıkış yap</small></span></button></div></aside>
@@ -2604,9 +2604,15 @@ const RENT_ST={talep:['warn','Talep'],kirada:['info','Kiralandı · sahaya iniş
 const RENT_SUP=['ATAKAN MAKİNE','FATİH VİNÇ','ARTI PLATFORM'];
 const RENT_ON=['kirada','sahada','iade_talep'];
 // Çalışma listesi kapalıyken sadece genel müdürler (Berkay, Cenk, Bener, Harun); açılınca listedeki 10 kişi
-const rentRole=()=>{const s=S.settings||{},me=S.me?.id;if((s.rent_admin||[]).includes(me))return'admin';if((s.rent_exp||[]).includes(me))return'req';if(!s.worklist_on&&S.me?.role!=='gm')return null;return (s.rent_admin||[]).includes(me)?'admin':(s.rent_req||[]).includes(me)?'req':S.me?.role==='gm'?'view':null};
-// Sahaya iniş onayı: Mert, Ahmet Yazıcı, Harun, Zekeriya (settings.rent_site)
-const rentSite=()=>{const s=S.settings||{};return (s.worklist_on||S.me?.role==='gm')&&(s.rent_site||[]).includes(S.me?.id)};
+// v135 (SQL 97): rent_admin satın alma · rent_exp talep/süre · rent_menu menüde görünür · rent_site/rent_arr/rent_done akış kişileri
+const rentIn=k=>((S.settings||{})[k]||[]).includes(S.me?.id);
+const rentRole=()=>rentIn('rent_admin')?'admin':rentIn('rent_exp')?'req':(rentIn('rent_menu')||rentIn('rent_site')||rentIn('rent_arr')||rentIn('rent_done'))?'view':null;
+const rentMenu=()=>rentIn('rent_menu');
+// Sahaya iniş onayı: talebi açan + settings.rent_arr (Zekeriya, Harun, Mert, Ahmet Yazıcı, Yücel Çapraz, Birol Karaca)
+const rentCanArr=x=>!!x&&(x.requested_by===S.me?.id||rentIn('rent_arr'));
+const rentSite=()=>rentIn('rent_arr');
+// İşi bitti, aldırılsın: settings.rent_done (Cenk, Bener, Yalçın, Emil, Mert, Ahmet Yazıcı, Harun, Zekeriya, Berkay)
+const rentDone=()=>rentIn('rent_done');
 const loadRent=async()=>{const L=await all(()=>sb.from('rentals').select('*').order('requested_at',{ascending:false}).limit(500));D.rentN=(L||[]).filter(x=>x.status==='talep'||x.status==='iade_talep').length;return L||[]};
 const rentLbl=x=>`${x.category}${x.spec?' '+x.spec:''}${x.qty>1?' ×'+x.qty:''}`;
 const rentDays=x=>x.start_date?diff(x.returned_at||TODAY,x.start_date)+1:0;
@@ -2629,7 +2635,7 @@ function rentNew(){const P=(S.projects||[]).filter(p=>p.active&&!p.special&&p.st
  <label class="f">Ekipmanın tahmini bitiş tarihi<input class="inp" type="date" name="rq_e" min="${TODAY}"></label>
  <label class="f">Açıklama (isteğe bağlı)<textarea class="inp" name="rq_n" rows="2" placeholder="Nerede, ne için kullanılacak"></textarea></label>`,
  `<button class="btn" data-act="close">Vazgeç</button><button class="btn p" data-act="rentsave">Talebi gönder</button>`)}
-function rentDlg(id){const x=(D.rent||[]).find(r=>String(r.id)===String(id));if(!x)return;const rr=rentRole(),ad=rr==='admin',can2=['admin','req'].includes(rr),site=rentSite();ui.modal=[rentDlg,id];
+function rentDlg(id){const x=(D.rent||[]).find(r=>String(r.id)===String(id));if(!x)return;const rr=rentRole(),ad=rr==='admin',can2=['admin','req'].includes(rr)||rentDone(),site=rentCanArr(x),done=rentDone(),mv=(site||done||ad)&&['sahada','iade_talep'].includes(x.status);ui.modal=[rentDlg,id];
  const R=(k,v)=>v?`<div class="row" style="padding-inline:0"><span class="t"><small>${k}</small><b>${v}</b></span></div>`:'';
  const sups=[...new Set([...RENT_SUP,...(D.rent||[]).map(r=>r.supplier).filter(Boolean)])],P=(S.projects||[]).find(p=>p.code===x.project_code),sites=[...new Set([P?.firm,...(D.rent||[]).map(r=>r.site_name)].filter(Boolean))];
  const fill=ad&&x.status!=='iade'&&x.status!=='iptal'?`<${x.status==='talep'?'div':'details'} style="margin-top:12px">${x.status==='talep'?'<h3 style="margin:4px 0 6px">Kiralama formu</h3>':'<summary style="cursor:pointer;font-weight:600;margin:6px 0">Kiralama bilgilerini düzenle</summary>'}
@@ -2640,8 +2646,14 @@ function rentDlg(id){const x=(D.rent||[]).find(r=>String(r.id)===String(id));if(
   ${x.status!=='talep'?`<button class="btn sm" data-act="rentfill" data-id="${x.id}">Bilgileri kaydet</button>`:''}</${x.status==='talep'?'div':'details'}>`:'';
  const arr=site&&x.status==='kirada'?`<h3 style="margin:14px 0 6px">Sahaya indi mi?</h3>
   <label class="f">İndiği işletme<input class="inp" name="ra_s" list="rentsite" value="${esc(P?.firm||'')}" placeholder="Listeden seçin ya da yazın"><datalist id="rentsite">${sites.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></label>
-  <label class="f">Makine nereye indi?<input class="inp" name="ra_l" placeholder="ör. 2. hol, kazan dairesi önü, B kapısı"></label>
-  <div class="tools" style="margin:0 0 6px"><button class="btn sm" data-act="rentgps">Telefonun konumunu ekle</button><small id="rentgps" style="color:var(--ink3)">${ui.rgps?'Konum eklendi ✓':'İsteğe bağlı'}</small></div>`:'';
+  <label class="f">Makine tam olarak nereye indi? (zorunlu)<input class="inp" name="ra_l"></label>
+  <div class="tools" style="margin:0 0 6px"><button class="btn sm" data-act="rentgps">Telefonun konumunu ekle</button><small id="rentgps" style="color:var(--ink3)">${ui.rgps?'Konum eklendi ✓':'İsteğe bağlı, makinenin yanındaysanız ekleyin'}</small></div>
+  <div class="msg info" style="margin-top:4px">Makine aldırılana kadar bu yer kayıtlı kalır. Yeri değişirse kayıttan "Yeri değişti" ile güncelleyin.</div>`:'';
+ const mvf=mv?`<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;margin:6px 0">Yeri değişti</summary>
+  <label class="f">İşletme<input class="inp" name="rm_s" list="rentsite2" value="${esc(x.site_name||'')}"><datalist id="rentsite2">${sites.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></label>
+  <label class="f">Makinenin yeni yeri<input class="inp" name="rm_l"></label>
+  <div class="tools" style="margin:0 0 6px"><button class="btn sm" data-act="rentgps">Telefonun konumunu ekle</button><small id="rentgps" style="color:var(--ink3)">İsteğe bağlı</small><span class="grow"></span><button class="btn sm p" data-act="rentmove" data-id="${x.id}">Yeni yeri kaydet</button></div></details>`:'';
+ const ll=(x.loc_log||[]).length>1?R('Yer geçmişi',x.loc_log.map(e=>esc(dmy(String(e.at).slice(0,10)))+' · '+esc(e.site||'')+' · '+esc(e.loc||'')+' · '+esc(nm(e.by)||'')).join('<br>')):'';
  const eEnd=x.end_date||x.est_end,exp=['kirada','sahada'].includes(x.status)&&eEnd&&eEnd<=TODAY;
  const ext=can2&&['kirada','sahada'].includes(x.status)?`<div class="sect" style="margin-top:12px"><h3 style="margin:4px 0 6px">Kiralama süresi</h3>${exp?`<div class="msg warn" style="margin-top:0">Ekipmanın süresi ${eEnd<TODAY?'doldu':'bugün doluyor'} (${esc(dmy(eEnd))}). Devam edecekse bitiş tarihini güncelleyin; bittiyse teslim formunu doldurun.</div>`:''}
   <label class="f">Yeni bitiş tarihi<span class="tools" style="margin:0"><input class="inp" type="date" name="re_d" min="${TODAY}" value="${esc(eEnd&&eEnd>TODAY?eEnd:'')}" style="max-width:220px"><button class="btn p" data-act="rentext" data-id="${x.id}">Süreyi güncelle</button></span></label></div>`:'';
@@ -2652,9 +2664,14 @@ function rentDlg(id){const x=(D.rent||[]).find(r=>String(r.id)===String(id));if(
   ${R('İndiği işletme',esc(x.site_name||''))}${R('Makinenin yeri',x.site_loc?esc(x.site_loc)+(x.site_lat?` · <a href="https://www.google.com/maps?q=${x.site_lat},${x.site_lng}" target="_blank" rel="noopener">Haritada gör</a>`:''):'')}
   ${R('Sahaya iniş onayı',x.arrived_at?esc(nm(x.arrived_by)||'')+' · '+esc(dmy(x.arrived_at.slice(0,10)))+' '+tm(x.arrived_at):'')}
   ${R('Alım talebi (işi bitti)',x.ret_req_at?esc(nm(x.ret_req_by)||'')+' · '+esc(dmy(x.ret_req_at.slice(0,10)))+(x.ret_note?' · '+esc(x.ret_note):''):'')}
-  ${R('Alındı',x.returned_at?esc(dmy(x.returned_at)):'')}${R('Kiralayan',x.rented_by?esc(nm(x.rented_by)||''):'')}${(x.ext_log||[]).length?R('Süre güncellemeleri',x.ext_log.map(e=>esc(dmy(e.old)||'—')+' → '+esc(dmy(e.new))+' · '+esc(nm(e.by)||'')).join('<br>')):''}${ext}${arr}${fill}`,
-  `${(ad||x.requested_by===S.me.id)&&x.status==='talep'?`<button class="btn" style="color:var(--bad)" data-act="rentcancel" data-id="${x.id}">Talebi iptal et</button>`:''}<button class="btn" data-act="close">Kapat</button>${ad&&x.status==='talep'?`<button class="btn p" data-act="rentfill" data-id="${x.id}">Kiralandı, kaydet</button>`:''}${site&&x.status==='kirada'?`<button class="btn p" data-act="rentarr" data-id="${x.id}">Sahaya indi, onayla</button>`:''}${can2&&['kirada','sahada'].includes(x.status)?`<button class="btn" data-act="rentretreq" data-id="${x.id}">Teslim formu · aldırılsın</button>`:''}${ad&&RENT_ON.includes(x.status)?`<button class="btn p" data-act="rentret" data-id="${x.id}">Alındı, kapat</button>`:''}`,true)}
+  ${R('Alındı',x.returned_at?esc(dmy(x.returned_at)):'')}${R('Kiralayan',x.rented_by?esc(nm(x.rented_by)||''):'')}${(x.ext_log||[]).length?R('Süre güncellemeleri',x.ext_log.map(e=>esc(dmy(e.old)||'—')+' → '+esc(dmy(e.new))+' · '+esc(nm(e.by)||'')).join('<br>')):''}${ll}${ext}${arr}${mvf}${fill}`,
+  `${(ad||x.requested_by===S.me.id)&&x.status==='talep'?`<button class="btn" style="color:var(--bad)" data-act="rentcancel" data-id="${x.id}">Talebi iptal et</button>`:''}<button class="btn" data-act="close">Kapat</button>${ad&&x.status==='talep'?`<button class="btn p" data-act="rentfill" data-id="${x.id}">Kiralandı, kaydet</button>`:''}${site&&x.status==='kirada'?`<button class="btn p" data-act="rentarr" data-id="${x.id}">Sahaya indi, onayla</button>`:''}${done&&['kirada','sahada'].includes(x.status)?`<button class="btn" data-act="rentretreq" data-id="${x.id}">İşi bitti, aldırılsın</button>`:''}${ad&&RENT_ON.includes(x.status)?`<button class="btn p" data-act="rentret" data-id="${x.id}">Alındı, işi bitti</button>`:''}`,true)}
 const rentPend=()=>rentRole()==='admin'?((need('rent',loadRent)||[]).filter(x=>x.status==='talep').length):0;
+// v135: iniş onayı bekleyen (onay verebilene) ve menüsü olmayan "işi bitti" kişilerine sahadaki makineler
+const rentCards=()=>{if(!rentRole())return'';const L=need('rent',loadRent)||[],a=L.filter(x=>x.status==='kirada'&&rentCanArr(x)),s=!rentMenu()&&rentDone()?L.filter(x=>x.status==='sahada'):[];
+ const c=(n,t,sub,col)=>`<button class="card pad" data-go="rent" style="display:flex;gap:12px;align-items:center;text-align:left;width:100%;border-color:var(--${col})">${ic('folder',28)}<span><b>${t}</b><br><small style="color:var(--ink2)">${sub}</small></span></button>`;
+ return(a.length?c(a.length,`${a.length} kiralık ekipman sahaya iniş onayı bekliyor`,a.map(x=>esc(x.project_code+' · '+rentLbl(x))).join(', ')+' · inince işletme ve yerini girin','warn'):'')+(s.length?c(s.length,`${s.length} kiralık ekipman sahada`,'İşi bitince "İşi bitti, aldırılsın" deyin','line'):'')};
+{const H=PAGE.home;PAGE.home=()=>rentCards()+H()}
 {const H=PAGE.home;PAGE.home=()=>{const n=rentPend();return(n&&S.me.role!=='gm'?`<button class="card pad" data-go="rent" style="display:flex;gap:12px;align-items:center;text-align:left;width:100%;border-color:var(--warn)">${ic('folder',28)}<span><b>${n} kiralama talebi bekliyor</b><br><small style="color:var(--ink2)">Kiralık ekipmanlar</small></span></button>`:'')+H()}}
 /* v124 Ana ekran D (07.12.2026, Berkay onayı): üstte lacivert bant ve altında kategorili hızlı menü.
    Herkeste bantta arama kutusu. Alt menünün ortası: mavi yaka QR okutanlarda "QR okut", beyaz yaka ve QR zorunlu olmayanlarda "Ara".
@@ -2714,9 +2731,11 @@ Object.assign(A,{rentnew(){rentNew()},rentf(d){ui.rentF=d.k;render()},rentdlg(d)
   close();delete D.rent;ui.rentF='talep';if(S.view!=='rent')go('rent');else render();toast('Kiralama talebi gönderildi','Berkay ve Veli\'ye bildirim gitti')},
  async rentfill(d){const g=n=>val(n),p=g('rf_p');await rpc('rent_fill',{p_id:+d.id,p_supplier:String(g('rf_s')||'').trim().toLocaleUpperCase('tr'),p_start:g('rf_a')||null,p_end:g('rf_b')||null,p_price:p===''?null:+p,p_unit:g('rf_u'),p_doc:g('rf_d'),p_note:g('rf_n')});close();delete D.rent;ui.rentF='kirada';render();toast('Kiralama kaydedildi','Projeye bağlandı; talep edene bildirim gitti')},
  async rentgps(){const e=$('#rentgps');if(e)e.textContent='Konum alınıyor…';const c=await getPos();ui.rgps={lat:c.latitude,lng:c.longitude};if(e)e.textContent=`Konum eklendi ✓ (±${Math.round(c.accuracy)} m)`},
- async rentarr(d){const s=val('ra_s'),l=val('ra_l');if(!s)throw new Error('Makinenin indiği işletmeyi seçin');if(!l)throw new Error('Makinenin nereye indiğini yazın');
+ async rentmove(d){const s=val('rm_s'),l=val('rm_l');if(!s)throw new Error('İşletmeyi seçin');if(!l||l.length<4)throw new Error('Makinenin yeni yerini yazın');
+  await rpc('rent_move',{p_id:+d.id,p_site:s,p_loc:l,p_lat:ui.rgps?.lat??null,p_lng:ui.rgps?.lng??null});ui.rgps=null;close();delete D.rent;render();toast('Makinenin yeni yeri kaydedildi')},
+ async rentarr(d){const s=val('ra_s'),l=val('ra_l');if(!s)throw new Error('Makinenin indiği işletmeyi seçin');if(!l||l.length<4)throw new Error('Makinenin tam olarak nereye indiğini yazın');
   await rpc('rent_arrive',{p_id:+d.id,p_site:s,p_loc:l,p_lat:ui.rgps?.lat??null,p_lng:ui.rgps?.lng??null});ui.rgps=null;close();delete D.rent;render();toast('Sahaya iniş onaylandı','Satın almaya bildirim gitti')},
- async rentretreq(d){const n=prompt('Teslim formu: ekipmanın işi bitti, makine teslim aşamasına geçsin mi? Not (isteğe bağlı):','');if(n===null)return;await rpc('rent_ret_req',{p_id:+d.id,p_note:n||null});close();delete D.rent;render();toast('Teslim formu gönderildi','Satın alma (Berkay, Veli) firmayla iletişim kurup aldıracak')},
+ async rentretreq(d){const n=prompt('Makinenin projedeki işi bitti, aldırılsın mı? Not (isteğe bağlı):','');if(n===null)return;await rpc('rent_ret_req',{p_id:+d.id,p_note:n||null});close();delete D.rent;render();toast('Aldırma talebi gönderildi','Satın alma firmaya bildirip makineyi aldıracak')},
  async rentext(d){const v=val('re_d');if(!v)throw new Error('Yeni bitiş tarihini seçin');await rpc('rent_extend',{p_id:+d.id,p_end:v});close();delete D.rent;render();toast('Kiralama süresi güncellendi','Satın almaya (Berkay, Veli) bildirim gitti')},
  async rentret(d){const t=prompt('Makine alındı. Alındığı tarih (GG.AA.YYYY)',dmy(TODAY));if(t===null)return;const m=String(t).trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);if(!m)throw new Error('Tarihi GG.AA.YYYY biçiminde yazın');
   await rpc('rent_return',{p_id:+d.id,p_date:`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`});close();delete D.rent;render();toast('Makine alındı, kayıt kapandı')},
