@@ -2619,7 +2619,7 @@ const rentDays=x=>x.start_date?diff(x.returned_at||TODAY,x.start_date)+1:0;
 // v136 (08.12.2026): kiralama 5 adımda izlenir; her kayıtta adım çubuğu, "Sıra sizde" ve sıradaki adımı yapacak kişiler
 const RENT_STEPS=['Talep','Kiralandı','Sahaya indi','İşi bitti','Alındı'];
 // v139: sık kullanılan işletmeler çekmecede; listede yoksa altına elle yazılır (yazılan öncelikli)
-const RENT_SITES=['ES GLOBAL','TEİ','KANUF ESKİŞEHİR','DEFAS MERKEZ İŞLETMESİ','BARRY CALLEBAUT'];
+const RENT_SITES=['ES GLOBAL','TEİ','KNAUF ESKİŞEHİR','DEFAS MERKEZ İŞLETMESİ','BARRY CALLEBAUT'];
 const rentSiteF=(a,b,t,cur)=>{const on=RENT_SITES.includes(cur);return`<label class="f">${t}<select class="inp" name="${a}">${opts(RENT_SITES.map(s=>[s,s]),on?cur:'','Listeden seçin')}</select></label><label class="f">Listede yoksa işletme adını yazın<input class="inp" name="${b}" value="${on?'':esc(cur||'')}"></label>`};
 const rentCur=x=>({talep:2,kirada:3,sahada:4,iade_talep:5,iade:6})[x.status]||0;
 const rentNext=x=>{const s=S.settings||{};return x.status==='talep'?['Kiralama','Satın alma firmayı ve tarihleri girip "Kiralandı, kaydet" der.',s.rent_admin]
