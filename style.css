@@ -324,3 +324,20 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.tw{overflow-x:auto
 }
 /* v131: telefonda üst çubuk bantla aynı lacivert, ana sayfa/özet başlık yazısı gizli */
 @media(max-width:860px){.top:not(.pt) h1{visibility:hidden}}
+
+/* v144 (09.12.2026): kutucuklu menü (A) — web ve telefonda aynı ekran */
+.dlg.mwide{max-width:880px}
+.mtg{margin:16px 2px 8px;display:flex;align-items:center;gap:8px}
+.mtg .n{background:var(--bad);color:#fff;border-radius:10px;font-size:11px;padding:1px 7px;letter-spacing:0}
+.mtl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mtile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:104px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;text-align:left;color:var(--ink);transition:border-color .15s,transform .1s}
+.mtile:hover{border-color:#8fb6ea}.mtile:active{transform:scale(.98)}
+.mtile.on{border-color:#0f1d33;box-shadow:inset 0 0 0 1px #0f1d33}
+.mtile .mi{width:38px;height:38px;border-radius:11px;background:#eef3fa;color:#1f4f85;display:grid;place-items:center}
+.mtile b{font-size:14.5px;font-weight:700;line-height:1.25}
+.mtile small{font-size:12px;color:var(--ink3);line-height:1.35}
+.mtile .mn{position:absolute;top:10px;right:10px;background:var(--bad);color:#fff;border-radius:10px;font-size:11.5px;font-weight:700;padding:2px 8px}
+.mtile.out .mi{background:#fbe5e5;color:#a12626}
+.mall{display:flex;align-items:center;gap:10px;width:calc(100% - 16px);margin:4px 8px 8px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.08);color:inherit;font-weight:700;text-align:left}
+.mall:hover{background:rgba(255,255,255,.14)}
+@media(max-width:860px){.mtl{grid-template-columns:1fr 1fr}.mtile{min-height:96px;padding:12px}}
