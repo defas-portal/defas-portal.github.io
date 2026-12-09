@@ -217,7 +217,10 @@ function render(){
  <nav class="bnav">${bnavHtml(n,v)}</nav>`;
  const sr=$('#simres');if(sr)sr.innerHTML=simText();hydrate();
  if(same)scrollTo(0,keep)}
-function go(v){const nw=v!==S.view&&S.view&&S.me&&!S.me.kiosk;if(v==='people'&&v!==S.view)ui.pf='aktif';S.view=v;render.last=null;try{nw?history.pushState(null,'','#'+v):history.replaceState(null,'','#'+v)}catch{};render();scrollTo(0,0)}
+// v147: menü C — sayfa kullanım sayacı (sık kullandıklarım)
+function useHit(v){try{const k='tirek_use_'+(S.me?.id||''),m=JSON.parse(localStorage.getItem(k)||'{}');m[v]=(m[v]||0)+1;localStorage.setItem(k,JSON.stringify(m))}catch{}}
+function useTop(n){const P=navs().filter(x=>x[0]!=='§');let m={};try{m=JSON.parse(localStorage.getItem('tirek_use_'+(S.me?.id||''))||'{}')}catch{}const D=['home','jobs','forms','mytime','approvals','people','puantaj','rent','mydocs'];const r=(k)=>{const i=D.indexOf(k);return i<0?99:i};return[...P].sort((a,b)=>(m[b[0]]||0)-(m[a[0]]||0)||r(a[0])-r(b[0])).slice(0,n)}
+function go(v){const nw=v!==S.view&&S.view&&S.me&&!S.me.kiosk;if(nw)useHit(v);if(v==='people'&&v!==S.view)ui.pf='aktif';S.view=v;render.last=null;try{nw?history.pushState(null,'','#'+v):history.replaceState(null,'','#'+v)}catch{};render();scrollTo(0,0)}
 /* Çalışan KVKK muvafakatnamesi (2-DEFAS ÇALIŞAN MUVAFAKATNAME.docx). Üye olurken ve mevcut personel girişte onaylar.
    Metin değişirse KVKK_VER ile settings.kvkk_version birlikte artırılır; herkesten yeniden onay istenir. */
 const KVKK_VER='KVKK-2026-11b';
@@ -1572,7 +1575,9 @@ const dayArgs=()=>({p_emp:ui.modal[1],p_day:ui.modal[2]});
 const A={
  async logout(){await sb.auth.signOut();location.hash='';location.reload()},
  navsec(d,el){const g=el.closest('.grp'),op=!g.classList.contains('open'),st=navOpen();g.classList.toggle('open',op);el.setAttribute('aria-expanded',op);st[d.k]=op;try{localStorage.setItem('navOpen',JSON.stringify(st))}catch{}},
- more(d){const top=new Set(bnavKeys()),L=navs().filter(x=>!top.has(x[0])),G=[];for(const x of L){if(x[0]==='§')G.push([x[1],[]]);else{if(!G.length)G.push(['',[]]);G.at(-1)[1].push(x)}}dlg('Menü','',`<div class="mme"><span class="av">${init(S.me.full_name)}</span><span><b>${esc(S.me.full_name)}</b><small>${esc(S.me.dept||'')}</small></span></div>`+msBox('dlg')+`<div class="msr" hidden></div><div class="mstree">`+G.filter(g=>g[1].length).map(([t,I])=>`${t?`<div class="lbl mgl">${esc(t)}</div>`:''}<div class="mgrp">${I.map(x=>`<button class="mrow" data-go="${x[0]}">${ic(x[2],20)}<b>${x[1]}</b>${x[3]?`<span class="pill bad">${x[3]}</span>`:''}${ic('right',16)}</button>`).join('')}</div>`).join('')+`<div class="mgrp"><button class="mrow" data-act="logout">${ic('out',20)}<b>Çıkış yap</b></button></div></div>`);$('#ov .dlg')?.classList.add('mfull');if(d&&d.f)setTimeout(()=>$('#ov [data-msearch]')?.focus(),60)},
+ more(d){const P=navs().filter(x=>x[0]!=='§'),F=useTop(6),bd=x=>x[3]?`<span class="pill bad">${x[3]}</span>`:'';
+  // v147: menü C — üstte arama, altta sık kullandıklarım (6 büyük düğme), en altta tüm sayfalar A–Z
+  dlg('Menü','',`<div class="mme"><span class="av">${init(S.me.full_name)}</span><span><b>${esc(S.me.full_name)}</b><small>${esc(S.me.dept||'')}</small></span></div>`+msBox('dlg')+`<div class="msr" hidden></div><div class="mstree"><div class="lbl mgl">Sık kullandıklarım</div><div class="mfav">${F.map(x=>`<button class="mfb${S.view===x[0]?' on':''}" data-go="${x[0]}">${ic(x[2],24)}<b>${x[1]}</b>${bd(x)}</button>`).join('')}</div><div class="lbl mgl">Tüm sayfalar (A–Z)</div><div class="mgrp">${[...P].sort((a,b)=>a[1].localeCompare(b[1],'tr')).map(x=>`<button class="mrow" data-go="${x[0]}">${ic(x[2],20)}<b>${x[1]}</b>${bd(x)}${ic('right',16)}</button>`).join('')}</div><div class="mgrp"><button class="mrow" data-go="notif">${ic('bell',20)}<b>Bildirimler</b>${ic('right',16)}</button><button class="mrow" data-act="logout">${ic('out',20)}<b>Çıkış yap</b></button></div></div>`);$('#ov .dlg')?.classList.add('mfull');if(d&&d.f)setTimeout(()=>$('#ov [data-msearch]')?.focus(),60)},
  close,
  back(){empDlg(ui.modal[1])},
  month(d){const cur=ui[d.k]||ymOf(TODAY);ui[d.k]=addMonth(cur,+d.d);render()},
