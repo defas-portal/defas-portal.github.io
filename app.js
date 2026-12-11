@@ -70,7 +70,7 @@ const D={};            // sayfa verisi önbelleği
 const ui={};           // ekran seçimleri
 const PEND={};
 const CODES={C:['ok','Çalıştı'],S:['info','Sahada'],E:['warn','Eksik kayıt'],D:['bad','Devamsız'],Y:['gray','Yıllık izin'],R:['gray','Raporlu'],U:['gray','Ücretsiz izin'],M:['gray','Mazeret izni'],P:['gray','Ücretli izin (gece çalışması)'],H:['bad','Hafta tatili kesildi']};
-const PERMS={personel:'Personel ve belgeler',puantaj:'Puantaj ve muhasebe',proje:'Proje çalışma listesi',gorev:'Görev yönetimi (kendi birimi)',ayar:'Sistem ayarları'};
+const PERMS={personel:'Personel ve belgeler',puantaj:'Puantaj ve muhasebe',proje:'Proje çalışma listesi',gorev:'Görev yönetimi (kendi birimi)',ayar:'Sistem ayarları',arac:'Şirket araçları'};
 const ROLES={gm:'Genel yönetici',mgr:'Birim yöneticisi',w:'Çalışan'};
 const STAT={aday:['warn','Aday · belge bekliyor'],aktif:['ok','Aktif'],ayrildi:['gray','Ayrıldı']};
 const pill=([c,t])=>`<span class="pill ${c}">${esc(t)}</span>`;
@@ -81,6 +81,7 @@ const TABS=[['boss','Yönetim özeti','Genel','Patron paneli: bugün, projeler, 
  ['japp','İş onayı','Bakım ve görevler','Kontrol edeni olduğu işleri onaylar'],['jpanel','Görev paneli','Bakım ve görevler','Biriminin görev özeti'],['tasks','Görevler','Bakım ve görevler','Biriminin görevlerini ekler, düzenler, yönlendirir'],['jrep','Görev raporu','Bakım ve görevler','Biriminin performans raporu'],
  ['today','Yoklama','Personel ve puantaj','Bugün gelen / gelmeyen'],['people','Personel','Personel ve puantaj','Personel kartı, T.C., adres, işe giriş-çıkış'],['matrix','Belge matrisi','Personel ve puantaj','Tüm personelin belge tarihleri'],['expiry','Belge takibi','Personel ve puantaj','Süresi dolan belgeler, belge onayı'],['puantaj','Puantaj','Personel ve puantaj','Tüm puantaj, düzeltme, Excel, FRM-027'],['vehicles','Şirket araçları','Personel ve puantaj','Şirket araçları: plaka, ruhsat, sigorta, kasko'],
  ['plist','Çalışma listesi','Proje','Proje çalışma listesini hazırlar ve yayınlar'],['equip','Ekipmanlar','Depo ve zimmet','Ekipman ekler, zimmetler, iade alır, bakıma gönderir, QR etiket basar'],['settings','Ayarlar','Sistem','Çalışma saatleri, e-posta, belge türleri, onay akışları'],['qrsites','QR noktaları','Sistem','Fabrika kapısı ve şantiye QR kodlarını açar, afiş basar']];
+const aracOk=()=>(S.me?.perms||[]).includes('arac');
 const tabPerms=tabs=>{const T=new Set(tabs||[]),o=[];if(['people','matrix','expiry'].some(k=>T.has(k)))o.push('personel');if(T.has('puantaj'))o.push('puantaj');if(T.has('plist'))o.push('proje');if(T.has('settings'))o.push('ayar');if(T.has('qrsites'))o.push('qr');if(T.has('equip'))o.push('depo');if(['tasks','jpanel','jrep'].some(k=>T.has(k)))o.push('gorev');return o};
 const myGroup=()=>S.me&&(S.groups||[]).find(g=>g.id===S.me.group_id);
 const can=p=>!!S.me&&(S.me.role==='gm'||(S.me.perms||[]).includes(p)||tabPerms(myGroup()?.tabs).includes(p));
@@ -151,7 +152,7 @@ function navs(){const L=[],sec=t=>L.push(['§',t]),me=S.me.id,mg=isMgr(),apN=job
  const bk=[];if(mg||apN||(D.tasks||[]).some(t=>t.approver_id===me))bk.push(['japp','İş onayı','check',apN]);
  if(mg)bk.push(['jpanel','Görev paneli','chart'],['tasks','Görevler','list'],['jrep','Görev raporu','chart']);
  if(bk.length){sec('Bakım ve görevler');L.push(...bk)}
- const hr=[];if(leads())hr.push(['today','Yoklama','check']);if(can('personel'))hr.push(['people','Personel','users'],['matrix','Belge matrisi','doc'],['expiry','Belge takibi','shield']);if(can('puantaj'))hr.push(['puantaj','Puantaj','cal']);if(can('personel'))hr.push(['vehicles','Şirket araçları','car']);if(S.me.role==='mgr'&&!can('proje'))hr.push(['fm','Fazla mesai izni','clock']);
+ const hr=[];if(leads())hr.push(['today','Yoklama','check']);if(can('personel'))hr.push(['people','Personel','users'],['matrix','Belge matrisi','doc'],['expiry','Belge takibi','shield']);if(can('puantaj'))hr.push(['puantaj','Puantaj','cal']);if(aracOk())hr.push(['vehicles','Şirket araçları','car']);if(S.me.role==='mgr'&&!can('proje'))hr.push(['fm','Fazla mesai izni','clock']);
  if(hr.length){sec('Personel ve puantaj');L.push(...hr)}
  if(FEATURES.equip&&can('depo')){sec('Depo ve zimmet');L.push(['equip','Ekipmanlar','folder'])}
  // Proje bölümü (açılır-kapanır): Çalışma listesi · Künye · Kiralık ekipmanlar
@@ -2873,7 +2874,7 @@ const kmF=n=>n==null?'—':Number(n).toLocaleString('tr-TR')+' km';
 async function vxReload(){const[a,b]=await Promise.all([loadVX(),loadVeh()]);D.vx=a;D.veh=b;D.vehs=null}
 function vcfgCard(){const X=need('vx',loadVX);if(!X)return'';const c=X.cfg||{},on=c.active&&c.owner_id,last=X.checks[0]?.round_date,R=last?X.checks.filter(k=>k.round_date===last):[],dn=R.filter(k=>k.status==='tamam').length,iss=R.reduce((s,k)=>s+k.issues+k.missing,0);
  return`<div class="card pad" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;${on?'':'border-color:var(--warn)'}">${ic('check',24)}<span style="flex:1;min-width:220px"><b>Periyodik araç kontrolü</b><br><small style="color:var(--ink2)">${on?`Sorumlu ${esc(nm(c.owner_id))}${c.backup_id?' · vekil '+esc(nm(c.backup_id)):''} · her ${c.period_days} günde bir tekrarlanır · süre ${c.duration_days} gün · sonraki tur ${esc(dmy(c.next_run))}`:c.owner_id?'Durduruldu.':'Henüz başlatılmadı. Kontrolü yapacak personeli seçip başlatın.'}${last?` · Son tur ${esc(dmy(last))}: ${dn}/${R.length} araç kontrol edildi${iss?`, ${iss} sorun / eksik`:''}`:''}</small></span><button class="btn ${on?'':'p'}" data-act="vcfg">${on?'Ayarı değiştir':'Kontrolü başlat'}</button></div>`}
-{const H=PAGE.vehicles;PAGE.vehicles=()=>{const h=H();return h.includes('class="tools"')?vcfgCard()+h:h}}
+{const H=PAGE.vehicles;PAGE.vehicles=()=>{if(!aracOk())return'<div class="card empty">Bu ekran için Şirket araçları yetkiniz yok.</div>';const h=H();return h.includes('class="tools"')?vcfgCard()+h:h}}
 function vcfgDlg(){ui.modal=[vcfgDlg];const c=D.vx?.cfg||{},P=S.people.filter(p=>p.status==='aktif').sort((a,b)=>a.full_name.localeCompare(b.full_name,'tr')).map(p=>[p.id,pnm(p)+' · '+p.dept]);
  const st=c.active&&c.next_run>=TODAY?c.next_run:(TODAY<'2026-12-14'?'2026-12-14':TODAY);
  dlg('Periyodik araç kontrolü','Her turda her aktif araç için ayrı görev açılır',`<div class="msg info" style="margin-bottom:10px">Seçilen personelin Görevlerim ekranına her araç için ayrı bir kontrol formu düşer (plaka, marka ve model dolu gelir). Görevler başlangıç günü saat 08:00'de açılır ve periyot kadar gün sonra kendiliğinden tekrarlanır.</div>
