@@ -70,7 +70,7 @@ const D={};            // sayfa verisi önbelleği
 const ui={};           // ekran seçimleri
 const PEND={};
 const CODES={C:['ok','Çalıştı'],S:['info','Sahada'],E:['warn','Eksik kayıt'],D:['bad','Devamsız'],Y:['gray','Yıllık izin'],R:['gray','Raporlu'],U:['gray','Ücretsiz izin'],M:['gray','Mazeret izni'],P:['gray','Ücretli izin (gece çalışması)'],H:['bad','Hafta tatili kesildi']};
-const PERMS={personel:'Personel ve belgeler',puantaj:'Puantaj ve muhasebe',proje:'Proje çalışma listesi',gorev:'Görev yönetimi (kendi birimi)',ayar:'Sistem ayarları',arac:'Şirket araçları',fatura:'Fatura kesildi işaretleme',duyuru:'Duyuru yayınlama'};
+const PERMS={personel:'Personel ve belgeler',puantaj:'Puantaj ve muhasebe',proje:'Proje çalışma listesi',gorev:'Görev yönetimi (kendi birimi)',ayar:'Sistem ayarları',arac:'Şirket araçları',fatura:'Fatura kesildi işaretleme',duyuru:'Duyuru yayınlama',izin:'İzin takibi (İzinler sekmesi)'};
 const ROLES={gm:'Genel yönetici',mgr:'Birim yöneticisi',w:'Çalışan'};
 const STAT={aday:['warn','Aday · belge bekliyor'],aktif:['ok','Aktif'],ayrildi:['gray','Ayrıldı']};
 const pill=([c,t])=>`<span class="pill ${c}">${esc(t)}</span>`;
@@ -153,7 +153,7 @@ function navs(){const L=[],sec=t=>L.push(['§',t]),me=S.me.id,mg=isMgr(),apN=job
  const bk=[];if(mg||apN||(D.tasks||[]).some(t=>t.approver_id===me))bk.push(['japp','İş onayı','check',apN]);
  if(mg)bk.push(['jpanel','Görev paneli','chart'],['tasks','Görevler','list'],['jrep','Görev raporu','chart']);
  if(bk.length){sec('Bakım ve görevler');L.push(...bk)}
- const hr=[];if(leads())hr.push(['today','Yoklama','check']);if(can('personel'))hr.push(['people','Personel','users'],['matrix','Belge matrisi','doc'],['expiry','Belge takibi','shield']);if(can('puantaj'))hr.push(['puantaj','Puantaj','cal']);if(aracOk())hr.push(['vehicles','Şirket araçları','car']);if(S.me.role==='mgr'&&!can('proje'))hr.push(['fm','Fazla mesai izni','clock']);
+ const hr=[];if(leads())hr.push(['today','Yoklama','check']);if(can('personel'))hr.push(['people','Personel','users'],['matrix','Belge matrisi','doc'],['expiry','Belge takibi','shield']);if(can('izin'))hr.push(['leaves','İzinler','cal']);if(can('puantaj'))hr.push(['puantaj','Puantaj','cal']);if(aracOk())hr.push(['vehicles','Şirket araçları','car']);if(S.me.role==='mgr'&&!can('proje'))hr.push(['fm','Fazla mesai izni','clock']);
  if(hr.length){sec('Personel ve puantaj');L.push(...hr)}
  if(FEATURES.equip&&can('depo')){sec('Depo ve zimmet');L.push(['equip','Ekipmanlar','folder'])}
  // Proje bölümü (açılır-kapanır): Çalışma listesi · Künye · Kiralık ekipmanlar
@@ -161,7 +161,7 @@ function navs(){const L=[],sec=t=>L.push(['§',t]),me=S.me.id,mg=isMgr(),apN=job
  if(pj.length){sec('Proje');L.push(...pj)}
  if(can('ayar')||canQr()){sec('Sistem');if(can('ayar'))L.push(['settings','Ayarlar','gear']);if(canQr())L.push(['qrsites','QR noktaları','check']);if(S.me.role==='gm')L.push(['perms','Yetki ekranı','shield'])}
  // Grubunda işaretli olmayan sekmeler gizlenir; onayı bekleyen işi olan kişi İş onayını yine görür
- const F=L.filter(x=>x[0]==='§'||x[0]==='perms'||x[0]==='rent'||x[0]==='kunye'||tabOk(x[0])||(x[0]==='japp'&&apN));
+ const F=L.filter(x=>x[0]==='§'||x[0]==='perms'||x[0]==='rent'||x[0]==='kunye'||x[0]==='leaves'||tabOk(x[0])||(x[0]==='japp'&&apN));
  return F.filter((x,i)=>x[0]!=='§'||(F[i+1]&&F[i+1][0]!=='§'))}
 const navItems=()=>navs().filter(x=>x[0]!=='§');
 /* Menü arama (v109): yazılan metne göre menü öğeleri; Enter ilk sonuca gider */
@@ -215,7 +215,7 @@ function render(){
  const v=S.view,un=S.notifs.filter(x=>!x.read).length,mob=n.slice(0,4),me=S.me;
  const keep=$('.page')?scrollY:0,same=render.last===v;render.last=v;
  $('#root').innerHTML=`<div class="app"><aside class="side"><div class="brand" data-go="home">${TEM()}<span><small>DEFAS</small><b>TİREK</b></span></div>${msBox('side')}<div class="nav msr" hidden></div><nav class="nav mstree">${navTree(nv,v)}</nav><div class="me"><img class="dlogo" src="assets/logo.png" alt="DEFAS Mühendislik"><button class="who" data-act="logout"><span class="av">${init(me.full_name)}</span><span><b>${esc(me.full_name)}</b><small>${esc(me.dept)} · Çıkış yap</small></span></button></div></aside>
- <div class="main"><header class="top${v!=='home'&&v!=='boss'?' pt':''}"><span class="mbrand" data-go="home">${TEM()}<span>DEFAS <b>TİREK</b></span></span><h1>${TITLES[v]||''}</h1><button class="bell msbtn" data-act="more" data-f="1" aria-label="Menüde ara">${ic('find',22)}</button><button class="bell" data-go="notif" aria-label="Bildirimler">${ic('bell',22)}${un?`<i>${un}</i>`:''}</button></header><main class="page${v==='puantaj'||v==='matrix'||v==='perms'?' wide':''}${same?'':' pin'}">${pBand(v)}${PAGE[v]()}</main></div></div>
+ <div class="main"><header class="top${v!=='home'&&v!=='boss'?' pt':''}"><span class="mbrand" data-go="home">${TEM()}<span>DEFAS <b>TİREK</b></span></span><h1>${TITLES[v]||''}</h1><button class="bell msbtn" data-act="more" data-f="1" aria-label="Menüde ara">${ic('find',22)}</button><button class="bell" data-go="notif" aria-label="Bildirimler">${ic('bell',22)}${un?`<i>${un}</i>`:''}</button></header><main class="page${v==='puantaj'||v==='matrix'||v==='leaves'||v==='perms'?' wide':''}${same?'':' pin'}">${pBand(v)}${PAGE[v]()}</main></div></div>
  <nav class="bnav">${bnavHtml(n,v)}</nav>`;
  const sr=$('#simres');if(sr)sr.innerHTML=simText();hydrate();
  if(same)scrollTo(0,keep)}
@@ -358,7 +358,7 @@ async function xPersonelListesi(){const EJ=await loadEJ(),E=await empsAll(),wb=n
  await ejSave(wb,`Güncel Personel Listesi ${dmy(TODAY)}.xlsx`);toast('Güncel personel listesi indirildi')}
 // Yıllık İzin Tablosu: aylara göre kullanılan günler puantajdaki Y (yıllık izin) kodundan sayılır
 async function xYillikIzin(){const EJ=await loadEJ(),E=(await empsAll()).filter(e=>e.status!=='ayrildi').sort((a,b)=>a.full_name.localeCompare(b.full_name,'tr')),y=TODAY.slice(0,4);
- const A=await all(()=>sb.from('attendance').select('employee_id,day').eq('code','Y').gte('day',y+'-01-01').lte('day',y+'-12-31')),M=new Map();A.forEach(a=>{const k=a.employee_id,m=+a.day.slice(5,7)-1;if(!M.has(k))M.set(k,Array(12).fill(0));M.get(k)[m]++});
+ const A=await all(()=>sb.from('attendance').select('employee_id,day').eq('code','Y').gte('day',y+'-01-01').lte('day',y+'-12-31')),M=new Map();A.forEach(a=>{const k=a.employee_id,m=+a.day.slice(5,7)-1;if(!M.has(k))M.set(k,Array(12).fill(0));M.get(k)[m]++});(await all(()=>sb.from('leave_manual').select('employee_id,day_from,days').eq('kind','yillik').gte('day_from',y+'-01-01').lte('day_from',y+'-12-31')).catch(()=>[])).forEach(a=>{const k=a.employee_id,m=+a.day_from.slice(5,7)-1;if(!M.has(k))M.set(k,Array(12).fill(0));M.get(k)[m]+=+a.days});
  const LI=await Promise.all(E.map(e=>rpc('leave_info',{p_emp:e.id}).catch(()=>null))),AY=['OCAK','ŞUBAT','MART','NİSAN','MAYIS','HAZİRAN','TEMMUZ','AĞUSTOS','EYLÜL','EKİM','KASIM','ARALIK'];
  const rows=E.map((e,i)=>{const mm=M.get(e.id)||Array(12).fill(0),used=mm.reduce((s,x)=>s+x,0),L=LI[i]||{},carry=+(e.leave_carry||0),earn=+(L.earned||0);return[i+1,e.full_name,e.sicil||'',xd(e.birth_date),xd(e.hire_date),yrsSince(e.birth_date)??'',kidemTxt(e.hire_date),...mm.map(x=>x||''),carry,earn,used,carry+earn-used]});
  const wb=new EJ.Workbook(),ws=ejSheet(wb,`${y} YILLIK İZİN`,['S.NO','ADI SOYADI','Defter No','DOĞUM TARİHİ','İŞE GİRİŞ','Yaş','Kıdem Süresi',...AY,'Devreden Bakiye','Hakediş','Kullanılan','Kalan'],rows,[6,26,10,12,12,6,13,...AY.map(()=>7),10,9,10,8],{title:`DEFAS MÜHENDİSLİK ${y} YILI YILLIK İZİN TABLOSU`});
@@ -1189,6 +1189,43 @@ async function exportMatrix(){const T=S.docTypes.filter(t=>t.active&&t.has_expir
  T.forEach(t=>{const c=h1.length,w=t.has_no?3:2;h1.push(t.name.toLocaleUpperCase('tr'),...Array(w-1).fill(''));h2.push('BELGE TARİHİ','GEÇERLİLİK TARİHİ',...(t.has_no?['BELGE NO']:[]));merges.push({s:{r:0,c},e:{r:0,c:c+w-1}})});
  const rows=P.map((p,i)=>{const r=[i+1,E.find(e=>e.id===p.id)?.tc_no||'',p.full_name];T.forEach(t=>{const d=by.get(p.id+'|'+t.id);r.push(dmy(d?.issue_date),d?.indefinite?'SÜRESİZ':dmy(d?.expiry_date));if(t.has_no)r.push(d?.doc_no||'')});return r});
  const X=await loadXl(),wb=X.utils.book_new(),ws=X.utils.aoa_to_sheet([h1,h2,...rows]);ws['!merges']=merges;ws['!cols']=[{wch:6},{wch:13},{wch:26},...h2.slice(3).map(()=>({wch:12}))];X.utils.book_append_sheet(wb,ws,'BELGE-TARİH TAB');X.writeFile(wb,`DEFAS_Personel_Belge_Tarih_${TODAY}.xlsx`)}
+/* =====================================================================
+   İZİNLER (14.12.2026): yıllık izin bakiyeleri. Yetki 'izin' (genel yöneticiler, Ezgi, Zeynep).
+   Kullanılan = puantajdaki Y + onaylı ileri tarihli izin formları + elle girilen (sisteme girilmeden önceki) izinler
+   ===================================================================== */
+const lvN=n=>String(Math.round((+n||0)*10)/10).replace('.',',');
+const lvV=n=>($(`.page [name="${n}"]`)?.value||'').trim();
+function lvRanges(att){const o=[];(att||[]).forEach(a=>{const l=o.at(-1),f=a.k==='R'?1:(+a.f||0);if(l&&l.k===a.k&&diff(a.day,l.to)<=3){l.to=a.day;l.days+=f}else o.push({k:a.k,from:a.day,to:a.day,days:f})});return o}
+PAGE.leaves=()=>{const T=need('lvtab',()=>rpc('leave_table'));if(T===undefined)return loading();const q=norm(ui.lvq),C='style="padding:7px 8px;white-space:nowrap"',CN='style="padding:7px 8px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums"';
+ let P=S.people.filter(p=>p.status!=='ayrildi');if(ui.lvd)P=P.filter(p=>p.dept===ui.lvd);if(q)P=P.filter(p=>norm(p.full_name).includes(q));
+ const by=new Map((T||[]).map(x=>[x.id,x])),sel=ui.lvsel&&by.has(ui.lvsel)?ui.lvsel:null,neg=P.filter(p=>(+by.get(p.id)?.balance||0)<0).length;
+ if(ui.lvs==='kalan')P=[...P].sort((a,b)=>(+by.get(a.id)?.balance||0)-(+by.get(b.id)?.balance||0));
+ const row=p=>{const L=by.get(p.id)||{},b=+L.balance||0,tot=(+L.carry||0)+(+L.earned||0),u=+L.used||0,pct=tot>0?Math.min(100,Math.round(u/tot*100)):u>0?100:0,cl=b<0?'var(--bad)':tot>0&&b<=2?'var(--warn)':'var(--ok)',none=!tot&&!u;
+  return`<tr data-act="lvsel" data-id="${p.id}" style="cursor:pointer${sel===p.id?';background:var(--blue-l)':''}"><td class="nm"${sel===p.id?' style="background:var(--blue-l)"':''}><b>${esc(p.full_name)}</b><small>${esc(p.dept||'')}${p.position?' · '+esc(p.position):''}</small></td><td ${C}>${p.hire_date?dmy(p.hire_date):'<span style="color:var(--bad)">girilmemiş</span>'}</td><td ${C}>${esc(kidemTxt(p.hire_date))}</td>`+
+   (none?`<td colspan="5" style="padding:7px 8px;text-align:left;color:var(--ink3)">${L.anniversary&&L.anniversary>TODAY?`Henüz hak etmedi · ${dmy(L.anniversary)} tarihinde ${L.entitled} gün`:p.hire_date?'Bu yıl hak ediş yok':'İşe giriş tarihi girilmeden hesaplanamaz'}</td>`
+   :`<td ${CN}>${lvN(L.earned)}</td><td ${CN}>${lvN(L.carry)}</td><td ${CN}>${lvN(u)}</td><td ${CN}><b style="color:${cl}">${lvN(b)}</b></td><td style="padding:7px 8px"><span style="display:inline-block;width:80px;height:7px;border-radius:4px;background:var(--line);overflow:hidden;vertical-align:middle"><i style="display:block;height:100%;width:${pct}%;background:${cl}"></i></span></td>`)+
+   `<td ${CN}>${+L.rapor?lvN(L.rapor):''}</td></tr>`};
+ return`<div class="tools"><input class="inp" style="width:200px" value="${esc(ui.lvq||'')}" data-in="lvq" aria-label="Personel ara"><select class="inp" style="width:auto" data-in="lvd">${opts(S.depts.map(d=>[d,d]),ui.lvd,'Tüm birimler')}</select><select class="inp" style="width:auto" data-in="lvs">${opts([['ad','Ada göre'],['kalan','Kalanı az olan önce']],ui.lvs||'ad')}</select><span class="grow"></span><button class="btn" data-act="xlv">${ic('down',18)}Excel</button></div>
+ ${neg?`<div class="msg bad">${neg} kişinin izin bakiyesi eksiye düşmüş (kırmızı).</div>`:''}<div class="legend"><span>${TODAY.slice(0,4)} yılı · hak edilen kıdeme göre (1–5 yıl 14, 5–15 yıl 20, 15 yıl üstü 26 gün) · kullanılan puantajdaki yıllık izinler, onaylı ileri tarihli izin formları ve elle girilen izinlerdir. Kişiye tıklayınca geçmiş ve elle giriş açılır.</span></div>
+ <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start"><div class="card" style="flex:999 1 600px;min-width:0"><div class="tw" style="max-height:72vh"><table class="pg" style="width:100%"><thead><tr><th class="nm">Personel</th><th>İşe giriş</th><th>Kıdem</th><th>Hak</th><th>Devreden</th><th>Kullanılan</th><th>Kalan</th><th></th><th>Rapor</th></tr></thead>
+ <tbody>${P.map(row).join('')||'<tr><td class="empty" colspan="9">Personel yok</td></tr>'}</tbody></table></div></div>
+ <div style="flex:1 1 320px;position:sticky;top:12px">${lvSide(sel,by.get(sel))}</div></div>`};
+function lvSide(id,L){if(!id)return`<div class="card pad" style="color:var(--ink3)">Ayrıntı ve geçmiş izin girişi için listeden bir kişi seçin.</div>`;
+ const p=pp(id),H=need('lvh:'+id,()=>rpc('leave_hist',{p_emp:id}));if(H===undefined)return loading();L=L||{};
+ const kv=(k,v,st='')=>`<div style="display:flex;justify-content:space-between;padding:3px 0"><span style="color:var(--ink2)">${k}</span><b${st?` style="${st}"`:''}>${v}</b></div>`,b=+L.balance||0;
+ const rng=(f,t)=>f===t?dmy(f):`${dmy(f)} – ${dmy(t)}`,tag=(c,t)=>`<span class="pill ${c}" style="font-size:11px">${t}</span>`;
+ const items=[...lvRanges(H?.att).map(r=>({d:r.from,h:`${tag(r.k==='R'?'bad':'info',r.k==='R'?'Rapor':'Yıllık')} ${rng(r.from,r.to)}`,n:`${lvN(r.days)} gün · puantaj`})),
+  ...(H?.forms||[]).map(f=>({d:f.start,h:`${tag(f.status==='onayda'?'warn':'info',f.status==='onayda'?'Onayda':'Planlı')} ${rng(f.start,f.end)}`,n:`${lvN(f.days)} gün · izin formu`})),
+  ...(H?.man||[]).map(m=>({d:m.from,h:`${tag('gray',m.kind==='rapor'?'Rapor · elle':'Yıllık · elle')} ${rng(m.from,m.to)}`,n:`${lvN(m.days)} gün${m.by?' · '+esc(m.by):''}${m.note?' · '+esc(m.note):''}`,x:m.id}))].sort((a,b)=>a.d<b.d?1:-1);
+ return`<div class="card pad"><h3 style="margin:0">${esc(p?.full_name||'')}</h3><small style="color:var(--ink3)">${p?.hire_date?'İşe giriş '+dmy(p.hire_date)+' · '+esc(kidemTxt(p.hire_date)):'İşe giriş tarihi girilmemiş'}${L.anniversary?' · yıldönümü '+dmy(L.anniversary):''}</small>
+ <div style="margin:10px 0 12px">${kv('Bu yıl hak edilen',lvN(L.earned)+' gün')}${kv('Devreden (yıl başı)',lvN(L.carry)+' gün')}${kv('Kullanılan',lvN(L.used)+' gün'+(+L.manual?` <small style="font-weight:400;color:var(--ink3)">(${lvN(L.manual)} elle)</small>`:''))}${+L.pending?kv('Onay bekleyen',lvN(L.pending)+' gün','color:var(--warn)'):''}${kv('Kalan',lvN(b)+' gün',`color:${b<0?'var(--bad)':'var(--ok)'}`)}
+ <button class="btn sm" style="margin-top:6px" data-act="emp" data-id="${id}">Devreden günü düzenle</button></div>
+ <h4 style="margin:0 0 4px">Bu yılın izinleri ve elle girilenler</h4><div style="max-height:260px;overflow:auto;margin-bottom:12px">${items.map(i=>`<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><span style="flex:1"><span style="white-space:nowrap">${i.h}</span><br><small style="color:var(--ink3)">${i.n}</small></span>${i.x?`<button class="btn sm bad" data-act="lvdel" data-id="${i.x}" data-e="${id}">Sil</button>`:''}</div>`).join('')||'<p style="color:var(--ink3);margin:4px 0">Kayıt yok.</p>'}</div>
+ <h4 style="margin:0 0 6px">Geçmiş izin ekle</h4><small style="display:block;color:var(--ink3);margin-bottom:8px">Sisteme girilmeden önce kullanılan izinler içindir. Puantajda zaten görünen izinleri tekrar girmeyin. Gün boş bırakılırsa yıllık izinde iş günleri, raporda takvim günleri sayılır.</small>
+ <label class="f">Tür<select class="inp" name="lvk"><option value="yillik">Yıllık izin</option><option value="rapor">Rapor</option></select></label>
+ <div style="display:flex;gap:8px"><label class="f" style="flex:1">Başlangıç<input class="inp" type="date" name="lvf"></label><label class="f" style="flex:1">Bitiş<input class="inp" type="date" name="lvt"></label></div>
+ <div style="display:flex;gap:8px"><label class="f" style="width:90px">Gün<input class="inp" type="number" step="0.5" min="0.5" name="lvn"></label><label class="f" style="flex:1">Açıklama<input class="inp" name="lvnote"></label></div>
+ <button class="btn p" style="width:100%" data-act="lvadd" data-id="${id}">${ic('plus',16)}Kaydet</button></div>`}
 async function exportSizes(){const E=D.emps||await all(()=>sb.from('employees').select('*')),P=E.filter(e=>e.status!=='ayrildi').sort((a,b)=>a.full_name.localeCompare(b.full_name,'tr')),cnt={};
  P.forEach(e=>{const a=(e.sizes||{}).ayakkabi;if(a)cnt[a]=(cnt[a]||0)+1});
  await saveXlsx(`DEFAS_Beden_Listesi_${TODAY}.xlsx`,[['Beden Listesi',[['PERSONEL KIYAFET VE AYAKKABI BEDEN LİSTESİ'],[],['S/N','Personelin Adı Soyadı',...SIZES.map(s=>s[1])],...P.map((e,i)=>[i+1,e.full_name,...SIZES.map(([k])=>(e.sizes||{})[k]||'')])],[6,28,10,10,10,10,10,10]],['Ayakkabı Özeti',[['Ayakkabı Numarası','Kişi Sayısı'],...Object.entries(cnt).sort().map(([k,v])=>[k+' Numara',v])],[18,12]]])}
@@ -1809,6 +1846,13 @@ const A={
   dlg('Aktarım tamamlandı','',`<div class="grid g2"><div class="tile"><small>Yeni personel</small><b>${a.added}</b></div><div class="tile"><small>Güncellenen personel</small><b>${a.updated}</b></div><div class="tile"><small>Eklenen belge</small><b>${b.added}</b></div><div class="tile"><small>Zaten güncel belge</small><b>${b.same}</b></div></div>${wl?`<div class="msg info" style="margin-top:12px">${wl} kişi görevine göre (ekipbaşı, uzman yardımcısı, kaynakçı, formen, mühendis, proje) çalışma listesine eklendi.</div>`:''}${sk.length?`<div class="msg warn" style="margin-top:12px"><b>Aktarılamayan ${sk.length} kayıt</b> (genelde isim yazımı farkı veya listede olmayan kişi):<ul style="margin:6px 0 0;padding-left:18px;max-height:220px;overflow:auto">${sk.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`:''}`,`<button class="btn p" data-act="close">Tamam</button>`,true)},
  xmx(){return exportMatrix()},
  xsizes(){return exportSizes()},
+ lvsel(d){ui.lvsel=ui.lvsel===d.id?null:d.id;render()},
+ async lvadd(d){const k=lvV('lvk')||'yillik',f=lvV('lvf'),t=lvV('lvt')||f;if(!f)return toast('Başlangıç tarihini girin');if(t<f)return toast('Bitiş tarihi başlangıçtan önce olamaz');
+  let n=+lvV('lvn').replace(',','.');if(!n){n=0;for(let x=f;x<=t&&n<400;x=add(x,1))if(k==='rapor'||isWork(x))n++}if(!(n>0))return toast('Gün sayısı hesaplanamadı','Gün kutusuna elle yazın');
+  const H=D['lvh:'+d.id];if(k==='yillik'&&(H?.att||[]).some(a=>a.k==='Y'&&a.day>=f&&a.day<=t))return toast('Bu tarihlerde puantajda zaten yıllık izin var','Puantajdan gelen izin tekrar girilmez');
+  must(await sb.from('leave_manual').insert({employee_id:d.id,kind:k,day_from:f,day_to:t,days:n,note:lvV('lvnote')||null}));drop('lvtab','lvh:'+d.id,'leave:'+d.id);render();toast('İzin kaydedildi',`${lvN(n)} gün ${k==='rapor'?'rapor':'yıllık izin'}`)},
+ async lvdel(d){if(!confirm('Elle girilen bu izin kaydı silinsin mi?'))return;must(await sb.from('leave_manual').delete().eq('id',d.id));drop('lvtab','lvh:'+d.e,'leave:'+d.e);render();toast('Kayıt silindi')},
+ xlv(){return xYillikIzin()},
  frm(){if(!D['att:'+(ui.pm||ymOf(TODAY))])throw new Error('Veri yükleniyor, tekrar deneyin');frmDlg()},
  async frmxall(){const m=ui.pm||ymOf(TODAY),P=S.people.filter(p=>inMonth(p,m)&&(!ui.adep||p.dept===ui.adep));await frmBook(P.map(p=>p.id),m)},
  async frmx(){const e=val('frm_e');if(!e)throw new Error('Personel seçin');await frmExcel(e,ui.pm||ymOf(TODAY))},
