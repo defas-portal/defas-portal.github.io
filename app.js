@@ -1378,7 +1378,7 @@ const tmin=t=>{if(!t)return null;const[h,m]=String(t).split(':').map(Number);ret
 const fmt=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
 // Veritabanındaki calc_day ile aynı kural (sadece ön izleme için)
 function simCalc(i,o,work){const r=S.settings,u=Math.max(r.round_unit,1),tol=r.late_tolerance,bs=tmin(r.break_start),be=tmin(r.break_end),w=S.workDays.find(x=>x.start_time)||{start_time:'08:00',end_time:'18:00'},sm=tmin(w.start_time),em=tmin(w.end_time),im=tmin(i),om=tmin(o);if(im==null||om==null||om<=im)return null;let ir,orr,n=0,ot=0,h=0;
- const rq=x=>Math.floor((x+Math.floor(u/2))/u)*u,onr=rq(om);
+ const rq=x=>Math.floor((x+Math.floor(u/2))/u)*u,onr=work&&om>em-tol&&om<em+tol?em:rq(om);
  if(work){ir=im<sm+tol?sm:rq(im);if(onr>em){ot=Math.max(0,onr-Math.max(em,ir));if(ot<r.ot_min)ot=0;orr=Math.max(em,ir)+ot}else{orr=onr;if(orr>bs&&orr<be)orr=bs}if(orr<ir)orr=ir;n=Math.max(0,Math.max(0,Math.min(orr,em)-ir)-Math.max(0,Math.min(orr,em,be)-Math.max(ir,bs))-teaOv(ir,Math.min(orr,em)))}
  else{ir=rq(im);orr=onr;if(orr<ir)orr=ir;h=Math.max(0,orr-ir)}
  return{ir,orr,n,ot,h}}
