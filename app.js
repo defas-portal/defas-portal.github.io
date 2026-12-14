@@ -172,7 +172,7 @@ function toast(t,sub){const e=document.createElement('div');e.innerHTML=`${esc(t
 function navs(){const L=[],sec=t=>L.push(['§',t]),me=S.me.id,mg=isMgr(),apN=jobApprovals().length;
  if(S.me.role==='gm'||(myGroup()?.tabs||[]).includes('boss'))L.push(['boss','Yönetim özeti','chart']);L.push(['home','Ana sayfa','home'],['news','Duyurular','news',D.newsN||'']);sec('Benim işlerim');L.push(['jobs','Görevlerim','list',apN||''],['forms','Formlar','doc'],['mytime','Puantajım','clock'],['mydocs','Belgelerim','idcard']);if(FEATURES.equip&&(D.myeqn||0)>0)L.push(['myeq','Zimmetim','list']);
  if(mg&&['tasks','jpanel','jrep'].some(k=>tabOk(k))){sec('Bakım ve görevler');L.push(['tasks','Görev yönetimi','list'])}
- const hr=[];if(leads())hr.push(['today','Yoklama','check']);if(can('personel'))hr.push(['people','Personel','users'],['matrix','Belge matrisi','doc'],['expiry','Belge takibi','shield']);if(can('izin'))hr.push(['leaves','İzinler','cal']);if(can('puantaj'))hr.push(['puantaj','Puantaj','cal']);if(aracOk())hr.push(['vehicles','Şirket araçları','car']);if(S.me.role==='mgr'&&!can('proje'))hr.push(['fm','Fazla mesai izni','clock']);
+ const hr=[];if(pTabs().length)hr.push(['people','Personel','users',pBadge()]);if(qTabs().length)hr.push(['puantaj','Puantaj','cal']);if(aracOk())hr.push(['vehicles','Şirket araçları','car']);if(S.me.role==='mgr'&&!can('proje'))hr.push(['fm','Fazla mesai izni','clock']);
  if(hr.length){sec('Personel ve puantaj');L.push(...hr)}
  if(FEATURES.equip&&can('depo')){sec('Depo ve zimmet');L.push(['equip','Ekipmanlar','folder'])}
  // Proje bölümü (açılır-kapanır): Çalışma listesi · Künye · Kiralık ekipmanlar
@@ -180,7 +180,7 @@ function navs(){const L=[],sec=t=>L.push(['§',t]),me=S.me.id,mg=isMgr(),apN=job
  if(pj.length){sec('Proje');L.push(...pj)}
  if(can('ayar')||canQr()){sec('Sistem');if(can('ayar'))L.push(['settings','Ayarlar','gear']);if(canQr())L.push(['qrsites','QR noktaları','check']);if(S.me.role==='gm')L.push(['perms','Yetki ekranı','shield'])}
  // Grubunda işaretli olmayan sekmeler gizlenir; onayı bekleyen işi olan kişi İş onayını yine görür
- const F=L.filter(x=>x[0]==='§'||x[0]==='perms'||x[0]==='rent'||x[0]==='kunye'||x[0]==='leaves'||(x[0]==='tasks'&&mg)||tabOk(x[0])||(x[0]==='japp'&&apN));
+ const F=L.filter(x=>x[0]==='§'||x[0]==='perms'||x[0]==='people'||x[0]==='puantaj'||x[0]==='rent'||x[0]==='kunye'||x[0]==='leaves'||(x[0]==='tasks'&&mg)||tabOk(x[0])||(x[0]==='japp'&&apN));
  return F.filter((x,i)=>x[0]!=='§'||(F[i+1]&&F[i+1][0]!=='§'))}
 const navItems=()=>navs().filter(x=>x[0]!=='§');
 /* Menü arama (v109): yazılan metne göre menü öğeleri; Enter ilk sonuca gider */
@@ -230,11 +230,11 @@ function render(){
  if(S.kioskTimer){clearInterval(S.kioskTimer);S.kioskTimer=null}
  if(TODAY==='2026-12-01'||/[?&]kutlama=1/.test(location.search))setTimeout(party,400);
  else if(TODAY==='2026-11-30'||/[?&]arife=1/.test(location.search))setTimeout(()=>party('eve'),400);
- const nv=navs(),n=nv.filter(x=>x[0]!=='§');if(!S.view||(!n.some(x=>x[0]===S.view)&&S.view!=='notif'&&!(S.view==='rent'&&typeof rentRole==='function'&&rentRole())))S.view=n[0][0];
+ {const R=subView(S.view);if(R){ui[R[1]]=S.view;S.view=R[0]}}const nv=navs(),n=nv.filter(x=>x[0]!=='§');if(!S.view||(!n.some(x=>x[0]===S.view)&&S.view!=='notif'&&!(S.view==='rent'&&typeof rentRole==='function'&&rentRole())))S.view=n[0][0];
  const v=S.view,un=S.notifs.filter(x=>!x.read).length,mob=n.slice(0,4),me=S.me;
  const keep=$('.page')?scrollY:0,same=render.last===v;render.last=v;{const s1=$('.side')?.scrollTop||0,s2=$('.side .mstree')?.scrollTop||0;queueMicrotask(()=>{const a=$('.side'),b=$('.side .mstree');if(a)a.scrollTop=s1;if(b)b.scrollTop=s2})}
  $('#root').innerHTML=`<div class="app"><aside class="side"><div class="brand" data-go="home">${TEM()}<span><small>DEFAS</small><b>TİREK</b></span></div>${msBox('side')}<div class="nav msr" hidden></div><nav class="nav mstree">${navTree(nv,v)}</nav><div class="me"><img class="dlogo" src="assets/logo.png" alt="DEFAS Mühendislik"><button class="who" data-act="logout"><span class="av">${init(me.full_name)}</span><span><b>${esc(me.full_name)}</b><small>${esc(me.dept)} · Çıkış yap</small></span></button></div></aside>
- <div class="main"><header class="top${v!=='home'&&v!=='boss'?' pt':''}"><span class="mbrand" data-go="home">${TEM()}<span>DEFAS <b>TİREK</b></span></span><h1>${TITLES[v]||''}</h1><button class="bell msbtn" data-act="more" data-f="1" aria-label="Menüde ara">${ic('find',22)}</button><button class="bell" data-go="notif" aria-label="Bildirimler">${ic('bell',22)}${un?`<i>${un}</i>`:''}</button></header><main class="page${v==='puantaj'||v==='matrix'||v==='leaves'||v==='perms'?' wide':''}${same?'':' pin'}">${pBand(v)}${PAGE[v]()}</main></div></div>
+ <div class="main"><header class="top${v!=='home'&&v!=='boss'?' pt':''}"><span class="mbrand" data-go="home">${TEM()}<span>DEFAS <b>TİREK</b></span></span><h1>${TITLES[v]||''}</h1><button class="bell msbtn" data-act="more" data-f="1" aria-label="Menüde ara">${ic('find',22)}</button><button class="bell" data-go="notif" aria-label="Bildirimler">${ic('bell',22)}${un?`<i>${un}</i>`:''}</button></header><main class="page${v==='puantaj'||v==='matrix'||v==='leaves'||v==='perms'||(v==='people'&&ui.ptab==='matrix')?' wide':''}${same?'':' pin'}">${pBand(v)}${PAGE[v]()}</main></div></div>
  <nav class="bnav">${bnavHtml(n,v)}</nav>`;
  const sr=$('#simres');if(sr)sr.innerHTML=simText();hydrate();
  if(same)scrollTo(0,keep)}
