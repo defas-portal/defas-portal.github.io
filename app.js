@@ -3139,9 +3139,9 @@ document.head.insertAdjacentHTML('beforeend','<style>.pc.lv{outline:2px dashed #
 Object.assign(A,SO_ACT);
 Object.assign(A,{fsf(d){ui.fsf=d.k==='all'?'':d.k;render()}});
 // 14.12.2026: Personel (liste · belge takibi · belge matrisi) ve Puantaj (yoklama · puantaj · izinler) sekmeli
-function subView(v){return{matrix:['people','ptab'],expiry:['people','ptab'],today:['puantaj','qtab'],leaves:['puantaj','qtab']}[v]}
+function subView(v){return{matrix:['people','ptab'],expiry:['people','ptab'],today:['puantaj','qtab'],leaves:['puantaj','qtab'],recon:['puantaj','qtab']}[v]}
 function pTabs(){return can('personel')?[['people','Personel listesi'],['expiry','Belge takibi'],['matrix','Belge matrisi']].filter(([k])=>tabOk(k)):[]}
-function qTabs(){return[['today','Yoklama',leads()&&tabOk('today')],['puantaj','Puantaj',can('puantaj')&&tabOk('puantaj')],['leaves','İzinler',can('izin')]].filter(x=>x[2]).map(x=>x.slice(0,2))}
+function qTabs(){return[['today','Yoklama',leads()&&tabOk('today')],['puantaj','Puantaj',can('puantaj')&&tabOk('puantaj')],['leaves','İzinler',can('izin')],['recon','Mutabakat',rcSees()]].filter(x=>x[2]).map(x=>x.slice(0,2))}
 function pBadge(){const X=D.expdocs,P=D.pendocs;if(!X&&!P)return'';const n=(X||[]).filter(d=>d.expiry_date<TODAY&&pp(d.employee_id)?.status!=='ayrildi').length+(P||[]).length;return n||''}
 const tabBar=(L,cur,act)=>L.length>1?`<div class="seg" style="margin-bottom:14px;max-width:620px">${L.map(([k,l,b])=>`<button type="button" class="${cur===k?'on':''}" data-act="${act}" data-k="${k}">${esc(l)}${b?` <small class="pill bad" style="margin-left:6px;padding:1px 7px">${b}</small>`:''}</button>`).join('')}</div>`:'';
 const expSum=()=>{const X=D.expdocs;if(!X)return'';const L=X.filter(d=>pp(d.employee_id)&&pp(d.employee_id).status!=='ayrildi'&&S.docTypes.find(t=>t.id===d.doc_type_id)?.active),past=L.filter(d=>d.expiry_date<TODAY).length,soon=L.filter(d=>d.expiry_date>=TODAY&&d.expiry_date<=add(TODAY,30)).length,pd=(D.pendocs||[]).length;
@@ -3149,7 +3149,7 @@ const expSum=()=>{const X=D.expdocs;if(!X)return'';const L=X.filter(d=>pp(d.empl
  return`<div class="grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:12px">${bx('past','Süresi dolmuş',past,'bad')}${bx('soon','30 gün içinde dolacak',soon,'warn')}${bx('pend','Kontrol bekleyen yükleme',pd,'')}</div>${xf?`<div style="margin:-4px 0 10px;font-size:13px;color:var(--ink3)">Yalnız seçili grup gösteriliyor. <button type="button" class="lk" data-act="xsf" data-k="${xf}">Tümünü göster</button></div>`:''}`};
 Object.assign(A,{xsf(d){ui.xsf=ui.xsf===d.k?'':d.k;if(d.k==='soon'&&ui.xsf&&(ui.xr||60)<30)ui.xr=30;render()}});
 {const P0=PAGE.people,E0=PAGE.expiry,M0=PAGE.matrix;PAGE.people=()=>{const L=pTabs();let k=ui.ptab;if(!L.some(x=>x[0]===k))k=L[0]?.[0]||'people';ui.ptab=k;const b=pBadge();return tabBar(L.map(x=>x[0]==='expiry'?[...x,b]:x),k,'ptab')+(k==='matrix'?M0():k==='expiry'?expSum()+E0():P0())}}
-{const Q0=PAGE.puantaj,T0=PAGE.today,L0=PAGE.leaves;PAGE.puantaj=()=>{const L=qTabs();let k=ui.qtab;if(!L.some(x=>x[0]===k))k=L[0]?.[0]||'puantaj';ui.qtab=k;return tabBar(L,k,'qtab')+(k==='today'?T0():k==='leaves'?L0():Q0())}}
+{const Q0=PAGE.puantaj,T0=PAGE.today,L0=PAGE.leaves;PAGE.puantaj=()=>{const L=qTabs();let k=ui.qtab;if(!L.some(x=>x[0]===k))k=L[0]?.[0]||'puantaj';ui.qtab=k;return tabBar(L,k,'qtab')+(k==='today'?T0():k==='leaves'?L0():k==='recon'?rcPage():Q0())}}
 Object.assign(A,{ptab(d){ui.ptab=d.k;S.view==='people'?render():go('people')},qtab(d){ui.qtab=d.k;S.view==='puantaj'?render():go('puantaj')}});
 // 14.12.2026: Personel kartında kişi bazlı duyuru raporu (okudu / okudum, anladım)
 {const ED5=empDlg;empDlg=function(id){ED5(id);if(id&&(can('personel')||can('duyuru'))){const b=$('#ov .db');if(b&&!$('#empnews')){b.insertAdjacentHTML('beforeend',`<div class="sect" id="empnews"><h3>${ic('news',18)}Duyurular</h3><div id="empnewsb" style="color:var(--ink3)">Yükleniyor…</div></div>`);empNews(id)}}}}
@@ -3161,3 +3161,50 @@ Object.assign(A,{npf(d){ui.npf=d.k;empNews(d.id)},
  async nprx(d){const R=D['npr:'+d.id]||[],p=pp(d.id)||(D.emps||[]).find(x=>x.id===d.id)||{},f=x=>x?dmy(x)+' '+tm(x):'';const EJ=await loadEJ(),wb=new EJ.Workbook();
   ejSheet(wb,'DUYURU RAPORU',['Duyuru','Proje','Yayın','Onay istendi','Okudu','Okudum, anladım'],R.map(x=>[x.title,x.project_code||'',dmy(x.created_at),x.require_ack?'Evet':'Hayır',x.read_at?f(x.read_at):'OKUMADI',x.require_ack?(x.ack_at?f(x.ack_at):'ONAYLAMADI'):'']),[44,12,12,12,18,18],{c:1,title:`Duyuru raporu · ${p.full_name||''}${p.sicil?' · sicil '+p.sicil:''}`});
   await ejSave(wb,`Duyuru raporu - ${(p.full_name||'personel').slice(0,40)}.xlsx`)}});
+/* 14.12.2026 Puantaj mutabakatı: her ayın 1'i 08:00 açılır, son gün ayın 3'ü 08:00; cevap yoksa kabul sayılır.
+   İtiraz: personel → birim yöneticisi (Haklı/Haksız) → İK düzeltir. Kayıtlar silinemez. */
+const RC_ST={bekliyor:['gray','Cevap bekleniyor'],onay:['ok','Onayladı'],oto:['info','Süre doldu, kabul sayıldı'],itiraz:['warn','İtiraz etti']};
+const RO_ST={yonetici:['warn','Yönetici kararında'],ik:['info','İK düzeltmesinde'],cozuldu:['ok','Düzeltildi'],reddedildi:['bad','Haksız bulundu']};
+const rcDt=x=>x?esc(dmy(x))+' '+tm(x):'';
+function rcSees(){return can('puantaj')||S.me.role==='gm'||S.me.role==='mgr'||S.people.some(p=>p.manager_id===S.me.id&&p.status!=='ayrildi')}
+function rcPrev(){const d=pd(ymOf(TODAY)+'-01');d.setMonth(d.getMonth()-1);return iso(d).slice(0,7)}
+function rcDrop(){drop('rcm','rco','myrc','myro')}
+/* Puantajım üstü: kişinin bekleyen mutabakatı */
+function myRecon(){const R=need('myrc',()=>all(()=>sb.from('att_recon').select('*').eq('employee_id',S.me.id).in('status',['bekliyor','itiraz']).order('month'))),O=need('myro',()=>all(()=>sb.from('att_objection').select('*').eq('employee_id',S.me.id).order('day')));
+ if(!R||!O||!R.length)return'';
+ return R.map(r=>{const ob=O.filter(o=>o.recon_id===r.id),obl=ob.length?`<div class="tw" style="margin-top:8px"><table><thead><tr><th>Gün</th><th>Açıklamanız</th><th>Durum</th><th>Not</th></tr></thead><tbody>${ob.map(o=>`<tr><td>${esc(dmy(o.day))}</td><td>${esc(o.reason)}</td><td>${pill(RO_ST[o.status])}</td><td>${esc(o.hr_note||o.mgr_note||'')}</td></tr>`).join('')}</tbody></table></div>`:'';
+  return r.status==='bekliyor'?`<div class="card" style="border-color:var(--warn);margin-bottom:12px"><div class="h"><h2>${esc(trM(r.month))} puantajınız onayınızı bekliyor</h2></div><div style="font-size:13.5px;color:var(--ink2)">Son gün <b>${rcDt(r.due_at)}</b>. Bu saate kadar cevap vermezseniz onaylamış sayılırsınız.</div>${obl}<div class="tools" style="margin:10px 0 0"><button class="btn" data-act="rcsee" data-k="${r.month}">Puantajı gör</button><span class="grow"></span><button class="btn" data-act="rcno" data-k="${r.month}">İtirazım var</button><button class="btn p" data-act="rcok" data-k="${r.month}">${ic('check',18)}Onaylıyorum</button></div></div>`
+  :`<div class="card" style="margin-bottom:12px"><div class="h"><h2>${esc(trM(r.month))} puantaj itirazınız inceleniyor</h2>${pill(RC_ST.itiraz)}</div>${obl}</div>`}).join('')}
+{const M0=PAGE.mytime;PAGE.mytime=()=>myRecon()+M0()}
+function rcNoDlg(m){const o=monthDays(m).map(d=>[d,dmy(d)+' '+WD[dow(d)-1]]),row=`<div class="two rcrow" style="margin-bottom:8px"><label class="f">Gün<select class="inp" name="rcd">${opts(o,'','Gün seçin')}</select></label><label class="f">Açıklama<input class="inp" name="rcr"></label></div>`;
+ dlg(`${trM(m)} puantajına itiraz`,'İtiraz ettiğiniz günü ve nedenini yazın. Önce birim yöneticiniz, haklı bulursa İK inceler.',`<div id="rcrows">${row}</div><button type="button" class="btn sm" data-act="rcadd">${ic('plus',16)}Bir gün daha ekle</button><template id="rctpl">${row}</template>`,`<button class="btn" data-act="close">Vazgeç</button><span class="grow"></span><button class="btn p" data-act="rcsend" data-k="${m}">İtirazı gönder</button>`)}
+/* Puantaj > Mutabakat sekmesi (İK tüm şirket, yönetici kendi ekibi) */
+function rcPage(){if(!ui.rcm)ui.rcm=rcPrev();const m=ui.rcm,R=need('rcm:'+m,()=>all(()=>sb.from('att_recon').select('*').eq('month',m))),O=need('rco:'+m,()=>all(()=>sb.from('att_objection').select('*,att_recon!inner(month)').eq('att_recon.month',m).order('created_at')));
+ const top=`<div class="tools">${monthBar('rcm')}<span class="grow"></span>${R&&R.length?`<button class="btn" data-act="rcx">${ic('down',18)}Excel</button>`:''}${(can('puantaj')||S.me.role==='gm')&&R&&!R.length?`<button class="btn p" data-act="rcopen" data-k="${m}">Mutabakatı aç</button>`:''}</div>`;
+ if(R===undefined||O===undefined)return top+loading();
+ if(!R.length)return top+`<div class="card empty">${esc(trM(m))} için mutabakat açılmamış. Her ayın 1'i saat 08:00'de bir önceki ay kendiliğinden açılır; son gün ayın 3'ü 08:00'dir.</div>`;
+ const n=k=>R.filter(r=>r.status===k).length,st=(l,v,c)=>`<div class="card stat"><small>${l}</small><b${v&&c?` style="color:var(--${c})"`:''}>${v}</b></div>`;
+ const act=O.filter(o=>o.status==='yonetici'||o.status==='ik'),done=O.filter(o=>o.status==='cozuldu'||o.status==='reddedildi');
+ const orow=o=>`<div class="row"><span class="t"><b>${esc(nm(o.employee_id))} · ${esc(dmy(o.day))} ${esc(WD[dow(o.day)-1])}</b><small>${esc(o.reason)}${o.mgr_note?' · yönetici: '+esc(o.mgr_note):''}${o.hr_note?' · İK: '+esc(o.hr_note):''}</small></span>${pill(RO_ST[o.status])}${o.status==='yonetici'?`<button class="btn sm bad" data-act="rcmno" data-id="${o.id}">Haksız</button><button class="btn sm ok" data-act="rcmok" data-id="${o.id}">Haklı</button>`:''}${o.status==='ik'&&can('puantaj')?`<button class="btn sm" data-act="rcfix" data-k="${m}">Puantajda aç</button><button class="btn sm ok" data-act="rchr" data-id="${o.id}">Düzeltildi</button>`:''}</div>`;
+ const ord={itiraz:0,bekliyor:1,oto:2,onay:3},L=[...R].sort((a,b)=>ord[a.status]-ord[b.status]||nm(a.employee_id).localeCompare(nm(b.employee_id),'tr'));
+ return top+`<div class="grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:12px">${st('Kişi',R.length)}${st('Onayladı',n('onay'))}${st('Süre dolunca kabul',n('oto'))}${st('İtiraz',n('itiraz'),'warn')}${st('Cevap bekleniyor',n('bekliyor'),'bad')}</div>
+ ${act.length?`<div class="card"><div class="h"><h2>Karar bekleyen itirazlar</h2><span class="pill warn">${act.length}</span></div>${act.map(orow).join('')}</div>`:''}
+ <div class="card"><div class="h"><h2>Personel</h2><small style="color:var(--ink3)">Son gün ${rcDt(R[0].due_at)}</small></div><div class="tw"><table><thead><tr><th>Personel</th><th>Birim</th><th>Durum</th><th>Cevap</th></tr></thead><tbody>${L.map(r=>{const p=pp(r.employee_id)||{};return`<tr><td>${esc(p.full_name||nm(r.employee_id))}</td><td>${esc(p.dept||'')}</td><td>${pill(RC_ST[r.status])}</td><td>${rcDt(r.answered_at)}</td></tr>`}).join('')}</tbody></table></div></div>
+ ${done.length?`<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--ink2)">Sonuçlanan itirazlar (${done.length})</summary><div class="card">${done.map(orow).join('')}</div></details>`:''}`}
+Object.assign(A,{
+ rcsee(d){ui.mm=d.k;drop('my:'+d.k);render()},
+ async rcok(d){if(!confirm(`${trM(d.k)} puantajınızı onaylıyor musunuz?`))return;await rpc('recon_answer',{p_month:d.k,p_ok:true});rcDrop();toast('Puantajınız onaylandı');render()},
+ rcno(d){rcNoDlg(d.k)},
+ rcadd(){const t=$('#rctpl');if(t)$('#rcrows').insertAdjacentHTML('beforeend',t.innerHTML)},
+ async rcsend(d){const it=[...document.querySelectorAll('#ov .rcrow')].map(x=>({day:x.querySelector('[name=rcd]').value,reason:x.querySelector('[name=rcr]').value.trim()})).filter(x=>x.day||x.reason);
+  if(!it.length)throw new Error('İtiraz ettiğiniz günü seçin');if(it.some(x=>!x.day||!x.reason))throw new Error('Her satırda gün ve açıklama olmalı');
+  await rpc('recon_answer',{p_month:d.k,p_ok:false,p_items:it});close();rcDrop();toast('İtirazınız yöneticinize gönderildi');render()},
+ async rcmok(d){await rpc('recon_mgr',{p_obj:+d.id,p_ok:true});rcDrop();toast('Haklı bulundu, İK düzeltecek');render()},
+ rcmno(d){dlg('İtiraz haksız','Gerekçe kişiye bildirilir.',`<label class="f">Gerekçe<input class="inp" name="rcnote"></label>`,`<button class="btn" data-act="close">Vazgeç</button><span class="grow"></span><button class="btn bad" data-act="rcmno2" data-id="${d.id}">Haksız bul</button>`)},
+ async rcmno2(d){const n=val('rcnote');if(!n)throw new Error('Gerekçeyi yazın');await rpc('recon_mgr',{p_obj:+d.id,p_ok:false,p_note:n});close();rcDrop();toast('Kişiye bildirildi');render()},
+ rcfix(d){ui.pm=d.k;ui.qtab='puantaj';render()},
+ async rchr(d){await rpc('recon_hr',{p_obj:+d.id});rcDrop();toast('Düzeltildi; kişiden yeniden onay istenecek');render()},
+ async rcopen(d){if(!confirm(`${trM(d.k)} mutabakatı açılsın mı? Herkese bildirim gider.`))return;const n=await rpc('recon_open',{p_month:d.k});rcDrop();toast(`${n||0} kişiye açıldı`);render()},
+ async rcx(){const m=ui.rcm,R=D['rcm:'+m]||[],O=D['rco:'+m]||[];const EJ=await loadEJ(),wb=new EJ.Workbook(),f=x=>x?dmy(x)+' '+tm(x):'';
+  ejSheet(wb,'MUTABAKAT',['Personel','Birim','Durum','Cevap','İtiraz edilen günler'],R.map(r=>{const p=pp(r.employee_id)||{};return[p.full_name||nm(r.employee_id),p.dept||'',RC_ST[r.status][1],f(r.answered_at),O.filter(o=>o.recon_id===r.id).map(o=>dmy(o.day)+' ('+RO_ST[o.status][1]+')').join(', ')]}),[28,18,22,18,40],{c:1,title:`Puantaj mutabakatı · ${trM(m)}`});
+  await ejSave(wb,`Puantaj mutabakati - ${m}.xlsx`)}});
