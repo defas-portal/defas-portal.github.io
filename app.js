@@ -3137,3 +3137,14 @@ document.head.insertAdjacentHTML('beforeend','<style>.pc.lv{outline:2px dashed #
 }
 Object.assign(A,SO_ACT);
 Object.assign(A,{fsf(d){ui.fsf=d.k==='all'?'':d.k;render()}});
+// 14.12.2026: Personel (liste · belge takibi · belge matrisi) ve Puantaj (yoklama · puantaj · izinler) sekmeli
+function subView(v){return{matrix:['people','ptab'],expiry:['people','ptab'],today:['puantaj','qtab'],leaves:['puantaj','qtab']}[v]}
+function pTabs(){return can('personel')?[['people','Personel listesi'],['expiry','Belge takibi'],['matrix','Belge matrisi']].filter(([k])=>tabOk(k)):[]}
+function qTabs(){return[['today','Yoklama',leads()&&tabOk('today')],['puantaj','Puantaj',can('puantaj')&&tabOk('puantaj')],['leaves','İzinler',can('izin')]].filter(x=>x[2]).map(x=>x.slice(0,2))}
+function pBadge(){const X=D.expdocs,P=D.pendocs;if(!X&&!P)return'';const n=(X||[]).filter(d=>d.expiry_date<TODAY&&pp(d.employee_id)?.status!=='ayrildi').length+(P||[]).length;return n||''}
+const tabBar=(L,cur,act)=>L.length>1?`<div class="seg" style="margin-bottom:14px;max-width:620px">${L.map(([k,l,b])=>`<button type="button" class="${cur===k?'on':''}" data-act="${act}" data-k="${k}">${esc(l)}${b?` <small class="pill bad" style="margin-left:6px;padding:1px 7px">${b}</small>`:''}</button>`).join('')}</div>`:'';
+const expSum=()=>{const X=D.expdocs;if(!X)return'';const L=X.filter(d=>pp(d.employee_id)&&pp(d.employee_id).status!=='ayrildi'&&S.docTypes.find(t=>t.id===d.doc_type_id)?.active),past=L.filter(d=>d.expiry_date<TODAY).length,soon=L.filter(d=>d.expiry_date>=TODAY&&d.expiry_date<=add(TODAY,30)).length,pd=(D.pendocs||[]).length;
+ return`<div class="grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:12px"><div class="card stat"><small>Süresi dolmuş</small><b${past?' style="color:var(--bad)"':''}>${past}</b></div><div class="card stat"><small>30 gün içinde dolacak</small><b${soon?' style="color:var(--warn)"':''}>${soon}</b></div><div class="card stat"><small>Kontrol bekleyen yükleme</small><b>${pd}</b></div></div>`};
+{const P0=PAGE.people,E0=PAGE.expiry,M0=PAGE.matrix;PAGE.people=()=>{const L=pTabs();let k=ui.ptab;if(!L.some(x=>x[0]===k))k=L[0]?.[0]||'people';ui.ptab=k;const b=pBadge();return tabBar(L.map(x=>x[0]==='expiry'?[...x,b]:x),k,'ptab')+(k==='matrix'?M0():k==='expiry'?expSum()+E0():P0())}}
+{const Q0=PAGE.puantaj,T0=PAGE.today,L0=PAGE.leaves;PAGE.puantaj=()=>{const L=qTabs();let k=ui.qtab;if(!L.some(x=>x[0]===k))k=L[0]?.[0]||'puantaj';ui.qtab=k;return tabBar(L,k,'qtab')+(k==='today'?T0():k==='leaves'?L0():Q0())}}
+Object.assign(A,{ptab(d){ui.ptab=d.k;S.view==='people'?render():go('people')},qtab(d){ui.qtab=d.k;S.view==='puantaj'?render():go('puantaj')}});
