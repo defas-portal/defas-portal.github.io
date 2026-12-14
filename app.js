@@ -332,12 +332,44 @@ function xlDate(v){if(v instanceof Date)return iso(v);if(typeof v==='number')ret
 let ejP;const loadEJ=()=>ejP||(ejP=new Promise((ok,no)=>{if(window.ExcelJS)return ok(window.ExcelJS);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';s.onload=()=>ok(window.ExcelJS);s.onerror=()=>{ejP=null;no(new Error('Excel kütüphanesi yüklenemedi'))};document.head.append(s)}));
 const xd=s=>s?new Date(String(s).slice(0,10)+'T00:00:00Z'):'';
 async function ejSave(wb,name){saveBlob(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),name)}
-function ejSheet(wb,name,head,rows,widths,o={}){const ws=wb.addWorksheet(name.replace(/[\\\/?*\[\]:]/g,' ').slice(0,31),{views:[{state:'frozen',ySplit:o.title?2:1}],pageSetup:{paperSize:9,orientation:o.portrait?'portrait':'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});let r0=1;
+function ejSheet(wb,name,head,rows,widths,o={}){if(o.c)return xcSheet(wb,name,[head,...rows],widths,o);const ws=wb.addWorksheet(name.replace(/[\\\/?*\[\]:]/g,' ').slice(0,31),{views:[{state:'frozen',ySplit:o.title?2:1}],pageSetup:{paperSize:9,orientation:o.portrait?'portrait':'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});let r0=1;
  if(o.title){ws.mergeCells(1,1,1,head.length);const c=ws.getCell(1,1);c.value=o.title;c.font={bold:true,size:13};c.alignment={horizontal:'center',vertical:'middle'};ws.getRow(1).height=24;r0=2}
  const th={style:'thin',color:{argb:'FF808080'}},bd={top:th,left:th,bottom:th,right:th},hr=ws.getRow(r0);hr.height=30;
  head.forEach((h,i)=>{const c=hr.getCell(i+1);c.value=h;c.font={bold:true};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFD9E1F2'}};c.alignment={horizontal:'center',vertical:'middle',wrapText:true};c.border=bd});
  rows.forEach((r,j)=>{const x=ws.getRow(r0+1+j);head.forEach((_,i)=>{const c=x.getCell(i+1),v=r[i];c.value=v===undefined||v===null?'':v;c.border=bd;c.alignment={vertical:'middle',wrapText:i>0};if(v instanceof Date)c.numFmt='dd.mm.yyyy',c.alignment={horizontal:'center',vertical:'middle'}})});
  (widths||[]).forEach((w,i)=>ws.getColumn(i+1).width=w);if(rows.length)ws.autoFilter={from:{row:r0,column:1},to:{row:r0+rows.length,column:head.length}};return ws}
+/* Rapor Excel tasarımı C (14.12.2026): başlık bandı, koyu sütun başlığı, durum hücreleri yeşil / sarı / kırmızı.
+   bare: sisteme geri yüklenebilen dosyalar; başlık satırı 1. satırda kalır, yalnız renklenir. */
+const sf=a=>({type:'pattern',pattern:'solid',fgColor:{argb:a}});
+const XFILL={ok:['FFDCFCE7','FF166534'],warn:['FFFEF3C7','FF92400E'],bad:['FFFEE2E2','FF991B1B'],info:['FFDBEAFE','FF1E40AF'],gray:['FFF3F4F6','FF4B5563']};
+let _xm;const XMAP=()=>_xm||(_xm=(()=>{const m={},a=([c,t])=>{if(t&&!m[t])m[t]=c};[[['bad','Gecikti'],['gray','Bekliyor'],['info','Onay bekliyor'],['warn','Geri gönderildi'],['ok','Onaylandı'],['ok','Tamamlandı'],['bad','Yapılamadı'],['info','DEVAM EDİYOR'],['warn','TAMAMLANDI'],['ok','FATURA KESİLDİ'],['gray','FATURA KESİLMEYECEK'],['ok','Ofiste'],['info','Sahada'],['bad','Giriş yok'],['bad','OKUMADI'],['bad','ONAYLAMADI'],['ok','Ödendi'],['ok','Görev bitirildi'],['ok','Görev onaylandı'],['warn','Görev düzeltmeye gönderildi'],['bad','Görev yapılamadı']],...[STAT,EQ_ST,CODES,FST].map(o=>Object.values(o))].forEach(L=>L.forEach(a));return m})());
+function xTone(h,v,row,H){const s=String(v??'').trim();if(s==='')return null;h=String(h??'');const n=typeof v==='number'?v:null;
+ if(/oran|%/i.test(h)&&n!=null)return n>=90?'ok':n>=60?'warn':'bad';
+ if(/^(Geç biten|Devamsız|Eksik kayıt)$/.test(h))return n>0?'bad':null;
+ if(h==='Düzeltmeye dönen')return n>0?'warn':null;
+ if(h==='Kalan gün'&&n!=null)return n<0?'bad':n<=30?'warn':'ok';
+ if(/^(Engelleyici|Çalışma engeli)$/.test(h))return'bad';
+ if(h==='Toplam Saat'&&n!=null){const t=+row[H.indexOf('HEDEF SAAT')];if(t>0)return n>t?'bad':n>=t*.9?'warn':'ok'}
+ if(/^\d{1,2}$/.test(h))return s==='-'?'gray':CODES[s]&&CODES[s][0]!=='ok'?CODES[s][0]:null;
+ return XMAP()[s]||null}
+function xcSheet(wb,title,aoa,cols,o={}){const ws=wb.addWorksheet(title.replace(/[\\\/?*\[\]:]/g,' ').slice(0,31),{pageSetup:{paperSize:9,orientation:o.portrait?'portrait':'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});
+ let L=aoa.map(r=>(r||[]).slice()),hi=o.h||0;const H=()=>L[hi]||[];
+ if(!o.bare&&hi===0){L=[[`DEFAS MÜHENDİSLİK · ${(o.title||title.replace(/_/g,' ')).toLocaleUpperCase('tr')}`],[],...L];hi=2}
+ const nc=Math.max(1,H().length),th={style:'thin',color:{argb:'FFD1D5DB'}},bd={top:th,left:th,bottom:th,right:th},tk={style:'thin',color:{argb:'FF0F3D3A'}};
+ if(hi>=2){if(nc>1){ws.mergeCells(1,1,1,nc);ws.mergeCells(2,1,2,nc)}
+  const c=ws.getCell(1,1);c.value=String(L[0][0]||'');c.font={bold:true,size:14,color:{argb:'FFFFFFFF'}};c.fill=sf('FF0F766E');c.alignment={vertical:'middle',indent:1};ws.getRow(1).height=26;
+  const s=ws.getCell(2,1);s.value=[L[1][0],'Oluşturulma: '+dmy(TODAY)+' '+new Date().toTimeString().slice(0,5),S.me?.full_name?'Hazırlayan: '+S.me.full_name:''].filter(Boolean).join(' · ');s.font={size:10,color:{argb:'FF134E4A'}};s.fill=sf('FFCCFBF1');s.alignment={vertical:'middle',indent:1};ws.getRow(2).height=18}
+ const hd=H(),hr=ws.getRow(hi+1);hr.height=30;
+ hd.forEach((h,i)=>{const c=hr.getCell(i+1);c.value=h;c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill=sf('FF134E4A');c.alignment={horizontal:'center',vertical:'middle',wrapText:true};c.border={top:tk,left:tk,bottom:tk,right:tk}});
+ let end=L.findIndex((r,j)=>j>hi&&!r.length);if(end<0)end=L.length;
+ for(let j=hi+1;j<end;j++){const r=L[j],x=ws.getRow(j+1),z=(j-hi)%2===0;
+  for(let i=0;i<Math.max(hd.length,r.length);i++){const c=x.getCell(i+1),v=r[i];c.value=v===undefined||v===null?'':v;c.border=bd;c.alignment={vertical:'middle',wrapText:typeof v==='string'&&v.length>40,horizontal:typeof v==='number'?'right':undefined};
+   const k=xTone(hd[i],v,r,hd);if(k){c.fill=sf(XFILL[k][0]);c.font={bold:true,color:{argb:XFILL[k][1]}};c.alignment={...c.alignment,horizontal:'center'}}else if(z)c.fill=sf('FFF8FAFC')}}
+ const nD=end-hi-1;let at=end+1;
+ if(!o.bare){if(nc>1)ws.mergeCells(at,1,at,nc);const c=ws.getCell(at,1);c.value=`Toplam ${nD} kayıt`;c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill=sf('FF134E4A');c.alignment={vertical:'middle',indent:1};ws.getRow(at).height=20;at++}
+ for(let j=end;j<L.length;j++,at++)(L[j]||[]).forEach((v,i)=>{const c=ws.getCell(at,i+1);c.value=v;c.font={italic:true,size:10,color:{argb:'FF4B5563'}}});
+ (cols||[]).forEach((w,i)=>ws.getColumn(i+1).width=w);ws.views=[{state:'frozen',ySplit:hi+1}];
+ if(nD>0&&hd.length)ws.autoFilter={from:{row:hi+1,column:1},to:{row:hi+1+nD,column:hd.length}};return ws}
 const yrsSince=(d,ref=TODAY)=>{if(!d)return null;const a=pd(d),b=pd(ref);let y=b.getFullYear()-a.getFullYear();if(b.getMonth()<a.getMonth()||(b.getMonth()===a.getMonth()&&b.getDate()<a.getDate()))y--;return y};
 const kidemTxt=d=>{if(!d)return'';const a=pd(d),b=pd(TODAY);let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())m--;return m<0?'':`${Math.floor(m/12)} yıl ${m%12} ay`};
 const empsAll=async()=>D.emps||(D.emps=await all(()=>sb.from('employees').select('*').order('full_name')));
@@ -380,7 +412,7 @@ function noPosMsg(E){const L=noPos(E);if(!L.length)return'';return`<div class="m
 const UNVANLAR=[['EKİPBAŞI','Proje',1],['UZMAN YARDIMCISI','Proje',1],['KAYNAKÇI','Proje',1],['FORMEN','Proje',1],['KIDEMLİ FORMEN','Proje',1],['PROJE MÜDÜRÜ','Proje',1],['İMALAT VE SAHA MÜHENDİSİ','Proje',1],['İMALAT VE SAHA YÖNETİCİSİ','Proje',1],['TEKNİK DESTEK VE PROJE SORUMLUSU','Proje',1],['ENDÜSTRİYEL BORU MONTAJCISI','Proje',1],['ENDÜSTRİYEL BORU UZMANI','Proje',1],['SATINALMA MÜDÜRÜ','Satın Alma',0],['SATINALMA VE TEKLİFLENDİRME YÖNETİCİSİ','Satın Alma',0],['DEPO SORUMLUSU','Satın Alma',0],['STOK KONTROL UZMANI','Satın Alma',0],['GENEL MÜDÜR','Genel Müdürlük',0],['MUHASEBE VE FİNANSMAN MÜDÜRÜ','İK & Muhasebe',0],['ÖN MUHASEBECİ','İK & Muhasebe',0],['İNSAN KAYNAKLARI UZMANI','İK & Muhasebe',0],['MEYDANCI','İK & Muhasebe',0],['TEMİZLİK GÖREVLİSİ','İK & Muhasebe',0]];
 const unvanOf=g=>UNVANLAR.find(u=>norm(u[0])===norm(g));
 const TASK_POS=UNVANLAR.map(u=>u[0]);
-async function saveXlsx(name,sheets){const X=await loadXl(),wb=X.utils.book_new();sheets.forEach(([title,aoa,cols])=>{const ws=X.utils.aoa_to_sheet(aoa);if(cols)ws['!cols']=cols.map(w=>({wch:w}));X.utils.book_append_sheet(wb,ws,title.slice(0,31))});X.writeFile(wb,name)}
+async function saveXlsx(name,sheets,o={}){if(!o.plain){const EJ=await loadEJ(),wb=new EJ.Workbook();wb.creator='DEFAS TİREK';sheets.forEach(([title,aoa,cols,so])=>xcSheet(wb,title,aoa,cols,{...o,...(so||{})}));return ejSave(wb,name)}const X=await loadXl(),wb=X.utils.book_new();sheets.forEach(([title,aoa,cols])=>{const ws=X.utils.aoa_to_sheet(aoa);if(cols)ws['!cols']=cols.map(w=>({wch:w}));X.utils.book_append_sheet(wb,ws,title.slice(0,31))});X.writeFile(wb,name)}
 
 /* =====================================================================
    ANA SAYFA (her çalışan)
@@ -528,7 +560,7 @@ async function exportAtt(){const m=ui.pm||ymOf(TODAY),A=D['att:'+m]||[],days=mon
  grid.push([],['Kodlar: sayı = çalışılan saat, S sahada, E eksik kayıt, D devamsız, Y yıllık izin, R rapor, U ücretsiz izin, M mazeret izni, P ücretli izin (gece çalışması ertesi günü), - hafta tatili/bayram']);
  const det=[['Sicil','Ad Soyad','Birim','Tarih','Gün','Durum','İlk giriş','Son çıkış','Hesaplanan giriş','Hesaplanan çıkış','Normal saat','Fazla mesai saat','Tatil çalışması saat','Elle düzeltme','Açıklama']];
  A.filter(a=>P.some(p=>p.id===a.employee_id)).sort((a,b)=>(nm(a.employee_id).localeCompare(nm(b.employee_id),'tr'))||(a.day<b.day?-1:1)).forEach(a=>{const p=pp(a.employee_id);det.push([p.sicil||'',p.full_name,p.dept,dmy(a.day),WD[dow(a.day)-1],CODES[a.code][1],tm(a.first_in),tm(a.last_out),hh(a.in_r),hh(a.out_r),q4(a.normal_min),q4(a.ot_min),q4(a.hol_min),a.manual?'Evet':'',a.note||''])});
- await saveXlsx(`DEFAS_Puantaj_${m}.xlsx`,[['Puantaj',grid,[10,24,16,16,...days.map(()=>5),12,12,14,16,9,10,7,12,9,11]],['Gunluk Detay',det,[10,24,16,11,6,13,9,9,10,10,10,12,14,11,40]]])}
+ await saveXlsx(`DEFAS_Puantaj_${m}.xlsx`,[['Puantaj',grid,[10,24,16,16,...days.map(()=>5),12,12,14,16,9,10,7,12,9,11],{h:2}],['Gunluk Detay',det,[10,24,16,11,6,13,9,9,10,10,10,12,14,11,40],{title:'Puantaj günlük detay'}]])}
 
 /* =====================================================================
    PROJE KODLARI VE ÇALIŞMA LİSTESİ ("Çalışma Listesi.xlsm" ile aynı kurallar)
@@ -1226,7 +1258,7 @@ function lvSide(id,L){if(!id)return`<div class="card pad" style="color:var(--ink
  <button class="btn p" style="width:100%" data-act="lvadd" data-id="${id}">${ic('plus',16)}Kaydet</button></div>`}
 async function exportSizes(){const E=D.emps||await all(()=>sb.from('employees').select('*')),P=E.filter(e=>e.status!=='ayrildi').sort((a,b)=>a.full_name.localeCompare(b.full_name,'tr')),cnt={};
  P.forEach(e=>{const a=(e.sizes||{}).ayakkabi;if(a)cnt[a]=(cnt[a]||0)+1});
- await saveXlsx(`DEFAS_Beden_Listesi_${TODAY}.xlsx`,[['Beden Listesi',[['PERSONEL KIYAFET VE AYAKKABI BEDEN LİSTESİ'],[],['S/N','Personelin Adı Soyadı',...SIZES.map(s=>s[1])],...P.map((e,i)=>[i+1,e.full_name,...SIZES.map(([k])=>(e.sizes||{})[k]||'')])],[6,28,10,10,10,10,10,10]],['Ayakkabı Özeti',[['Ayakkabı Numarası','Kişi Sayısı'],...Object.entries(cnt).sort().map(([k,v])=>[k+' Numara',v])],[18,12]]])}
+ await saveXlsx(`DEFAS_Beden_Listesi_${TODAY}.xlsx`,[['Beden Listesi',[['PERSONEL KIYAFET VE AYAKKABI BEDEN LİSTESİ'],[],['S/N','Personelin Adı Soyadı',...SIZES.map(s=>s[1])],...P.map((e,i)=>[i+1,e.full_name,...SIZES.map(([k])=>(e.sizes||{})[k]||'')])],[6,28,10,10,10,10,10,10]],['Ayakkabı Özeti',[['Ayakkabı Numarası','Kişi Sayısı'],...Object.entries(cnt).sort().map(([k,v])=>[k+' Numara',v])],[18,12]]],{plain:1})}
 
 /* ---------- Mevcut Excel'lerden toplu aktarım ---------- */
 // Belge tablosundaki sütun başlıklarını sistemdeki belge türlerine eşler
@@ -1665,11 +1697,11 @@ const A={
   else{rows=$$('[data-wx]:checked').map(c=>{const h=$(`[data-wmh="${c.dataset.wx}"]`);return{id:c.dataset.wx,hours:h?h.value.trim().replace(',','.'):'9'}});if(kind==='Mesai'&&rows.some(r=>!(+r.hours>0&&+r.hours<=9)))throw new Error('Mesai saatini 0 ile 9 arasında girin (tam gün 9, örn. 3,5)')}
   if(!rows.length)throw new Error('Personel seçilmedi');const n=await rpc('save_entries',{p_day:day,p_code:code,p_kind:kind,p_rows:rows});D['we:'+day]=await loadDayEntries(day);drop('ph','board','att','hist','myproj');render();toast(`${n} kişi listeye yazıldı`,`${code} · ${dmy(day)} · ${kind}`)},
  async wldel(d){const why=prompt('Kayıt silinsin mi? Silme nedenini yazın:');if(!why||!why.trim())return;const day=ui.wd||TODAY;await rpc('delete_entry',{p_id:+d.id,p_note:why});D['we:'+day]=await loadDayEntries(day);drop('ph','board','att','hist');render();toast('Kayıt silindi')},
- async wlx(){const day=ui.wd||TODAY;await saveXlsx(`Calisma_Listesi_${day}.xlsx`,[['Calisma_Listesi',[WL_HEAD,...(D['we:'+day]||[]).map(wlRow)],[6,26,16,16,11,11]]])},
+ async wlx(){const day=ui.wd||TODAY;await saveXlsx(`Calisma_Listesi_${day}.xlsx`,[['Calisma_Listesi',[WL_HEAD,...(D['we:'+day]||[]).map(wlRow)],[6,26,16,16,11,11]]],{bare:1})},
  proj(d){projDlg(d.id)},
  async psave(d){await rpc('update_project',{p_code:d.id,p:{status:val('p_status'),order_no:val('p_order'),target:val('p_target'),engineer:val('p_eng'),notes:val('p_notes'),nobill_note:val('p_nobill')}});D.ph=await loadPH();D.px=await loadPX().catch(()=>null);S.projects=byNo(must(await sb.from('projects').select('code,name,firm,status,special,active').order('code')));render();projDlg(d.id);toast('Proje kaydedildi')},
- async pxl(){const L=(D.ph||[]).filter(p=>!p.special);await saveXlsx(`Proje_Kodu_${TODAY}.xlsx`,[['Proje_Kodu',[['TEKLİF NO','Proje Kodu','DURUM','Sipariş Kodu','Proje Adı','FİRMA','Proje Sorumlusu (Müşteri)','Harcanan Saat','Harcanan Fazla Mesai (×1,5)','Toplam Saat','HEDEF SAAT','Sorumlu Mühendis','Notlar'],...L.map(p=>[p.offer_no||'',p.code,p.status,p.order_no||'',p.name,p.firm||'',p.contact||'',+p.normal_hours,+p.ot_hours,+p.total_hours,p.target_hours??'',p.engineer||'',p.notes||''])],[14,16,20,16,44,18,24,12,14,12,11,22,30]]])},
- async pentx(d){await saveXlsx(`${d.id}_calisma_kayitlari.xlsx`,[['Calisma_Listesi',[WL_HEAD,...(D['pe:'+d.id]||[]).map(wlRow)],[6,26,16,16,11,11]]])},
+ async pxl(){const L=(D.ph||[]).filter(p=>!p.special);await saveXlsx(`Proje_Kodu_${TODAY}.xlsx`,[['Proje_Kodu',[['TEKLİF NO','Proje Kodu','DURUM','Sipariş Kodu','Proje Adı','FİRMA','Proje Sorumlusu (Müşteri)','Harcanan Saat','Harcanan Fazla Mesai (×1,5)','Toplam Saat','HEDEF SAAT','Sorumlu Mühendis','Notlar'],...L.map(p=>[p.offer_no||'',p.code,p.status,p.order_no||'',p.name,p.firm||'',p.contact||'',+p.normal_hours,+p.ot_hours,+p.total_hours,p.target_hours??'',p.engineer||'',p.notes||''])],[14,16,20,16,44,18,24,12,14,12,11,22,30]]],{bare:1})},
+ async pentx(d){await saveXlsx(`${d.id}_calisma_kayitlari.xlsx`,[['Calisma_Listesi',[WL_HEAD,...(D['pe:'+d.id]||[]).map(wlRow)],[6,26,16,16,11,11]]],{bare:1})},
  npclear(){ui.np={};render()},
  async firmadd(){const n=prompt('Yeni firma adı (müşteri):\n\nAynı firma farklı yazılmasın diye listede olmadığından emin olun. Örn. ES GLOBAL, KNAUF-TR');if(n==null)return;const name=await rpc('add_firm',{p_name:n});D.firms=null;drop('firms');(ui.np||(ui.np={})).firm=name;render();toast(`"${name}" firması eklendi`)},
  npunadd(){const t=String($('[name="np_pnew"]')?.value||'').trim().replace(/\s+/g,' ');if(!t)throw new Error('Yeni punch maddesini yazın');const f=ui.np||(ui.np={}),P=f.pnew||(f.pnew=[]);const ex=(D.pcat||[]).find(x=>norm(x.item)===norm(t));if(ex){(f.punch||(f.punch=[])).includes(ex.item)||f.punch.push(ex.item);toast('Bu madde listede vardı, işaretlendi')}else if(!P.some(x=>norm(x)===norm(t)))P.push(t);render()},
@@ -1682,7 +1714,7 @@ const A={
  copycode(d){navigator.clipboard?.writeText(d.id).then(()=>toast('Kopyalandı',d.id))},
  hrun(){const f=ui.hf;if(!f.per)throw new Error('Dönemi seçin (Tüm zamanlar veya tarih aralığı)');if(f.per==='range'&&(!f.from||!f.to))throw new Error('Başlangıç ve bitiş tarihini seçin');if(f.per==='range'&&f.to<f.from)throw new Error('Bitiş başlangıçtan önce olamaz');if(!f.emp)throw new Error('Personeli seçin (veya Tüm personeller)');if(!f.code)throw new Error('Projeyi seçin (veya Tüm projeler)');f.go=true;delete D[histKey(f)];render()},
  async hx(){const f=ui.hf,R=D[histKey(f)]||[];const per=new Map();R.forEach(e=>{const o=per.get(e.employee_name)||{m:0,f:0,i:0,d:new Set()};if(e.kind==='Mesai')o.m+=+e.hours;else if(e.kind==='Fazla Mesai')o.f+=+e.hours;else o.i++;o.d.add(e.day);per.set(e.employee_name,o)});
-  await saveXlsx(`Calisma_Listesi_${f.per==='all'?'tum_zamanlar':f.from+'_'+f.to}.xlsx`,[['Calisma_Listesi',[WL_HEAD,...R.map(wlRow)],[6,26,16,16,11,11]],['Kisi Ozeti',[['Personel','Gün','Mesai (saat)','Fazla Mesai (saat)','İzin (gün)','Adam-saat (FM ×1,5)'],...[...per.entries()].map(([k,o])=>[k,o.d.size,o.m,o.f,o.i,o.m+1.5*o.f])],[26,8,12,16,10,18]]])},
+  await saveXlsx(`Calisma_Listesi_${f.per==='all'?'tum_zamanlar':f.from+'_'+f.to}.xlsx`,[['Calisma_Listesi',[WL_HEAD,...R.map(wlRow)],[6,26,16,16,11,11],{bare:1}],['Kisi Ozeti',[['Personel','Gün','Mesai (saat)','Fazla Mesai (saat)','İzin (gün)','Adam-saat (FM ×1,5)'],...[...per.entries()].map(([k,o])=>[k,o.d.size,o.m,o.f,o.i,o.m+1.5*o.f])],[26,8,12,16,10,18]]])},
  wlimp(){const i=document.createElement('input');i.type='file';i.multiple=true;i.accept='.xlsm,.xlsx,.xls';i.onchange=()=>{if(i.files.length)parseWL([...i.files]).catch(e=>toast(trErr(e.message)))};i.click()},
  async wldoimp(){const I=ui.wimp;let np=0,ne=0,same=0,pl=0;toast('Aktarılıyor…','Büyük dosyalarda birkaç dakika sürebilir');
   for(let i=0;i<I.projects.length;i+=300)np+=await rpc('import_projects',{p_rows:I.projects.slice(i,i+300)});
@@ -2339,7 +2371,7 @@ Object.assign(A,{
  eqimp(){const i=document.createElement('input');i.type='file';i.accept='.xlsx,.xls';i.onchange=()=>{if(i.files[0])parseEqImport(i.files[0]).catch(e=>toast(trErr(e.message)))};i.click()},
  async eqdoimp(){const R=ui.eqimp||[];let n=0,unk=[];for(let i=0;i<R.length;i+=300){const r=await rpc('eq_import',{p_rows:R.slice(i,i+300)});n+=r.rows;unk.push(...(r.unknown_holders||[]))}D.eq=await loadEq();D.eqloc=await loadLoc();close();render();
   dlg('Aktarım tamamlandı','',`<div class="tile"><small>Aktarılan ekipman</small><b>${n}</b></div>${unk.length?`<div class="msg warn" style="margin-top:12px"><b>Personel kaydında bulunamayan sorumlular</b> (zimmetsiz aktarıldı): ${[...new Set(unk)].map(esc).join(', ')}</div>`:''}<div class="msg info" style="margin-top:12px">Konumlar sekmesinden ana depoyu seçin ve konum türlerini (şantiye, depo…) kontrol edin.</div>`,`<button class="btn p" data-act="close">Tamam</button>`)},
- async eqx(){const L=eqFilter(D.eq||[]);await saveXlsx(`DEFAS_Ekipman_Listesi_${TODAY}.xlsx`,[['Ekipmanlar',[['Tarama Kodu','Stok Numarası','Ekipman Grubu','Üretici','Model','Açıklama','Mevcut Konum','Proje Kodu','Sorumlu Çalışan','Seri Numarası','Durum','Tür','Değer'],...L.map(x=>[x.code,x.stock_no||'',x.grp||'',x.maker||'',x.model||'',x.descr||'',locName(x.location_id),locOf(x.location_id)?.project_code||'',x.holder_id?nm(x.holder_id):'',x.serial_no||'',EQ_ST[x.status][1],EQ_CAT[x.category],x.value||''])],[13,12,22,14,18,26,24,12,22,14,14,16,10]]])},
+ async eqx(){const L=eqFilter(D.eq||[]);await saveXlsx(`DEFAS_Ekipman_Listesi_${TODAY}.xlsx`,[['Ekipmanlar',[['Tarama Kodu','Stok Numarası','Ekipman Grubu','Üretici','Model','Açıklama','Mevcut Konum','Proje Kodu','Sorumlu Çalışan','Seri Numarası','Durum','Tür','Değer'],...L.map(x=>[x.code,x.stock_no||'',x.grp||'',x.maker||'',x.model||'',x.descr||'',locName(x.location_id),locOf(x.location_id)?.project_code||'',x.holder_id?nm(x.holder_id):'',x.serial_no||'',EQ_ST[x.status][1],EQ_CAT[x.category],x.value||''])],[13,12,22,14,18,26,24,12,22,14,14,16,10]]],{bare:1})},
  locdlg(d){locDlg(d.id||null)},
  async locsave(d){const g=n=>val(n);if(!g('lc_name'))throw new Error('Konum adını yazın');const b={name:g('lc_name').toLocaleUpperCase('tr'),kind:g('lc_kind'),project_code:g('lc_proj')||null,manager_id:g('lc_mgr')||null};const a=$('#ov [name="lc_act"]');if(a)b.active=a.checked;
   must(d.id?await sb.from('eq_locations').update(b).eq('id',d.id):await sb.from('eq_locations').insert(b));D.eqloc=await loadLoc();close();render();toast('Konum kaydedildi')},
@@ -2563,7 +2595,7 @@ Object.assign(A,{
   const id=must(await sb.from('announcements').insert(row).select('id').single()).id;const n=await rpc('announce',{p_id:id});drop('news');toast(k==='rev'?'Revizyon gönderildi':'Proje duyurusu gönderildi',n+' kişiye bildirim gitti');projDlg(d.id)},
  newsrep(d){newsRepDlg(d.id)},
  async newsrepx(d){const R=D['nrep:'+d.id]||[],a=((D.news&&D.news.list)||[]).find(x=>x.id===d.id);const EJ=await loadEJ(),wb=new EJ.Workbook();
-  ejSheet(wb,'OKUMA RAPORU',['Personel','Birim','Okudu','Okudum, anladım'],R.map(x=>[x.full_name,x.dept||'',x.read_at?dmy(x.read_at)+' '+tm(x.read_at):'OKUMADI',x.ack_at?dmy(x.ack_at)+' '+tm(x.ack_at):'']),[28,20,20,20],{portrait:true});await ejSave(wb,`Okuma raporu - ${(a?a.title:'duyuru').slice(0,40)}.xlsx`)},
+  ejSheet(wb,'OKUMA RAPORU',['Personel','Birim','Okudu','Okudum, anladım'],R.map(x=>[x.full_name,x.dept||'',x.read_at?dmy(x.read_at)+' '+tm(x.read_at):'OKUMADI',x.ack_at?dmy(x.ack_at)+' '+tm(x.ack_at):'']),[28,20,20,20],{portrait:true,c:1,title:'Okuma raporu'});await ejSave(wb,`Okuma raporu - ${(a?a.title:'duyuru').slice(0,40)}.xlsx`)},
  weldnew(d){weldDlg(d.id,null)},
  weldedit(d){weldDlg(d.pc,d.id)},
  async weldsave(d){const g=val;if(!g('wl_joint'))throw new Error('Kaynak (joint) numarasını yazın');const row={project_code:d.pc,line_no:g('wl_line')||null,joint_no:g('wl_joint'),weld_type:g('wl_type')||null,size:g('wl_size')||null,thickness:g('wl_thk')||null,material:g('wl_mat')||null,wps:g('wl_wps')||null,welder_id:g('wl_welder')||null,welder_stamp:g('wl_stamp')||null,weld_date:g('wl_date')||null,ndt:g('wl_ndt')||null,ndt_result:g('wl_res')||null,report_no:g('wl_rep')||null,notes:g('wl_note')||null};
@@ -2579,7 +2611,7 @@ Object.assign(A,{
  async audrun(){const f=ui.audf;Object.assign(f,{from:val('au_from'),to:val('au_to'),who:val('au_who'),q:val('au_q')});if(!f.from||!f.to)throw new Error('Başlangıç ve bitiş tarihini seçin');if(f.to<f.from)throw new Error('Bitiş başlangıçtan önce olamaz');
   let R=await all(()=>{let q=sb.from('audit_log').select('*').gte('at',f.from+'T00:00:00+03:00').lte('at',f.to+'T23:59:59+03:00').order('at',{ascending:false});if(f.who)q=q.eq('actor',f.who);return q});
   const qq=norm(f.q);if(qq)R=R.filter(a=>norm(audName(a.action)+' '+a.action+' '+audTarget(a)).includes(qq));D.audr=R;auditDlg()},
- async audx(){const R=D.audr||[],EJ=await loadEJ(),wb=new EJ.Workbook();ejSheet(wb,'İŞLEM KAYITLARI',['Tarih','Saat','Kişi','İşlem','İlgili'],R.map(a=>[dmy(a.at),tm(a.at),a.actor?nm(a.actor):'Sistem',audName(a.action),audTarget(a)]),[12,8,24,34,44]);await ejSave(wb,`İşlem kayıtları ${dmy(ui.audf.from)}-${dmy(ui.audf.to)}.xlsx`)},
+ async audx(){const R=D.audr||[],EJ=await loadEJ(),wb=new EJ.Workbook();ejSheet(wb,'İŞLEM KAYITLARI',['Tarih','Saat','Kişi','İşlem','İlgili'],R.map(a=>[dmy(a.at),tm(a.at),a.actor?nm(a.actor):'Sistem',audName(a.action),audTarget(a)]),[12,8,24,34,44],{c:1,title:'İşlem kayıtları'});await ejSave(wb,`İşlem kayıtları ${dmy(ui.audf.from)}-${dmy(ui.audf.to)}.xlsx`)},
  wlall(d){$$('tr[data-n]').forEach(r=>{if(r.style.display==='none')return;const c=r.querySelector('[data-wx]');if(c&&!c.disabled)c.checked=!!d.on});wlCnt()}});
 /* Fazla mesai izni: proje yöneticileri o gün mesaiye kalacak kişileri proje ile seçer.
    Listede olmayan kişi mesai bitişinden sonra (ve hafta sonu / tatilde) QR okutamaz; puantaja fazla mesai yazılmaz.
@@ -2865,7 +2897,7 @@ async function kvkkRepDlg(){ui.modal=[kvkkRepDlg];dlg('KVKK onayları','Çalış
  <div class="tw" style="max-height:60vh"><table><thead><tr><th>Personel</th><th>Birim</th><th>Onay</th><th>Nerede</th><th>IP adresi</th></tr></thead><tbody>${R.map(x=>`<tr><td>${esc(x.full_name)}</td><td>${esc(x.dept||'')}</td><td>${x.accepted_at?esc(dmy(x.accepted_at))+' '+tm(x.accepted_at):'<span style="color:var(--bad)">Onaylamadı · ilk girişte istenecek</span>'}</td><td>${x.source==='kayit'?'Üye olurken':x.source==='giris'?'Girişte':''}</td><td>${esc(x.ip||'')}</td></tr>`).join('')}</tbody></table></div>
  <div class="msg info" style="margin-top:10px">Onaylamayan personel sisteme bir sonraki girişinde metni onaylamadan devam edemez. Onay tarihi, saati, IP adresi ve cihaz bilgisi kayıt altındadır; Excel'de hepsi bulunur.</div>`,`<button class="btn" data-act="kvkkx">${ic('down',16)}Excel</button><span class="grow"></span><button class="btn p" data-act="close">Kapat</button>`,true)}
 Object.assign(A,{kvkkrep(){kvkkRepDlg()},
- async kvkkx(){const R=D.kvkkr||[],EJ=await loadEJ(),wb=new EJ.Workbook();ejSheet(wb,'KVKK ONAYLARI',['Personel','Birim','Grup','Onay tarihi','Onay saati','Nerede onaylandı','Metin sürümü','IP adresi','Cihaz / tarayıcı'],R.map(x=>[x.full_name,x.dept||'',x.emp_group||'',x.accepted_at?dmy(x.accepted_at):'ONAYLAMADI',x.accepted_at?tm(x.accepted_at):'',x.source==='kayit'?'Üye olurken':x.source==='giris'?'Girişte':'',x.version||KVKK_VER,x.ip||'',x.user_agent||'']),[26,18,14,13,10,16,14,16,50]);await ejSave(wb,`KVKK onaylari ${dmy(TODAY)}.xlsx`)}});
+ async kvkkx(){const R=D.kvkkr||[],EJ=await loadEJ(),wb=new EJ.Workbook();ejSheet(wb,'KVKK ONAYLARI',['Personel','Birim','Grup','Onay tarihi','Onay saati','Nerede onaylandı','Metin sürümü','IP adresi','Cihaz / tarayıcı'],R.map(x=>[x.full_name,x.dept||'',x.emp_group||'',x.accepted_at?dmy(x.accepted_at):'ONAYLAMADI',x.accepted_at?tm(x.accepted_at):'',x.source==='kayit'?'Üye olurken':x.source==='giris'?'Girişte':'',x.version||KVKK_VER,x.ip||'',x.user_agent||'']),[26,18,14,13,10,16,14,16,50],{c:1,title:'KVKK onayları'});await ejSave(wb,`KVKK onaylari ${dmy(TODAY)}.xlsx`)}});
 
 /* Vekil listesi: herkesin vekili olmalı (birim yöneticisi kendi birimini, İK / GM hepsini görür).
    Pozisyon vekili: pozisyonda kimse yoksa görevler vekil pozisyondaki kişiye geçici verilir. */
