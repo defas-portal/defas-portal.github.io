@@ -78,7 +78,7 @@ const pp=id=>S.people.find(p=>p.id===id);
 const nm=id=>pp(id)?.full_name||S.names?.[id]||'—';
 // Yetki grubu: işaretli sekmeler menüyü, sekmelerden çıkan veri yetkileri veritabanı kurallarını belirler (SQL group_perms ile aynı)
 const TABS=[['boss','Yönetim özeti','Genel','Patron paneli: bugün, projeler, onaylar, uyarılar (yetkisi olan veriyi görür)'],['home','Ana sayfa','Genel','Kişinin kendi özeti'],['jobs','Görevlerim','Genel','Kendi bakım/görev işleri'],['forms','Formlar','Genel','İzin, avans, araç, kredi kartı formları'],['mytime','Puantajım','Genel','Kendi giriş-çıkış ve saatleri'],['mydocs','Belgelerim','Genel','Kendi belgeleri, sertifika yükleme'],
- ['japp','İş onayı','Bakım ve görevler','Kontrol edeni olduğu işleri onaylar'],['jpanel','Görev paneli','Bakım ve görevler','Biriminin görev özeti'],['tasks','Görevler','Bakım ve görevler','Biriminin görevlerini ekler, düzenler, yönlendirir'],['jrep','Görev raporu','Bakım ve görevler','Biriminin performans raporu'],
+ ['japp','Onay (Görevlerim içinde)','Bakım ve görevler','Kontrol edeni olduğu işleri onaylar'],['jpanel','Özet (Görev yönetimi içinde)','Bakım ve görevler','Biriminin görev özeti'],['tasks','Görev yönetimi','Bakım ve görevler','Biriminin görevlerini ekler, düzenler, yönlendirir'],['jrep','Rapor (Görev yönetimi içinde)','Bakım ve görevler','Biriminin performans raporu'],
  ['today','Yoklama','Personel ve puantaj','Bugün gelen / gelmeyen'],['people','Personel','Personel ve puantaj','Personel kartı, T.C., adres, işe giriş-çıkış'],['matrix','Belge matrisi','Personel ve puantaj','Tüm personelin belge tarihleri'],['expiry','Belge takibi','Personel ve puantaj','Süresi dolan belgeler, belge onayı'],['puantaj','Puantaj','Personel ve puantaj','Tüm puantaj, düzeltme, Excel, FRM-027'],['vehicles','Şirket araçları','Personel ve puantaj','Şirket araçları: plaka, ruhsat, sigorta, kasko'],
  ['plist','Çalışma listesi','Proje','Proje çalışma listesini hazırlar ve yayınlar'],['equip','Ekipmanlar','Depo ve zimmet','Ekipman ekler, zimmetler, iade alır, bakıma gönderir, QR etiket basar'],['settings','Ayarlar','Sistem','Çalışma saatleri, e-posta, belge türleri, onay akışları'],['qrsites','QR noktaları','Sistem','Fabrika kapısı ve şantiye QR kodlarını açar, afiş basar']];
 const aracOk=()=>(S.me?.perms||[]).includes('arac');
@@ -87,7 +87,7 @@ const myGroup=()=>S.me&&(S.groups||[]).find(g=>g.id===S.me.group_id);
 const can=p=>!!S.me&&(S.me.role==='gm'||(S.me.perms||[]).includes(p)||tabPerms(myGroup()?.tabs).includes(p));
 // Kişi bazında yetki (organizasyon şablonu, 61 kod): ekran hem grupta hem kişide açık olmalı
 const TABCODE={mytime:11,mydocs:13,japp:51,jpanel:52,tasks:53,jrep:54,today:16,people:22,matrix:26,expiry:[26,27],puantaj:36,vehicles:33,plist:[44,45],equip:55,settings:59,qrsites:58,fm:19,boss:57,forms:[6,7,8,9]};
-const codeOk=k=>{const c=S.me?.tab_codes;if(!c||S.me.role==='gm')return true;const v=TABCODE[k];return v==null||[].concat(v).some(n=>c.includes(n))};
+const codeOk=k=>{const c=S.me?.tab_codes;if(!c||S.me.role==='gm'||k!=='forms')return true;const v=TABCODE[k];return v==null||[].concat(v).some(n=>c.includes(n))};
 const fkOk=k=>{const c=S.me?.tab_codes;if(k==='kart')return!!S.me?.has_card;return!c||S.me.role==='gm'||c.includes({izin:6,avans:7,arac:8,kart:9}[k])};// kredi kartı: sadece kartı olanlar (genel müdür dahil)
 const tabOk=k=>(k==='plist'&&wlUser())||(k==='today'&&(S.settings?.att_editors&&Object.values(S.settings.att_editors).some(v=>(v||[]).includes(S.me.id))))?true:(k==='plist'&&!S.settings?.worklist_on&&S.me.role!=='gm')?false:k==='home'||k==='news'||k==='mydocs'||S.me.role==='gm'||(['japp','jpanel','tasks','jrep'].includes(k)&&(S.me.perms||[]).includes('gorev')&&codeOk(k))||(((k==='fm'&&S.me.role==='mgr')||!myGroup()||myGroup().tabs.includes(k))&&codeOk(k));
 // Onay sırası: asıl onaycı ya da o adımın yedeği (amir yoksa yedek, "genel müdür (herhangi biri)" adımında diğer genel müdür)
@@ -149,10 +149,8 @@ function sumAtt(L){const t={n:0,o:0,h:0,w:0,D:0,E:0,Y:0,R:0,U:0,M:0,S:0,P:0};L.f
 function toast(t,sub){const e=document.createElement('div');e.innerHTML=`${esc(t)}${sub?`<small>${esc(sub)}</small>`:''}`;$('#toast').append(e);setTimeout(()=>e.remove(),4500)}
 // Menü; '§' satırları kenar çubuğunda bölüm başlığıdır
 function navs(){const L=[],sec=t=>L.push(['§',t]),me=S.me.id,mg=isMgr(),apN=jobApprovals().length;
- if(S.me.role==='gm'||(myGroup()?.tabs||[]).includes('boss'))L.push(['boss','Yönetim özeti','chart']);L.push(['home','Ana sayfa','home'],['news','Duyurular','news',D.newsN||'']);sec('Benim işlerim');L.push(['jobs','Görevlerim','list'],['forms','Formlar','doc'],['mytime','Puantajım','clock'],['mydocs','Belgelerim','idcard']);if(FEATURES.equip&&(D.myeqn||0)>0)L.push(['myeq','Zimmetim','list']);
- const bk=[];if(mg||apN||(D.tasks||[]).some(t=>t.approver_id===me))bk.push(['japp','İş onayı','check',apN]);
- if(mg)bk.push(['jpanel','Görev paneli','chart'],['tasks','Görevler','list'],['jrep','Görev raporu','chart']);
- if(bk.length){sec('Bakım ve görevler');L.push(...bk)}
+ if(S.me.role==='gm'||(myGroup()?.tabs||[]).includes('boss'))L.push(['boss','Yönetim özeti','chart']);L.push(['home','Ana sayfa','home'],['news','Duyurular','news',D.newsN||'']);sec('Benim işlerim');L.push(['jobs','Görevlerim','list',apN||''],['forms','Formlar','doc'],['mytime','Puantajım','clock'],['mydocs','Belgelerim','idcard']);if(FEATURES.equip&&(D.myeqn||0)>0)L.push(['myeq','Zimmetim','list']);
+ if(mg&&['tasks','jpanel','jrep'].some(k=>tabOk(k))){sec('Bakım ve görevler');L.push(['tasks','Görev yönetimi','list'])}
  const hr=[];if(leads())hr.push(['today','Yoklama','check']);if(can('personel'))hr.push(['people','Personel','users'],['matrix','Belge matrisi','doc'],['expiry','Belge takibi','shield']);if(can('izin'))hr.push(['leaves','İzinler','cal']);if(can('puantaj'))hr.push(['puantaj','Puantaj','cal']);if(aracOk())hr.push(['vehicles','Şirket araçları','car']);if(S.me.role==='mgr'&&!can('proje'))hr.push(['fm','Fazla mesai izni','clock']);
  if(hr.length){sec('Personel ve puantaj');L.push(...hr)}
  if(FEATURES.equip&&can('depo')){sec('Depo ve zimmet');L.push(['equip','Ekipmanlar','folder'])}
@@ -161,7 +159,7 @@ function navs(){const L=[],sec=t=>L.push(['§',t]),me=S.me.id,mg=isMgr(),apN=job
  if(pj.length){sec('Proje');L.push(...pj)}
  if(can('ayar')||canQr()){sec('Sistem');if(can('ayar'))L.push(['settings','Ayarlar','gear']);if(canQr())L.push(['qrsites','QR noktaları','check']);if(S.me.role==='gm')L.push(['perms','Yetki ekranı','shield'])}
  // Grubunda işaretli olmayan sekmeler gizlenir; onayı bekleyen işi olan kişi İş onayını yine görür
- const F=L.filter(x=>x[0]==='§'||x[0]==='perms'||x[0]==='rent'||x[0]==='kunye'||x[0]==='leaves'||tabOk(x[0])||(x[0]==='japp'&&apN));
+ const F=L.filter(x=>x[0]==='§'||x[0]==='perms'||x[0]==='rent'||x[0]==='kunye'||x[0]==='leaves'||(x[0]==='tasks'&&mg)||tabOk(x[0])||(x[0]==='japp'&&apN));
  return F.filter((x,i)=>x[0]!=='§'||(F[i+1]&&F[i+1][0]!=='§'))}
 const navItems=()=>navs().filter(x=>x[0]!=='§');
 /* Menü arama (v109): yazılan metne göre menü öğeleri; Enter ilk sonuca gider */
@@ -3048,3 +3046,15 @@ const lvFind=(emp,d)=>(D['lvp:'+ymOf(d)]||[]).find(r=>r.employee_id===emp&&r.dat
 function lvTxt(emp,d,f){const r=lvFind(emp,d);return r?.data?.unit==='saat'?`saatlik izin ${r.data.from}-${r.data.to}`:'saatlik izin '+fmtGun(f)+' gün'}
 function lvPlanCell(emp,d){if(d<=TODAY||!isWork(d))return null;const r=lvFind(emp,d);if(!r)return null;const x=r.data;if(x.unit==='saat')return['İ','c-0 lv',`Saatlik izin ${x.from}-${x.to} (onaylı)`];const c={yillik:'Y',ucretsiz:'U'}[x.type]||'M';return[c,'c-'+c,`${CODES[c][1]} (onaylı, ${LEAVE[x.type]||''})`]}
 document.head.insertAdjacentHTML('beforeend','<style>.pc.lv{outline:2px dashed #7c3aed;outline-offset:-3px}</style>');
+/* v167 (14.12.2026): Görev menüsü sadeleşti. Görevlerim = Bana verilen + Onayımı bekleyen; Görev yönetimi = Görevler + Özet + Rapor */
+{const J0=PAGE.jobs,A0=PAGE.japp,T0=PAGE.tasks,P0=PAGE.jpanel,R0=PAGE.jrep;
+ const segH=(L,cur,act)=>`<div class="seg noprint" style="display:flex;margin-bottom:14px;max-width:640px">${L.map(([k,t])=>`<button type="button" style="flex:1" class="${cur===k?'on':''}" data-act="${act}" data-k="${k}">${esc(t)}</button>`).join('')}</div>`;
+ const onayOk=()=>jobApprovals().length>0||isMgr()||(D.tasks||[]).some(t=>t.approver_id===S.me.id);
+ PAGE.jobs=()=>{if(!onayOk())return J0();const n=jobApprovals().length,k=ui.jtab==='onay'?'onay':'mine';return segH([['mine','Bana verilen'],['onay','Onayımı bekleyen'+(n?' ('+n+')':'')]],k,'jtab')+(k==='onay'?A0():J0())};
+ PAGE.japp=()=>{ui.jtab='onay';return PAGE.jobs()};
+ const yL=()=>[['tasks','Görevler'],['jpanel','Özet'],['jrep','Rapor']].filter(x=>S.me.role==='gm'||(isMgr()&&tabOk(x[0])));
+ PAGE.tasks=()=>{const L=yL();let k=ui.gtab;if(!L.some(x=>x[0]===k))k=L[0]?.[0]||'tasks';return(L.length>1?segH(L,k,'gtab'):'')+(k==='jpanel'?P0():k==='jrep'?R0():T0())};
+ PAGE.jpanel=()=>{ui.gtab='jpanel';return PAGE.tasks()};PAGE.jrep=()=>{ui.gtab='jrep';return PAGE.tasks()};
+ TITLES.tasks='Görev yönetimi';TITLES.japp='Görevlerim';TITLES.jpanel='Görev yönetimi';TITLES.jrep='Görev yönetimi';
+ Object.assign(A,{jtab(d){ui.jtab=d.k;S.view==='jobs'?render():go('jobs')},gtab(d){ui.gtab=d.k;S.view==='tasks'?render():go('tasks')}});
+}
