@@ -3177,7 +3177,7 @@ function myRecon(){const R=need('myrc',()=>all(()=>sb.from('att_recon').select('
   :`<div class="card" style="margin-bottom:12px"><div class="h"><h2>${esc(trM(r.month))} puantaj itirazınız inceleniyor</h2>${pill(RC_ST.itiraz)}</div>${obl}</div>`}).join('')}
 {const M0=PAGE.mytime;PAGE.mytime=()=>myRecon()+M0()}
 function rcNoDlg(m){const o=monthDays(m).map(d=>[d,dmy(d)+' '+WD[dow(d)-1]]),row=`<div class="two rcrow" style="margin-bottom:8px"><label class="f">Gün<select class="inp" name="rcd">${opts(o,'','Gün seçin')}</select></label><label class="f">Açıklama<input class="inp" name="rcr"></label></div>`;
- dlg(`${trM(m)} puantajına itiraz`,'İtiraz ettiğiniz günü ve nedenini yazın. Önce birim yöneticiniz, haklı bulursa İK inceler.',`<div id="rcrows">${row}</div><button type="button" class="btn sm" data-act="rcadd">${ic('plus',16)}Bir gün daha ekle</button><template id="rctpl">${row}</template>`,`<button class="btn" data-act="close">Vazgeç</button><span class="grow"></span><button class="btn p" data-act="rcsend" data-k="${m}">İtirazı gönder</button>`)}
+ dlg(`${trM(m)} puantajına itiraz`,'İtiraz ettiğiniz her günü ve nedenini ayrı satıra yazın; birden fazla gün için Bir gün daha ekle düğmesini kullanın. Önce birim yöneticiniz, haklı bulursa İK inceler.',`<div id="rcrows">${row}</div><button type="button" class="btn sm" data-act="rcadd">${ic('plus',16)}Bir gün daha ekle</button> <button type="button" class="btn sm" data-act="rcdel">Son satırı sil</button><template id="rctpl">${row}</template>`,`<button class="btn" data-act="close">Vazgeç</button><span class="grow"></span><button class="btn p" data-act="rcsend" data-k="${m}">İtirazı gönder</button>`)}
 /* Puantaj > Mutabakat sekmesi (İK tüm şirket, yönetici kendi ekibi) */
 function rcPage(){if(!ui.rcm)ui.rcm=rcPrev();const m=ui.rcm,R=need('rcm:'+m,()=>all(()=>sb.from('att_recon').select('*').eq('month',m))),O=need('rco:'+m,()=>all(()=>sb.from('att_objection').select('*,att_recon!inner(month)').eq('att_recon.month',m).order('created_at')));
  const top=`<div class="tools">${monthBar('rcm')}<span class="grow"></span>${R&&R.length?`<button class="btn" data-act="rcx">${ic('down',18)}Excel</button>`:''}${(can('puantaj')||S.me.role==='gm')&&R&&!R.length?`<button class="btn p" data-act="rcopen" data-k="${m}">Mutabakatı aç</button>`:''}</div>`;
@@ -3195,9 +3195,10 @@ Object.assign(A,{
  rcsee(d){ui.mm=d.k;drop('my:'+d.k);render()},
  async rcok(d){if(!confirm(`${trM(d.k)} puantajınızı onaylıyor musunuz?`))return;await rpc('recon_answer',{p_month:d.k,p_ok:true});rcDrop();toast('Puantajınız onaylandı');render()},
  rcno(d){rcNoDlg(d.k)},
+ rcdel(){const L=document.querySelectorAll('#ov .rcrow');if(L.length>1)L[L.length-1].remove()},
  rcadd(){const t=$('#rctpl');if(t)$('#rcrows').insertAdjacentHTML('beforeend',t.innerHTML)},
  async rcsend(d){const it=[...document.querySelectorAll('#ov .rcrow')].map(x=>({day:x.querySelector('[name=rcd]').value,reason:x.querySelector('[name=rcr]').value.trim()})).filter(x=>x.day||x.reason);
-  if(!it.length)throw new Error('İtiraz ettiğiniz günü seçin');if(it.some(x=>!x.day||!x.reason))throw new Error('Her satırda gün ve açıklama olmalı');
+  if(!it.length)throw new Error('İtiraz ettiğiniz günü seçin');if(it.some(x=>!x.day||!x.reason))throw new Error('Her satırda gün ve açıklama olmalı');if(new Set(it.map(x=>x.day)).size<it.length)throw new Error('Aynı gün iki kez seçilmiş; tek satırda yazın');
   await rpc('recon_answer',{p_month:d.k,p_ok:false,p_items:it});close();rcDrop();toast('İtirazınız yöneticinize gönderildi');render()},
  async rcmok(d){await rpc('recon_mgr',{p_obj:+d.id,p_ok:true});rcDrop();toast('Haklı bulundu, İK düzeltecek');render()},
  rcmno(d){dlg('İtiraz haksız','Gerekçe kişiye bildirilir.',`<label class="f">Gerekçe<input class="inp" name="rcnote"></label>`,`<button class="btn" data-act="close">Vazgeç</button><span class="grow"></span><button class="btn bad" data-act="rcmno2" data-id="${d.id}">Haksız bul</button>`)},
