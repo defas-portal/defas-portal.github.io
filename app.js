@@ -2791,7 +2791,7 @@ PAGE.rent=()=>{const L=need('rent',loadRent),rr=rentRole();if(L===undefined)retu
  const inT=(x,k)=>k==='gecmis'?['iade','iptal'].includes(x.status):['talep',...RENT_ON].includes(x.status),n=k=>L.filter(x=>inT(x,k)).length,V=L.filter(x=>inT(x,f)).sort((a,b)=>rentMine(b)-rentMine(a));
  const sub=x=>x.status==='talep'?`${esc(nm(x.requested_by)||'')} · ${esc(dmy(x.requested_at.slice(0,10)))}${x.need_from?' · '+esc(dmy(x.need_from))+' itibarıyla':''}${x.need_for?' · '+esc(x.need_for):''}`
   :x.status==='kirada'?`${esc(x.supplier||'')} · başlangıç ${esc(dmy(x.start_date))}`
-  :x.status==='sahada'?`${esc(x.supplier||'')} · ${esc(x.site_name||'')} · ${esc(x.site_loc||'')} · ${rentDays(x)}. gün`
+  :x.status==='sahada'?[x.supplier,x.site_name,x.site_loc].filter(Boolean).map(v=>esc(v)).concat(rentDays(x)+'. gün').join(' · ')
   :x.status==='iade_talep'?`${esc(x.supplier||'')} · ${esc(x.site_name||'')} · alım talebi ${esc(nm(x.ret_req_by)||'')}`
   :x.status==='iade'?`${esc(x.supplier||'')} · ${esc(dmy(x.start_date))} – ${esc(dmy(x.returned_at))} · ${rentDays(x)} gün`:`İptal${x.cancel_note?' · '+esc(x.cancel_note):''}`;
  const late=x=>RENT_ON.includes(x.status)&&x.end_date&&x.end_date<TODAY;
