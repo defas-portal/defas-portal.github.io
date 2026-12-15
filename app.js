@@ -2789,10 +2789,11 @@ const rentNow=x=>{const q=rentNext(x);if(!q)return x.status==='iade'?`<div class
  return`<div class="msg ${m?'warn':'info'}" style="margin-top:0"><b>${m?'Sıra sizde':'Sıradaki adım'}: ${rentCur(x)}. ${q[0]}</b><br>${q[1]}${who?`<br><small>Yapacak kişi: ${who}</small>`:''}</div>`};
 PAGE.rent=()=>{const L=need('rent',loadRent),rr=rentRole();if(L===undefined)return loading();const f=ui.rentF==='gecmis'?'gecmis':'aktif';
  const inT=(x,k)=>k==='gecmis'?['iade','iptal'].includes(x.status):['talep',...RENT_ON].includes(x.status),n=k=>L.filter(x=>inT(x,k)).length,V=L.filter(x=>inT(x,f)).sort((a,b)=>rentMine(b)-rentMine(a));
+ const ini=x=>{const d=(x.arrived_at||'').slice(0,10)||x.start_date;return d?'sahaya iniş '+dmy(d):''};
  const sub=x=>x.status==='talep'?`${esc(nm(x.requested_by)||'')} · ${esc(dmy(x.requested_at.slice(0,10)))}${x.need_from?' · '+esc(dmy(x.need_from))+' itibarıyla':''}${x.need_for?' · '+esc(x.need_for):''}`
   :x.status==='kirada'?`${esc(x.supplier||'')} · başlangıç ${esc(dmy(x.start_date))}`
-  :x.status==='sahada'?[x.supplier,x.site_name,x.site_loc].filter(Boolean).map(v=>esc(v)).concat(rentDays(x)+'. gün').join(' · ')
-  :x.status==='iade_talep'?`${esc(x.supplier||'')} · ${esc(x.site_name||'')} · alım talebi ${esc(nm(x.ret_req_by)||'')}`
+  :x.status==='sahada'?[x.supplier,x.site_name,x.site_loc,ini(x)].filter(Boolean).map(v=>esc(v)).concat(rentDays(x)+'. gün').join(' · ')
+  :x.status==='iade_talep'?`${esc(x.supplier||'')} · ${esc(x.site_name||'')}${ini(x)?' · '+esc(ini(x)):''} · alım talebi ${esc(nm(x.ret_req_by)||'')}`
   :x.status==='iade'?`${esc(x.supplier||'')} · ${esc(dmy(x.start_date))} – ${esc(dmy(x.returned_at))} · ${rentDays(x)} gün`:`İptal${x.cancel_note?' · '+esc(x.cancel_note):''}`;
  const late=x=>RENT_ON.includes(x.status)&&x.end_date&&x.end_date<TODAY;
  const mini=x=>{const c=rentCur(x);return c?`<span style="display:flex;gap:3px;margin-top:7px;max-width:240px">${[1,2,3,4,5].map(k=>`<i style="flex:1;height:4px;border-radius:2px;background:var(--${rentCol(x,k,c)})"></i>`).join('')}</span>`:''};
