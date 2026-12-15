@@ -172,7 +172,7 @@ function toast(t,sub){const e=document.createElement('div');e.innerHTML=`${esc(t
 function navs(){const L=[],sec=t=>L.push(['§',t]),me=S.me.id,mg=isMgr(),apN=jobApprovals().length;
  if(S.me.role==='gm'||(myGroup()?.tabs||[]).includes('boss'))L.push(['boss','Yönetim özeti','chart']);L.push(['home','Ana sayfa','home'],['news','Duyurular','news',D.newsN||'']);sec('Benim işlerim');L.push(['jobs','Görevlerim','list',apN||''],['forms','Formlar','doc'],['mytime','Puantajım','clock'],['mydocs','Belgelerim','idcard']);if(FEATURES.equip&&(D.myeqn||0)>0)L.push(['myeq','Zimmetim','list']);
  if(mg&&['tasks','jpanel','jrep'].some(k=>tabOk(k))){sec('Bakım ve görevler');L.push(['tasks','Görev yönetimi','list'])}
- const hr=[];if(pTabs().length)hr.push(['people','Personel','users',pBadge()]);if(qTabs().length)hr.push(['puantaj','Puantaj','cal']);if(aracOk())hr.push(['vehicles','Şirket araçları','car']);if(repOk())hr.push(['reports','Raporlar','chart']);if(S.me.role==='mgr'&&!can('proje'))hr.push(['fm','Fazla mesai izni','clock']);
+ const hr=[];if(pTabs().length)hr.push(['people','Personel','users',pBadge()]);if(qTabs().length)hr.push(['puantaj','Puantaj','cal']);if(aracOk())hr.push(['vehicles','Şirket araçları','car']);if(S.me.role==='mgr'&&!can('proje'))hr.push(['fm','Fazla mesai izni','clock']);
  if(hr.length){sec('Personel ve puantaj');L.push(...hr)}
  if(FEATURES.equip&&can('depo')){sec('Depo ve zimmet');L.push(['equip','Ekipmanlar','folder'])}
  // Proje bölümü (açılır-kapanır): Çalışma listesi · Künye · Kiralık ekipmanlar
@@ -3143,8 +3143,8 @@ document.head.insertAdjacentHTML('beforeend','<style>.pc.lv{outline:2px dashed #
 Object.assign(A,SO_ACT);
 Object.assign(A,{fsf(d){ui.fsf=d.k==='all'?'':d.k;render()}});
 // 14.12.2026: Personel (liste · belge takibi · belge matrisi) ve Puantaj (yoklama · puantaj · izinler) sekmeli
-function subView(v){return{matrix:['people','ptab'],expiry:['people','ptab'],today:['puantaj','qtab'],leaves:['puantaj','qtab'],recon:['puantaj','qtab']}[v]}
-function pTabs(){return can('personel')?[['people','Personel listesi'],['expiry','Belge takibi'],['matrix','Belge matrisi']].filter(([k])=>tabOk(k)):[]}
+function subView(v){return{matrix:['people','ptab'],expiry:['people','ptab'],reports:['people','ptab'],today:['puantaj','qtab'],leaves:['puantaj','qtab'],recon:['puantaj','qtab']}[v]}
+function pTabs(){return can('personel')?[['people','Personel listesi'],['expiry','Belge takibi'],['matrix','Belge matrisi']].filter(([k])=>tabOk(k)).concat(typeof repOk==='function'&&repOk()?[['reports','Raporlar']]:[]):[]}
 function qTabs(){return[['today','Yoklama',leads()&&tabOk('today')],['puantaj','Puantaj',can('puantaj')&&tabOk('puantaj')],['leaves','İzinler',can('izin')],['recon','Mutabakat',rcSees()]].filter(x=>x[2]).map(x=>x.slice(0,2))}
 function pBadge(){const X=D.expdocs,P=D.pendocs;if(!X&&!P)return'';const n=(X||[]).filter(d=>d.expiry_date<TODAY&&pp(d.employee_id)?.status!=='ayrildi').length+(P||[]).length;return n||''}
 const tabBar=(L,cur,act)=>L.length>1?`<div class="seg" style="margin-bottom:14px;max-width:620px">${L.map(([k,l,b])=>`<button type="button" class="${cur===k?'on':''}" data-act="${act}" data-k="${k}">${esc(l)}${b?` <small class="pill bad" style="margin-left:6px;padding:1px 7px">${b}</small>`:''}</button>`).join('')}</div>`:'';
@@ -3152,7 +3152,7 @@ const expSum=()=>{const X=D.expdocs;if(!X)return'';const L=X.filter(d=>pp(d.empl
  const xf=ui.xsf||'',bx=(k,l,n,c)=>`<button type="button" class="card stat" data-act="xsf" data-k="${k}" style="text-align:left;cursor:pointer;font:inherit;color:inherit;${xf===k?'outline:2px solid var(--ink);outline-offset:-2px;':''}"><small>${l}${xf===k?' · filtre açık':''}</small><b${n&&c?` style="color:var(--${c})"`:''}>${n}</b></button>`;
  return`<div class="grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:12px">${bx('past','Süresi dolmuş',past,'bad')}${bx('soon','30 gün içinde dolacak',soon,'warn')}${bx('pend','Kontrol bekleyen yükleme',pd,'')}</div>${xf?`<div style="margin:-4px 0 10px;font-size:13px;color:var(--ink3)">Yalnız seçili grup gösteriliyor. <button type="button" class="lk" data-act="xsf" data-k="${xf}">Tümünü göster</button></div>`:''}`};
 Object.assign(A,{xsf(d){ui.xsf=ui.xsf===d.k?'':d.k;if(d.k==='soon'&&ui.xsf&&(ui.xr||60)<30)ui.xr=30;render()}});
-{const P0=PAGE.people,E0=PAGE.expiry,M0=PAGE.matrix;PAGE.people=()=>{const L=pTabs();let k=ui.ptab;if(!L.some(x=>x[0]===k))k=L[0]?.[0]||'people';ui.ptab=k;const b=pBadge();return tabBar(L.map(x=>x[0]==='expiry'?[...x,b]:x),k,'ptab')+(k==='matrix'?M0():k==='expiry'?expSum()+E0():P0())}}
+{const P0=PAGE.people,E0=PAGE.expiry,M0=PAGE.matrix;PAGE.people=()=>{const L=pTabs();let k=ui.ptab;if(!L.some(x=>x[0]===k))k=L[0]?.[0]||'people';ui.ptab=k;const b=pBadge();return tabBar(L.map(x=>x[0]==='expiry'?[...x,b]:x),k,'ptab')+(k==='matrix'?M0():k==='expiry'?expSum()+E0():k==='reports'?PAGE.reports():P0())}}
 {const Q0=PAGE.puantaj,T0=PAGE.today,L0=PAGE.leaves;PAGE.puantaj=()=>{const L=qTabs();let k=ui.qtab;if(!L.some(x=>x[0]===k))k=L[0]?.[0]||'puantaj';ui.qtab=k;return tabBar(L,k,'qtab')+(k==='today'?T0():k==='leaves'?L0():k==='recon'?rcPage():Q0())}}
 Object.assign(A,{ptab(d){ui.ptab=d.k;S.view==='people'?render():go('people')},qtab(d){ui.qtab=d.k;S.view==='puantaj'?render():go('puantaj')}});
 // 14.12.2026: Personel kartında kişi bazlı duyuru raporu (okudu / okudum, anladım)
