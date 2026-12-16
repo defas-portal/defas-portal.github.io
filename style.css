@@ -341,3 +341,15 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.tw{overflow-x:auto
 .jobban>span{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
 .jobban b{font-size:15px}
 .jobban small{color:#7a5320;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* v214: Sık kullanılanlar (yıldız) */
+.nav .fvg{border:1px solid var(--line);border-radius:10px;padding:2px 4px 6px;margin:2px 0 8px;display:flex;flex-direction:column;gap:2px}
+.nav .fvg .sec{padding:8px 8px 4px}
+.nav .fv{margin-left:auto;color:var(--ink3);font-size:16px;line-height:1;padding:2px 5px;border-radius:6px;opacity:0;transition:opacity .12s}
+.nav .n+.fv{margin-left:4px}
+.nav button:hover .fv,.nav button:focus-visible .fv,.nav .fv.on{opacity:1}
+.nav .fv.on{color:#d99a00}
+.nav .fv:hover{background:var(--line);color:#d99a00}
+@media (hover:none){.nav .fv{opacity:.45}.nav .fv.on{opacity:1}}
+.mrow .fv{margin-left:auto;font-size:21px;line-height:1;color:var(--ink3);padding:4px 8px}
+.mrow .fv.on{color:#d99a00}
