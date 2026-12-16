@@ -350,6 +350,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.tw{overflow-x:auto
 .nav button:hover .fv,.nav button:focus-visible .fv,.nav .fv.on{opacity:1}
 .nav .fv.on{color:#d99a00}
 .nav .fv:hover{background:var(--line);color:#d99a00}
-@media (hover:none){.nav .fv{opacity:.45}.nav .fv.on{opacity:1}}
+@media (hover:none){.nav .fv{opacity:0;pointer-events:none}.nav .fv.on{opacity:1}}
+.nav button,.mrow,.mfb{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .mrow .fv{margin-left:auto;font-size:21px;line-height:1;color:var(--ink3);padding:4px 8px}
 .mrow .fv.on{color:#d99a00}
