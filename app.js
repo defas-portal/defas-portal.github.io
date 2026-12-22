@@ -3322,9 +3322,12 @@ Object.assign(A,{
  async pmail(d){const r=await rpc('pcard_mail_draft',{p_code:d.id});dlg('E-posta taslağı',d.id,`<div class="msg info">Metni kontrol edin, gerekirse düzenleyin ve "Outlook'ta aç" ile gönderin.</div>${mdHtml(r)}`,'<span class="grow"></span><button class="btn" data-act="close">Kapat</button>')},
  mdcopy(d){const b=val(`md_${d.k}_bo`);navigator.clipboard?.writeText(b).then(()=>toast('Metin kopyalandı'))},
  mdopen(d){const L=n=>val(`md_${d.k}_${n}`).split(/[,;\s]+/).filter(x=>x.includes('@')).join(';'),to=L('to'),cc=L('cc'),su=val(`md_${d.k}_su`),bo=val(`md_${d.k}_bo`);if(!to)throw new Error('Kime alanına en az bir e-posta adresi yazın');
-  const u=b=>`mailto:${to}?`+[cc&&'cc='+encodeURIComponent(cc),'subject='+encodeURIComponent(su),b&&'body='+encodeURIComponent(b.replace(/\n/g,'\r\n'))].filter(Boolean).join('&');
-  let url=u(bo);const long=url.length>1900;if(long)url=u('');navigator.clipboard?.writeText(bo).catch(()=>{});location.href=url;
-  toast(long?'Metin panoya kopyalandı':'Outlook açılıyor',long?'Outlook penceresinde metin alanına Ctrl+V ile yapıştırın':'Açılmazsa "Metni kopyala" ile metni alabilirsiniz')}
+  /* v232: her zaman Outlook açılır. iPhone: Outlook uygulaması; Android: yalnız Outlook paketi; bilgisayar: şirket hesabının Outlook sayfası */
+  const E=encodeURIComponent,T=to.replace(/;/g,','),C=cc.replace(/;/g,','),pc=pcDev(),and=/Android/i.test(navigator.userAgent),q=b=>[C&&'cc='+E(C),'subject='+E(su),b&&'body='+E(b.replace(/\n/g,'\r\n'))].filter(Boolean).join('&');
+  const u=b=>pc?`https://outlook.office.com/mail/deeplink/compose?mailtouri=${E(`mailto:${T}?${q(b)}`)}`:and?`intent:${T}?${q(b)}#Intent;scheme=mailto;package=com.microsoft.office.outlook;end`:`ms-outlook://compose?to=${E(T)}&${q(b)}`;
+  let url=u(bo);const long=url.length>6000;if(long)url=u('');navigator.clipboard?.writeText(bo).catch(()=>{});
+  if(pc)window.open(url,'_blank','noopener');else location.href=url;
+  toast(long?'Metin panoya kopyalandı':'Outlook açılıyor',long?'Outlook\'ta metin alanına yapıştırın':pc?'Şirket hesabınızla yeni sekmede açılır':'Açılmazsa telefona Outlook uygulamasını kurun')}
 });
 
 /* Kısa açıklama + "?" ile ayrıntı (15.12.2026) */
