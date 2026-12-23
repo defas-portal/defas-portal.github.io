@@ -3157,8 +3157,8 @@ Object.assign(A,{
 /* v156 (11.12.2026): işbaşı otomatik, bugünkü açık kayıt eksik sayılmaz, formlar 15 gün + Rapor, puantajda saatlik / ileri tarihli onaylı izin işareti */
 function lvBack(x){if(x.unit!=='saat')return nextWork(x.end);const w=wdOf(x.start),h=holOf(x.start);let em=w?.end_time?tmin(w.end_time):0;if(h?.half)em=Math.min(em,780);return!em||tm2m(x.to)>=em?nextWork(x.start):x.start}
 const loadFormsAll=()=>all(()=>sb.from('form_requests').select('*').order('created_at',{ascending:false}));
-// v229: Rapor sekmesi (geçmiş formlar + Excel) İK dışında yalnız Cenk Bey, Harun Dönen ve Berkay Yenen'de
-const FRAP_IDS=['bd59d742-c1bb-427a-bfb1-449806805d70','dabeed45-7b65-48a3-a277-26c29ddc3816','b68bc748-3db9-4ef4-88bf-16a5421ca406'];
+// v229: Rapor sekmesi (geçmiş formlar + Excel) İK dışında yalnız Cenk Bey, Harun Dönen, Berkay Yenen ve Sedanur Erşen'de (v237)
+const FRAP_IDS=['bd59d742-c1bb-427a-bfb1-449806805d70','dabeed45-7b65-48a3-a277-26c29ddc3816','b68bc748-3db9-4ef4-88bf-16a5421ca406','054affc8-f530-460a-956b-5c790b690430'];
 const wetSt=r=>r.kind==='izin'&&['onaylandi','kapandi'].includes(r.status)&&(r.paper_at||r.created_at>='2026-12-02')?(r.paper_at?'alindi':'bekliyor'):'';
 const fRap=L=>(L||[]).filter(r=>(!ui.fwet||wetSt(r)===ui.fwet)&&(!ui.fk||r.kind===ui.fk)&&(!ui.fs||r.status===ui.fs)&&(!ui.fp||r.employee_id===ui.fp)&&(!ui.fd1||String(r.created_at).slice(0,10)>=ui.fd1)&&(!ui.fd2||String(r.created_at).slice(0,10)<=ui.fd2));
 function rapBar(FA){const ps=[...new Set((FA||[]).map(r=>r.employee_id))].map(id=>[id,nm(id)]).sort((a,b)=>a[1].localeCompare(b[1],'tr'));const n=fRap(FA||[]).length;
