@@ -3345,10 +3345,10 @@ Object.assign(A,{
  mdopen(d){const L=n=>val(`md_${d.k}_${n}`).split(/[,;\s]+/).filter(x=>x.includes('@')).join(';'),to=L('to'),cc=L('cc'),su=val(`md_${d.k}_su`),bo=val(`md_${d.k}_bo`);if(!to)throw new Error('Kime alanına en az bir e-posta adresi yazın');
   /* v232: her zaman Outlook açılır. iPhone: Outlook uygulaması; Android: yalnız Outlook paketi; bilgisayar: şirket hesabının Outlook sayfası */
   const E=encodeURIComponent,T=to.replace(/;/g,','),C=cc.replace(/;/g,','),pc=pcDev(),and=/Android/i.test(navigator.userAgent),q=b=>[C&&'cc='+E(C),'subject='+E(su),b&&'body='+E(b.replace(/\n/g,'\r\n'))].filter(Boolean).join('&');
-  const u=b=>pc?`https://outlook.office.com/mail/deeplink/compose?mailtouri=${E(`mailto:${T}?${q(b)}`)}`:and?`intent:${T}?${q(b)}#Intent;scheme=mailto;package=com.microsoft.office.outlook;end`:`ms-outlook://compose?to=${E(T)}&${q(b)}`;
+  const u=b=>pc?`https://outlook.cloud.microsoft/mail/deeplink/compose?mailtouri=${E(`mailto:${T}?${q(b)}`)}`:and?`intent:${T}?${q(b)}#Intent;scheme=mailto;package=com.microsoft.office.outlook;end`:`ms-outlook://compose?to=${E(T)}&${q(b)}`;
   let url=u(bo);const long=url.length>6000;if(long)url=u('');navigator.clipboard?.writeText(bo).catch(()=>{});
   if(pc)window.open(url,'_blank','noopener');else location.href=url;
-  toast(long?'Metin panoya kopyalandı':'Outlook açılıyor',long?'Outlook\'ta metin alanına yapıştırın':pc?'Şirket hesabınızla yeni sekmede açılır':'Açılmazsa telefona Outlook uygulamasını kurun')}
+  toast(long?'Metin panoya kopyalandı':'Outlook açılıyor',long?'Outlook\'ta metin alanına yapıştırın':pc?'Oturum açma hatası çıkarsa önce Outlook hesabınıza girin, sonra düğmeye tekrar basın':'Açılmazsa telefona Outlook uygulamasını kurun')}
 });
 
 /* Kısa açıklama + "?" ile ayrıntı (15.12.2026) */
