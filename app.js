@@ -353,16 +353,17 @@ const close=()=>{try{camStop()}catch{}$('#ov').innerHTML='';ui.modal=null;ui.dir
 /* v241: açıklamalar ipucu balonunda; düğmeye dokununca açılır, başka yere dokununca kapanır */
 const tip=t=>`<button type="button" class="tipb" data-act="tip" data-t="${esc(t)}" aria-label="Açıklama" style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin-left:6px;padding:0;border:1px solid var(--line);border-radius:50%;background:none;color:var(--blue);font:700 12px/1 inherit;cursor:pointer;vertical-align:middle">?</button>`;
 const tipOff=()=>{const t=$('#tipbx');if(t)t.remove();return t};
-document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('.tipb'))tipOff()},true);document.addEventListener('scroll',tipOff,true);
+document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('.tipb'))tipOff()},true);document.addEventListener('scroll',()=>{const t=$('#tipbx');if(t&&(!t._b.isConnected||Math.abs(t._b.getBoundingClientRect().top-t._y)>60))t.remove()},true);
 /* v241: başlık, düğme, sekme ve etiketlerde her kelime büyük harfle başlar (ve, ile, veya gibi bağlaçlar ile birimler hariç). Cümleler, form çıktıları ve girilen bilgiler değişmez */
 const TCX=new Set(['ve','ile','veya','ya','da','de','ki','mi','mı','mu','mü','vb.','sa','dk','sn','km','kg','mm','cm','lt','x']);
-const tcs=t=>{const q=String(t).trim();if(!/\p{Ll}/u.test(q)||q.length>64||(/[.!?…]$/.test(q)&&!/vb\.$/.test(q)))return t;
+const tcs=t=>{const q=String(t).trim();if(!/\p{Ll}/u.test(q)||q.length>64||(/[.!?…]$/.test(q)&&!/vb\.$/.test(q)&&q.split(/\s+/).length>3))return t;
  return String(t).split(/(\s+)/).map(w=>TCX.has(w)||/[@\d]|\.\p{L}|^i[A-Z]/u.test(w)?w:w.replace(/^(["'“(]*)(\p{Ll})/u,(m,a,b)=>a+b.toLocaleUpperCase('tr')).replace(/([\/(\-–])(\p{Ll})/gu,(m,a,b)=>a+b.toLocaleUpperCase('tr'))).join('')};
-const TCSEL='h1,h2,h3,h4,.btn,.seg button,th,label.f,.tog,.pill,.nav button,.bnav button,.stat small,summary,.chip,.mrow,.mfb,.pt,.lk,.b2';
-function tcRun(root){for(const el of root.querySelectorAll(TCSEL)){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentElement;if(p!==el&&p.closest('small,select,textarea,ol,ul,p,.ex,.tt,.msg')&&!el.matches('.stat small'))continue;const v=tcs(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}}}
+const TCSEL='h1,h2,h3,h4,.btn,.seg button,th,label.f,.tog,.pill,.nav button,.bnav button,.stat small,summary,.chip,.mrow,.mfb,.pt,.lk,.b2,.dgr,.dlbl,.lbl,.stat span,.card b,.pband b,.dqr b,.tools>b';
+function tcRun(root){for(const el of root.querySelectorAll(TCSEL)){const st=el.matches('.stat small'),X='small,select,textarea,ol,ul,p,.ex,.tt,.msg,.empty';if(!st&&el.parentElement.closest(X))continue;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),N=[];let n,len=0;while(n=w.nextNode()){if(!st&&n.parentElement!==el&&n.parentElement.closest(X))continue;N.push(n);len+=n.nodeValue.trim().length}
+ if(len>64&&el.matches('summary,.tog,b,span'))continue;for(const x of N){const v=tcs(x.nodeValue);if(v!==x.nodeValue)x.nodeValue=v}}}
 {const O=new MutationObserver(M=>{const S1=new Set(M.map(m=>m.target.closest?.('#ov')?'ov':'root'));for(const i of S1){const r=document.getElementById(i);if(r)tcRun(r)}});for(const i of['root','ov']){const r=document.getElementById(i);if(r)O.observe(r,{childList:true,subtree:true})}}
 const val=n=>{const el=$(`#ov [name="${n}"]`);return!el?'':el.type==='checkbox'?el.checked:el.value.trim()};
-const opts=(L,sel,empty)=>(empty!=null?`<option value="">${esc(empty)}</option>`:'')+L.map(([v,t])=>`<option value="${esc(v)}" ${String(v)===String(sel??'')?'selected':''}>${esc(t)}</option>`).join('');
+const opts=(L,sel,empty)=>(empty!=null?`<option value="">${esc(tcs(empty))}</option>`:'')+L.map(([v,t])=>`<option value="${esc(v)}" ${String(v)===String(sel??'')?'selected':''}>${esc(tcs(t??''))}</option>`).join('');
 const genPw=()=>{const c='abcdefghjkmnpqrstuvwxyz23456789';let s='';const r=crypto.getRandomValues(new Uint32Array(7));r.forEach(x=>s+=c[x%c.length]);return'Df-'+s};
 async function signed(path){const{data,error}=await sb.storage.from('belgeler').createSignedUrl(path,300);if(error)throw new Error(trErr(error.message));return data.signedUrl}
 let xl;const loadXl=()=>xl||(xl=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{xl=null;no(new Error('Excel kütüphanesi yüklenemedi'))};document.head.append(s)}));
@@ -2196,7 +2197,7 @@ function oyDlg(){ui.modal=[oyDlg];const t=ui.oe,ppl=S.people.filter(p=>p.status=
  <label class="tog" style="margin-top:12px"><span>Kullanımda</span><input type="checkbox" name="oe_a" ${t.active?'checked':''}></label>`,`${t.id?`<button class="btn bad" data-act="oydel">Sil</button>`:''}<span class="grow"></span><button class="btn" data-act="close">Vazgeç</button><button class="btn p" data-act="oysave">Kaydet</button>`,true)}
 const oyRead=()=>{const t=ui.oe;Object.assign(t,{title:val('oe_t'),dept:val('oe_d'),trainer_id:val('oe_r')||null,days:Math.max(0,Math.min(60,Math.round(+val('oe_n'))||0)),active:!!val('oe_a'),its:t.its.map((x,i)=>val('oe_i_'+i))})};
 Object.assign(A,{tip(d,el){const o=tipOff();if(o&&o._b===el)return;const b=document.createElement('div');b.id='tipbx';b._b=el;b.setAttribute('role','tooltip');b.textContent=d.t;b.style.cssText='position:fixed;z-index:99999;max-width:min(300px,calc(100vw - 24px));background:#0f1d33;color:#fff;padding:10px 12px;border-radius:10px;font-size:13.5px;line-height:1.5;box-shadow:0 6px 20px rgba(0,0,0,.25)';document.body.append(b);
-  const r=el.getBoundingClientRect(),w=b.offsetWidth,h=b.offsetHeight;b.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+'px';b.style.top=(r.top-h-8>8?r.top-h-8:r.bottom+8)+'px'},
+  const r=el.getBoundingClientRect();b._y=r.top;const w=b.offsetWidth,h=b.offsetHeight;b.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+'px';b.style.top=(r.top-h-8>8?r.top-h-8:r.bottom+8)+'px'},
  orienttopics(){close();go('orient')},
  oytab(d){ui.oy=d.k;render()},
  oyedit(d){const t=d.id&&D.orient?.T.find(x=>x.id===d.id),k=ui.oy==='beyaz'?'beyaz':'mavi';ui.oe=t?{...t,its:String(t.items||'').split('\n').filter(x=>x.trim())}:{title:'',dept:S.depts[0],trainer_id:null,days:1,active:true,yaka:k,sort:Math.max(0,...(D.orient?.T||[]).filter(x=>x.yaka===k).map(x=>x.sort||0))+1,its:['']};if(!ui.oe.its.length)ui.oe.its=[''];oyDlg()},
@@ -2348,7 +2349,7 @@ Object.assign(A,{vehdlg(d){vehDlg(d.id||null)},
   must(v?await sb.from('vehicles').update(row).eq('id',v.id):await sb.from('vehicles').insert(row));drop('veh');D.vehs=null;close();render();toast(v?'Araç güncellendi':'Araç eklendi')},
  async vehdel(d){const v=(D.veh||[]).find(x=>String(x.id)===String(d.id));if(!v||!confirm(v.plate+' plakalı araç listeden silinsin mi? Bu işlem geri alınamaz. (Geçmiş araç formları etkilenmez.)'))return;must(await sb.from('vehicles').delete().eq('id',v.id));drop('veh');D.vehs=null;close();render();toast('Araç silindi')}});
 /* Duyurular: İK yayınlar (aylık yemek listesi, genel / İK / İSG / etkinlik duyuruları), herkes görür. Ek: görsel, PDF veya Word. */
-const NEWS_K={yemek:['ok','Yemek listesi'],genel:['info','Genel duyuru'],ik:['info','İK duyurusu'],isg:['warn','İSG'],etkinlik:['gray','Etkinlik']};
+const NEWS_K={yemek:['ok','Yemek Listesi'],genel:['info','Genel Duyuru'],ik:['info','İK Duyurusu'],isg:['warn','İSG'],etkinlik:['gray','Etkinlik']};
 const newsKind=f=>!f?'':/^image\//.test(f.type||'')?'img':/pdf/.test(f.type||'')||/\.pdf$/i.test(f.name)?'pdf':'doc';
 const loadNews=async()=>{const[a,r]=await Promise.all([all(()=>sb.from('announcements').select('*').order('created_at',{ascending:false}).limit(200)),all(()=>sb.from('announcement_reads').select('ann_id,employee_id,ack_at'))]);
  const me=S.me.id,mine=new Set((r||[]).filter(x=>x.employee_id===me).map(x=>x.ann_id)),ack={},cnt={},ackN={};(r||[]).forEach(x=>{cnt[x.ann_id]=(cnt[x.ann_id]||0)+1;if(x.ack_at){ackN[x.ann_id]=(ackN[x.ann_id]||0)+1;if(x.employee_id===me)ack[x.ann_id]=x.ack_at}});return{list:a||[],mine,cnt,ack,ackN}};
