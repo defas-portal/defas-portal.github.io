@@ -3183,9 +3183,9 @@ document.head.insertAdjacentHTML('beforeend','<style>@media(max-width:760px){.fo
 Object.assign(A,SO_ACT);
 Object.assign(A,{fsf(d){ui.fsf=d.k==='all'?'':d.k;render()}});
 // 14.12.2026: Personel (liste · belge takibi · belge matrisi) ve Puantaj (yoklama · puantaj · izinler) sekmeli
-function subView(v){return{matrix:['people','ptab'],expiry:['people','ptab'],reports:['people','ptab'],today:['puantaj','qtab'],leaves:['puantaj','qtab'],recon:['people','ptab']}[v]}
+function subView(v){return{matrix:['people','ptab'],expiry:['people','ptab'],reports:['people','ptab'],today:['puantaj','qtab'],leaves:['puantaj','qtab'],recon:['people','ptab'],kapanis:['puantaj','qtab']}[v]}
 function pTabs(){return can('personel')?[['people','Personel listesi'],['expiry','Belge takibi'],['matrix','Belge matrisi']].filter(([k])=>tabOk(k)).concat(typeof repOk==='function'&&repOk()?[['reports','Personel analizi']]:[]).concat(rcSees()?[['recon','Mutabakat takibi']]:[]):[]}
-function qTabs(){return[['today','Günlük Personel Yoklaması',leads()&&tabOk('today')],['puantaj','Tüm Personel Aylık Puantaj',(can('puantaj')&&tabOk('puantaj'))||attEdU().length>0],['leaves','Personel Kalan İzin Günleri',can('izin')||can('izinekip')]].filter(x=>x[2]).map(x=>x.slice(0,2))}
+function qTabs(){return[['today','Günlük Personel Yoklaması',leads()&&tabOk('today')],['puantaj','Tüm Personel Aylık Puantaj',(can('puantaj')&&tabOk('puantaj'))||attEdU().length>0],['leaves','Personel Kalan İzin Günleri',can('izin')||can('izinekip')],['kapanis','Ay Sonu Kapanış',can('puantaj')]].filter(x=>x[2]).map(x=>x.slice(0,2))}
 function pBadge(){const X=D.expdocs,P=D.pendocs;if(!X&&!P)return'';const n=(X||[]).filter(d=>d.expiry_date<TODAY&&pp(d.employee_id)?.status!=='ayrildi').length+(P||[]).length;return n||''}
 const tabBar=(L,cur,act)=>L.length>1?`<div class="seg" style="margin-bottom:14px;max-width:620px">${L.map(([k,l,b])=>`<button type="button" class="${cur===k?'on':''}" data-act="${act}" data-k="${k}">${esc(l)}${b?` <small class="pill bad" style="margin-left:6px;padding:1px 7px">${b}</small>`:''}</button>`).join('')}</div>`:'';
 const expSum=()=>{const X=D.expdocs;if(!X)return'';const L=X.filter(d=>pp(d.employee_id)&&pp(d.employee_id).status!=='ayrildi'&&S.docTypes.find(t=>t.id===d.doc_type_id)?.active),past=L.filter(d=>d.expiry_date<TODAY).length,soon=L.filter(d=>d.expiry_date>=TODAY&&d.expiry_date<=add(TODAY,30)).length,pd=(D.pendocs||[]).length;
@@ -3193,7 +3193,7 @@ const expSum=()=>{const X=D.expdocs;if(!X)return'';const L=X.filter(d=>pp(d.empl
  return`<div class="grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:12px">${bx('past','Süresi dolmuş',past,'bad')}${bx('soon','30 gün içinde dolacak',soon,'warn')}${bx('pend','Kontrol bekleyen yükleme',pd,'')}</div>${xf?`<div style="margin:-4px 0 10px;font-size:13px;color:var(--ink3)">Yalnız seçili grup gösteriliyor. <button type="button" class="lk" data-act="xsf" data-k="${xf}">Tümünü göster</button></div>`:''}`};
 Object.assign(A,{xsf(d){ui.xsf=ui.xsf===d.k?'':d.k;if(d.k==='soon'&&ui.xsf&&(ui.xr||60)<30)ui.xr=30;render()}});
 {const P0=PAGE.people,E0=PAGE.expiry,M0=PAGE.matrix;PAGE.people=()=>{const L=pTabs();let k=ui.ptab;if(!L.some(x=>x[0]===k))k=L[0]?.[0]||'people';ui.ptab=k;const b=pBadge();return tabBar(L.map(x=>x[0]==='expiry'?[...x,b]:x),k,'ptab')+(k==='matrix'?M0():k==='expiry'?expSum()+E0():k==='reports'?PAGE.reports():k==='recon'?rcPage():P0())}}
-{const Q0=PAGE.puantaj,T0=PAGE.today,L0=PAGE.leaves;PAGE.puantaj=()=>{const L=qTabs();let k=ui.qtab;if(!L.some(x=>x[0]===k))k=L[0]?.[0]||'puantaj';ui.qtab=k;return tabBar(L,k,'qtab')+(k==='today'?T0():k==='leaves'?L0():k==='recon'?rcPage():Q0())}}
+{const Q0=PAGE.puantaj,T0=PAGE.today,L0=PAGE.leaves;PAGE.puantaj=()=>{const L=qTabs();let k=ui.qtab;if(!L.some(x=>x[0]===k))k=L[0]?.[0]||'puantaj';ui.qtab=k;return tabBar(L,k,'qtab')+(k==='today'?T0():k==='leaves'?L0():k==='recon'?rcPage():k==='kapanis'?kpPage():Q0())}}
 Object.assign(A,{ptab(d){ui.ptab=d.k;S.view==='people'?render():go('people')},qtab(d){ui.qtab=d.k;S.view==='puantaj'?render():go('puantaj')}});
 // 14.12.2026: Personel kartında kişi bazlı duyuru raporu (okudu / okudum, anladım)
 {const ED5=empDlg;empDlg=function(id){ED5(id);if(id&&(can('personel')||can('duyuru'))){const b=$('#ov .db');if(b&&!$('#empnews')){b.insertAdjacentHTML('beforeend',`<div class="sect" id="empnews"><h3>${ic('news',18)}Duyurular</h3><div id="empnewsb" style="color:var(--ink3)">Yükleniyor…</div></div>`);empNews(id)}}}}
@@ -3254,6 +3254,26 @@ Object.assign(A,{
  async rcx(){const m=ui.rcm,R=D['rcm:'+m]||[],O=D['rco:'+m]||[];const EJ=await loadEJ(),wb=new EJ.Workbook(),f=x=>x?dmy(x)+' '+tm(x):'';
   ejSheet(wb,'MUTABAKAT',['Personel','Birim','Durum','Cevap','İtiraz edilen günler'],R.map(r=>{const p=pp(r.employee_id)||{};return[p.full_name||nm(r.employee_id),p.dept||'',RC_ST[r.status][1],f(r.answered_at),O.filter(o=>o.recon_id===r.id).map(o=>dmy(o.day)+' ('+RO_ST[o.status][1]+')').join(', ')]}),[28,18,22,18,40],{c:1,title:`Puantaj mutabakatı · ${trM(m)}`});
   await ejSave(wb,`Puantaj mutabakati - ${m}.xlsx`)}});
+
+/* v233 · Ay Sonu Kapanış: puantaj kapanmadan önce eksik kalanlar, konu konu (yalnız gösterir, kayıt değiştirmez) */
+function kpPage(){if(!ui.kpm)ui.kpm=+TODAY.slice(8)<=10?rcPrev():ymOf(TODAY);const m=ui.kpm,a=m+'-01',z=monthDays(m).at(-1);
+ const T=need('att:'+m,()=>att(null,m)),F=need('forms',loadForms),R=need('rcm:'+m,()=>all(()=>sb.from('att_recon').select('*').eq('month',m))),O=need('rco:'+m,()=>all(()=>sb.from('att_objection').select('*').eq('month',m).order('created_at')));
+ const ok=T!==undefined&&F!==undefined&&R!==undefined&&O!==undefined,bar=x=>`<div class="tools">${monthBar('kpm')}<span class="grow"></span>${x}<button class="btn p" data-act="kpx">${ic('down',18)}Toplu Rapor</button></div>`;
+ if(!ok)return bar('')+loading();
+ if(!T||!F||!R||!O)return bar('')+`<div class="msg warn">Bilgiler alınamadı. Sayfayı yenileyip tekrar deneyin.</div>`;
+ const by=(x,y)=>nm(x.employee_id).localeCompare(nm(y.employee_id),'tr'),P=new Set(S.people.filter(p=>attCan(p.id)&&inMonth(p,m)).map(p=>p.id));
+ const E=T.filter(x=>x.code==='E'&&P.has(x.employee_id)).sort((x,y)=>x.day.localeCompare(y.day)||by(x,y));
+ const I=F.filter(r=>r.kind==='izin'&&r.status==='onayda'&&r.data?.start&&r.data.start<=z&&(r.data.end||r.data.start)>=a).sort((x,y)=>x.data.start.localeCompare(y.data.start)||by(x,y));
+ const J=O.filter(o=>o.status==='yonetici'||o.status==='ik'),W=R.filter(r=>r.status==='bekliyor').sort(by);
+ const li=(r,sub,b)=>`<div class="row"><span class="t"><b>${esc(nm(r.employee_id))}</b><small>${sub}</small></span>${b||''}</div>`,go1=`<button class="btn sm" data-act="kpg" data-k="${m}">Mutabakat takibinde aç</button>`;
+ const L=[['e','Kart Okutma Eksikleri','Giriş veya çıkışı olmayan günler',E.length,'gün',()=>E.map(x=>li(x,esc(dmy(x.day))+' '+esc(WD[dow(x.day)-1]),`<button class="btn sm" data-act="day" data-e="${x.employee_id}" data-d="${x.day}">Günü aç</button>`)).join('')],
+  ['i','Onay Bekleyen İzinler','Bu aya denk gelen izin formları',I.length,'form',()=>I.map(r=>li(r,esc(dmy(r.data.start))+(r.data.end&&r.data.end!==r.data.start?' - '+esc(dmy(r.data.end)):''),`<button class="btn sm" data-act="form" data-id="${r.id}">Formu aç</button>`)).join('')],
+  ['o','Puantaj İtirazları','Karar verilmemiş veya düzeltilmemiş olanlar',J.length,'itiraz',()=>J.map(o=>li(o,esc(dmy(o.day))+' · '+esc(o.reason),pill(RO_ST[o.status]))).join('')+`<div class="row"><span class="t"></span>${go1}</div>`],
+  ['m','Mutabakat Vermeyenler',R.length?'Son gün '+rcDt(R[0].due_at):`${esc(dmy(addMonth(m,1)+'-01'))} saat 08:00'de kendiliğinden açılır`,W.length,'kişi',()=>W.map(r=>li(r,esc(pp(r.employee_id)?.dept||''))).join('')+`<div class="row"><span class="t"></span>${go1}</div>`]];
+ const wait=!R.length,n=L.filter(x=>x[3]).length,st=n?`<span class="pill warn">${n} konu eksik</span>`:wait?'<span class="pill gray">Mutabakat bekleniyor</span>':'<span class="pill ok">Kapanmaya hazır</span>';
+ return bar('')+`<div class="card"><div class="h"><h2>${esc(trM(m))}</h2>${st}</div>${L.map(([k,t,s,c,u,f])=>{const op=c&&ui.kpo===k;return`<${c?`button type="button" data-act="kpo" data-k="${k}" aria-expanded="${!!op}"`:'div'} class="row" style="width:100%;text-align:left;font:inherit;color:inherit${c?';cursor:pointer':''}"><span class="t"><b>${t}</b><small>${s}</small></span>${c?`<span class="pill warn">${c} ${u}</span>${ic(op?'down':'right',16)}`:k==='m'&&wait?'<span class="pill gray">Henüz açılmadı</span>':'<span class="pill ok">Tamam</span>'}</${c?'button':'div'}>${op?`<div style="background:var(--bg);padding-left:14px">${f()}</div>`:''}`}).join('')}</div>`}
+Object.assign(A,{kpo(d){ui.kpo=ui.kpo===d.k?'':d.k;render()},kpg(d){ui.rcm=d.k;ui.ptab='recon';go('people')},
+ async kpx(){const o=ui.pm,m=ui.kpm;if(!D['att:'+m])throw new Error('Veri yükleniyor, tekrar deneyin');ui.pm=m;ui.adep='';try{await exportAtt()}finally{ui.pm=o}}});
 
 /* v192 · Seyahat formu ve harcırah */
 const TR_ST={onayda:['warn','Onay bekliyor'],aktif:['info','Seyahatte'],kapanis:['warn','Son onay bekliyor'],tamam:['ok','Tamamlandı'],red:['bad','Reddedildi'],iptal:['gray','Geri çekildi']};
