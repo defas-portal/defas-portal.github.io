@@ -261,7 +261,7 @@ function useTop(n){const P=navs().filter(x=>x[0]!=='§');let m={};try{m=JSON.par
 .sbx:focus-within,.sbx:has(input:not(:placeholder-shown)){width:min(280px,100%);cursor:text}.sbx:focus-within{border-color:var(--blue)}
 .pjs{display:none}@media(min-width:861px) and (max-width:1290px){.pjt th:nth-child(5),.pjt td:nth-child(5):not(.empty),.pjt th:nth-child(6),.pjt td:nth-child(6){display:none}}
 .pjt td{padding:7px 10px}.pjt th{padding:8px 10px}
-@media(max-width:860px){.page .tw th,.page .tw td{padding-left:6px;padding-right:6px}.page .tw th{white-space:normal}#wltb,#wltb tbody{display:block}#wltb tr{display:flex;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line)}#wltb td{border:0;padding:7px 6px}#wltb td[colspan]{flex:0 0 100%}#wltb td:nth-child(2){flex:1;min-width:0}#wltb td:nth-child(n+3){padding-top:0}#wltb td:nth-child(n+3):empty{display:none}
+@media(max-width:860px){.page .tw th,.page .tw td{padding-left:6px;padding-right:6px}.page .tw th{white-space:normal}#wltb,#wltb tbody{display:block}#wltb tr{display:flex;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line)}#wltb td{border:0;padding:7px 6px}#wltb td[colspan]{flex:0 0 100%}#wltb td:first-child:not([colspan]){flex:0 0 auto;width:auto!important}#wltb td:nth-child(2){flex:1;min-width:0}#wltb td:nth-child(n+3){padding-top:0}#wltb td:nth-child(n+3):empty{display:none}
 .page .seg{flex-wrap:wrap}.page .seg button{padding:6px 10px;font-size:13.5px}
 .pjs{display:block;width:100%}.pjg{display:none!important}
 .pjt,.pjt tbody{display:block}.pjt thead{display:none}
