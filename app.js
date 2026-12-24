@@ -658,7 +658,7 @@ async function exportAtt(){const TV=await trLoad().catch(()=>[]);const m=ui.pm||
  grid.push([],['Kodlar: sayı = çalışılan saat, S sahada, E kart okutma eksik, D devamsız, Y yıllık izin, R rapor, U ücretsiz izin, M mazeret izni, P ücretli izin, - hafta tatili/bayram, H hafta tatili kesildi. Hafta sonu ve tatil günü çalışması fazla mesaiye dahildir. Toplam eksik = geç gelme / erken çıkma + devamsız + ücretsiz izin + mazeret izni + hafta tatili kesintisi. Hafta tatili kesintisi her kesilen Pazar için 7,5 saattir (Pazar çalışıldıysa çalışılan saat fazla mesaide kalır). Fazla mesaisi olup hafta tatili kesilenlerin fazla mesaisi kırmızıdır. Harcırah onaylanan seyahat formlarından gelir; yurt dışında işe çıkılmayan gün 0,30 sayılır.']);
  /* v243: seyahat raporu aynı dosyada ikinci sayfa (seçili aya değen seyahatler) */
  const sy=[[`DEFAS MÜHENDİSLİK · SEYAHAT VE HARCIRAH · ${trM(m).toLocaleUpperCase('tr')}`],[],['Sicil','Ad Soyad','Birim','Gidilen yer','Tür','Başlangıç','Dönüş','Durum','Harcırah (gün)','İşe çıkılmayan günler','Amaç']],trOk=can('puantaj')||S.me.role==='gm';
- if(trOk){const SL=await trLoad();SL.filter(t=>{const a=iso(new Date(t.start_at)),z=t.end_at?iso(new Date(t.end_at)):['aktif','onayda'].includes(t.status)?'9999':a;return a<=days.at(-1)&&z>=days[0]}).forEach(t=>{const p=pp(t.employee_id)||{};sy.push([p.sicil||'',p.full_name||'',p.dept||'',t.dest,t.abroad?'Yurt dışı':'Yurt içi',trT(t.start_at),trT(t.end_at),TR_ST[t.status][1],t.status==='tamam'||t.status==='kapanis'?+t.harc:'',(t.nw||[]).map(x=>dmy(String(x).slice(0,10))).join(', '),t.purpose||''])});if(sy.length===3)sy.push(['','Bu ay seyahat yok'])}
+ if(trOk){const SL=await trLoad(),TH=await trRun(SL);SL.filter(t=>{const a=iso(new Date(t.start_at)),z=t.end_at?iso(new Date(t.end_at)):['aktif','onayda'].includes(t.status)?'9999':a;return a<=days.at(-1)&&z>=days[0]}).forEach(t=>{const p=pp(t.employee_id)||{};sy.push([p.sicil||'',p.full_name||'',p.dept||'',t.dest,t.abroad?'Yurt dışı':'Yurt içi',trT(t.start_at),trT(t.end_at),TR_ST[t.status][1],t.status==='tamam'||t.status==='kapanis'?+t.harc:TH[t.id]||'',(t.nw||[]).map(x=>dmy(String(x).slice(0,10))).join(', '),t.purpose||''])});if(sy.length===3)sy.push(['','Bu ay seyahat yok'])}
  await saveXlsx(`DEFAS_Rapor_${m}.xlsx`,[['Puantaj',grid,[10,24,16,16,...days.map(()=>5),11,12,12,14,11,12,12,14,12,11,12],{h:2}],...(trOk?[['Seyahat',sy,[10,24,16,22,10,16,16,16,12,26,26],{h:2}]]:[])])}
 
 /* =====================================================================
@@ -3395,6 +3395,8 @@ const trLoad=()=>all(()=>sb.from('travels').select('*').order('created_at',{asce
 const trN=v=>(Math.round((+v||0)*100)/100).toLocaleString('tr');
 const trT=v=>v?rcDt(v):'—';
 function trDrop(){drop('trv')}
+/* v258: süren seyahatte bugüne kadar biriken harcırah, raporlarda bilgi amaçlı (kesin değer kapanışta) */
+async function trRun(L){const H={};await Promise.all(L.filter(t=>t.status==='aktif'&&new Date(t.start_at)<=new Date()).map(async t=>{try{const dj=await rpc('travel_days',{p_start:t.start_at,p_end:t.end_at||new Date().toISOString(),p_abroad:t.abroad,p_nw:t.nw||[]});H[t.id]=trN((dj||[]).reduce((s,x)=>s+(+x.v||0),0))+' (devam ediyor)'}catch{H[t.id]='Hesaplanamadı'}}));return H}
 function trSum(L,emp,m){let s=0;(L||[]).filter(t=>t.employee_id===emp&&t.status==='tamam').forEach(t=>(t.days||[]).forEach(x=>{if(String(x.d).slice(0,7)===m)s+=+x.v||0}));return Math.round(s*100)/100}
 function trStat(m){const L=need('trv',trLoad),o=(L||[]).find(t=>t.employee_id===S.me.id&&['aktif','kapanis'].includes(t.status));
  return`<div class="card stat"><small>Harcırah</small><b>${L?trN(trSum(L,S.me.id,m))+' gün':'—'}</b><span>${o?(o.status==='aktif'?'Seyahattesiniz':'Son onay bekleniyor'):'Onaylanan seyahatler'}</span></div>`}
@@ -3441,8 +3443,8 @@ Object.assign(A,{
   `<button class="btn" data-act="close">Vazgeç</button><span class="grow"></span><button class="btn" data-act="trback" data-id="${t.id}">Geri gönder</button><button class="btn p" data-act="trfin" data-id="${t.id}">${ic('check',18)}Onayla</button>`,true)},
  async trfin(d){const t=(D.trv||[]).find(x=>x.id===+d.id);await rpc('travel_final',{p_id:+d.id,p_ok:true,p_nw:t&&t.abroad?trNw():null,p_note:val('trnote')||null});close();trDrop();toast('Seyahat onaylandı, harcırah puantaja işlendi');render()},
  async trback(d){const n=val('trnote');if(!n)throw new Error('Geri gönderme nedenini yazın');await rpc('travel_final',{p_id:+d.id,p_ok:false,p_note:n});close();trDrop();toast('Seyahat personele geri gönderildi');render()},
- async trx(){const L=await trLoad(),g=[['DEFAS MÜHENDİSLİK · SEYAHAT VE HARCIRAH RAPORU'],[],['Sicil','Ad Soyad','Birim','Gidilen yer','Tür','Başlangıç','Dönüş','Durum','Harcırah (gün)','İşe çıkılmayan günler','Amaç']];
-  L.forEach(t=>{const p=pp(t.employee_id)||{};g.push([p.sicil||'',p.full_name||'',p.dept||'',t.dest,t.abroad?'Yurt dışı':'Yurt içi',trT(t.start_at),trT(t.end_at),TR_ST[t.status][1],t.status==='tamam'||t.status==='kapanis'?+t.harc:'',(t.nw||[]).map(x=>dmy(String(x).slice(0,10))).join(', '),t.purpose||''])});
+ async trx(){const L=await trLoad(),TH=await trRun(L),g=[['DEFAS MÜHENDİSLİK · SEYAHAT VE HARCIRAH RAPORU'],[],['Sicil','Ad Soyad','Birim','Gidilen yer','Tür','Başlangıç','Dönüş','Durum','Harcırah (gün)','İşe çıkılmayan günler','Amaç']];
+  L.forEach(t=>{const p=pp(t.employee_id)||{};g.push([p.sicil||'',p.full_name||'',p.dept||'',t.dest,t.abroad?'Yurt dışı':'Yurt içi',trT(t.start_at),trT(t.end_at),TR_ST[t.status][1],t.status==='tamam'||t.status==='kapanis'?+t.harc:TH[t.id]||'',(t.nw||[]).map(x=>dmy(String(x).slice(0,10))).join(', '),t.purpose||''])});
   await saveXlsx(`DEFAS_Seyahatler_${TODAY}.xlsx`,[['Seyahatler',g,[10,24,16,22,10,16,16,16,12,26,26],{h:2}]])}
 });
 
