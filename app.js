@@ -706,7 +706,9 @@ PAGE.boss=()=>{const m=ymOf(TODAY),me=S.me.id,B=need('board:'+TODAY,()=>rpc('tod
  return`${X===undefined||O===undefined?SKEL:bossState(X,PD,RG)}
  <div class="card"><div class="h"><h2>Devam eden projeler</h2><span class="pill gray">${pc}</span></div>${act.slice(0,5).map(pRow).join('')||'<div class="empty">Devam eden proje yok</div>'}${act.length>5?`<button class="row" data-go="plist" style="justify-content:center"><b style="color:var(--blue)">Tümünü gör (${act.length}) ›</b></button>`:''}</div>
  <button class="card pad" data-go="puantaj" style="display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;width:100%;text-align:left;font-size:14px;color:var(--ink2)"><span><b style="color:var(--ink)">${esc(trM(m))}:</b> ${hrs('normal_min')} sa normal</span><span>${Math.round(Am.reduce((s,a)=>s+fmOf(a),0)/60)} sa fazla mesai</span><span${dc('D')?' style="color:var(--bad)"':''}>${Math.round(Am.reduce((s,a)=>s+eksPar(a).D,0)/60)} sa devamsızlık</span></button>`};
-const loadDayEntries=d=>all(()=>sb.from('work_entries').select('*').eq('day',d).order('employee_name'));
+// v270: izin / rapor satiri yalniz Proje biriminden kisi icin gosterilir (k: karti gorulemeyen kisi de gizlenir)
+const wlDis=(e,k)=>{if(e.kind!=='İzin/Özel Durum'||!e.employee_id)return false;const p=pp(e.employee_id);return p?p.dept!=='Proje':!!k};
+const loadDayEntries=async d=>(await all(()=>sb.from('work_entries').select('*').eq('day',d).order('employee_name'))).filter(e=>!wlDis(e,1));
 const n1=x=>(Math.round((+x||0)*100)/100).toLocaleString('tr-TR');
 const isBeyaz=p=>/beyaz/i.test(p.emp_group||'');
 const wlScope=p=>S.me.role==='gm'||!wlUser()||p.dept==='Proje'; /* v222: liste yazanlar yalnız proje ekibini görür (sunucu: wl_scope_ok) */
@@ -818,7 +820,7 @@ WL.gecmis=()=>{const f=ui.hf&&'per' in ui.hf?ui.hf:(ui.hf={per:'',from:'',to:'',
  <label class="f" style="margin:0;min-width:200px">Proje<select class="inp" data-hf="code">${opts([['*','Tüm projeler'],...byNo([...(PH||[])]).map(p=>[p.code,p.code+(p.name?' · '+p.name:'')])],f.code,'Seçin')}</select></label>
  <button class="btn p" data-act="hrun">${ic('eye',18)}Listele</button></div></div>`;
  if(!f.go)return head+`<div class="card empty">Dönem, personel ve proje seçip <b>Listele</b>'ye basın. Hepsi için "Tüm zamanlar", "Tüm personeller", "Tüm projeler" seçebilirsiniz.</div>`;
- const L=need(histKey(f),()=>all(()=>{let q=sb.from('work_entries').select('*').order('day',{ascending:false});if(f.per==='range')q=q.gte('day',f.from).lte('day',f.to);if(f.code!=='*')q=q.eq('project_code',f.code);if(f.emp!=='*')q=q.eq('employee_name',f.emp);return q}));
+ const L=need(histKey(f),async()=>(await all(()=>{let q=sb.from('work_entries').select('*').order('day',{ascending:false});if(f.per==='range')q=q.gte('day',f.from).lte('day',f.to);if(f.code!=='*')q=q.eq('project_code',f.code);if(f.emp!=='*')q=q.eq('employee_name',f.emp);return q})).filter(e=>!wlDis(e)));
  if(L===undefined)return head+loading();const R=L||[];
  const per=new Map();R.forEach(e=>{const o=per.get(e.employee_name)||{m:0,f:0,i:0,d:new Set(),p:new Set()};if(e.kind==='Mesai')o.m+=+e.hours;else if(e.kind==='Fazla Mesai')o.f+=+e.hours;else o.i++;o.d.add(e.day);if(e.kind!=='İzin/Özel Durum')o.p.add(e.project_code);per.set(e.employee_name,o)});
  const tm2=R.filter(e=>e.kind==='Mesai').reduce((s,e)=>s+ +e.hours,0),tf=R.filter(e=>e.kind==='Fazla Mesai').reduce((s,e)=>s+ +e.hours,0);
