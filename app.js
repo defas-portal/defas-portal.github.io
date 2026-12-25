@@ -767,8 +767,8 @@ async function projDlg(code){const p=(D.ph||[]).find(x=>x.code===code);if(!p)ret
  <div class="sect"><h3>Son kayıtlar</h3>${L.slice(0,60).map(e=>`<div class="row" style="padding-inline:0"><span class="t"><b>${esc(e.employee_name)}</b><small>${esc(dmy(e.day))} · ${esc(e.kind)} · ${n1(e.hours)} saat</small></span></div>`).join('')||'<div class="empty">Kayıt yok</div>'}</div>`,p.special?'':(p.hidden?`<button class="btn" data-act="pjrestore" data-id="${esc(code)}">Listeye geri al</button>`:`<button class="btn bad" data-act="pjdel" data-id="${esc(code)}">Projeyi listeden sil</button>`)+(can('proje')&&!p.special?`<button class="btn" data-act="pmail" data-id="${esc(code)}">E-posta taslağı</button>`:'')+'<span class="grow"></span><button class="btn" data-act="close">Kapat</button>',true)}
 
 /* Yeni proje kodu (Veri_Girisi soruları) */
-/* v257: firma ön eki ilk 2 harf; KNAUF INSULATION = KI (sunucudaki firm_prefix ile aynı) */
-const firmPre=n=>{const s=String(n||'').trim();return/^KNAUF\s+[Iİ]NS/.test(s.toLocaleUpperCase('tr'))?'KI':s.slice(0,2).toUpperCase().padEnd(2,'?')};
+/* v257: firma ön eki ilk 2 harf; KNAUF adi gecen her firma = KI (sunucudaki firm_prefix ile aynı) */
+const firmPre=n=>{const s=String(n||'').trim();return/KNAUF/i.test(s)?'KI':s.slice(0,2).toUpperCase().padEnd(2,'?')};
 function npPreview(f){const up=s=>String(s||'').trim().toLocaleUpperCase('tr'),t=up(f.teklif),s4=t==='EVET'?up(f.goturu):'',s8=up(f.cizim),s9=t==='EVET'?up(f.cizim3d):'',s10=t==='HAYIR'?up(f.birimfiyat):'',s11=t==='HAYIR'?up(f.isbitimi):'';
  /* v245: M malzeme alımı (4. harf yok); 4. harf E iş bitimi, A 3D, B çizim var, C çizilecek, D çizim yok */
  const mal=up(f.malzeme)==='EVET',c3=mal?'M':s4==='EVET'?'G':t==='HAYIR'&&s10==='EVET'?'H':s4==='HAYIR'?'T':s11==='EVET'?'S':'?',c4=mal?'':s11==='EVET'?'E':s9==='EVET'?'A':s8==='VAR'?'B':s8==='ÇİZİLECEK'?'C':s8==='YOK'?'D':'?';
