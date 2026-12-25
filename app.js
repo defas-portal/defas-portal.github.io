@@ -3092,6 +3092,11 @@ Object.assign(A,{fnewdlg(){ui.resend=null;const T=[['izin','İzin talebi','leave
 // v129: Personel araçları (A1) tek "Araçlar" düğmesinde, gruplu liste
 Object.assign(A,{flt(d){dlg('Filtrele','',FLT[d.k].map(([u,t,f,em,df])=>`<label class="f">${t}<select class="inp" name="flt_${u}">${opts(f(),ui[u]??df,em)}</select></label>`).join(''),`<button class="btn" data-act="fltgo" data-k="${d.k}" data-c="1">Temizle</button><button class="btn p" data-act="fltgo" data-k="${d.k}">Uygula</button>`)},
  fltgo(d){FLT[d.k].forEach(([u,,,,df])=>{ui[u]=d.c?df:$(`#ov [name="flt_${u}"]`)?.value??df});close();render()}});
+// v269: Ayarlar'daki bölümler kapalı gelir, başlığa basınca açılır (açık kalan bölüm ui.sfo'da; yeniden çizimde korunur)
+{const H=PAGE.settings;PAGE.settings=()=>{const r=H();if(typeof r!=='string')return r;const t=document.createElement('template');t.innerHTML=r;
+ t.content.querySelectorAll('.card>.h').forEach(h=>{const c=h.parentElement,k=(h.querySelector('h2')?.textContent||'').trim(),on=!!ui.sfo?.[k];if(!k)return;c.classList.add('fold');c.classList.toggle('on',on);h.dataset.act='sfold';h.dataset.k=k;
+  h.insertAdjacentHTML('beforeend',`<button class="fch" data-act="sfold" data-k="${esc(k)}" aria-expanded="${on}" aria-label="${esc(k)}">${ic('right',18)}</button>`)});return t.innerHTML}}
+A.sfold=d=>{const c=[...$$('.card.fold')].find(x=>x.querySelector(':scope>.h')?.dataset.k===d.k);if(!c)return;const on=c.classList.toggle('on');(ui.sfo||(ui.sfo={}))[d.k]=on;c.querySelector('.fch')?.setAttribute('aria-expanded',on)};
 Object.assign(A,{ptools(){const hr=canHR(),vk=can('personel')||S.me.role==='gm'||S.me.role==='mgr';
  const Y=[['imp','Excel\'den toplu aktar','up',1],['yakadlg','Yaka bazlı zorunlu belgeler','doc',hr],['kadrodlg','Zorunlu kadro','list',hr],['kvkkrep','KVKK onayları','shield',hr],['vekil','Vekil listesi','users',vk]].filter(x=>x[3]);
  const I=[['xplist','Güncel personel listesi'],['xizin','Yıllık izin tablosu'],['xgorev','Görev listesi şablonu'],['xpeople','Sistem dökümü'],['xsizes','Beden listesi'],['allzip','Tüm belgeler (ZIP yedek)']];

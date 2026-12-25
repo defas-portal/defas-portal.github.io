@@ -380,3 +380,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.tw{overflow-x:auto
 .vrow .vc.bad b,.vrow .vc.bad i,.vrow .vc i.bad{color:var(--bad)}.vrow .vc.warn b,.vrow .vc.warn i{color:var(--warn)}.vrow .vc i.info{color:var(--info)}
 .vrow>svg{color:var(--ink3);flex:none}
 @media(max-width:760px){.vrow{flex-wrap:wrap;gap:8px 10px;position:relative}.vrow .t{flex:1 0 100%}.vrow .vc{flex:1 1 0;min-width:88px;font-size:13px}.vrow>svg{position:absolute;right:16px;top:16px}}
+/* v269 açılır kapanır bölümler */
+.fold>.h{cursor:pointer}.fold>.h h2{flex:1}
+.fold:not(.on)>:not(.h),.fold:not(.on)>.h .btn{display:none}
+.fold:not(.on)>.h{border-bottom:0}
+.fch{display:inline-flex;color:var(--ink3);padding:4px}.fold.on>.h .fch svg{transform:rotate(90deg)}
