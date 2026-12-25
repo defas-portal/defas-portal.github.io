@@ -354,3 +354,29 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.tw{overflow-x:auto
 .nav button,.mrow,.mfb{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .mrow .fv{margin-left:auto;font-size:21px;line-height:1;color:var(--ink3);padding:4px 8px}
 .mrow .fv.on{color:#d99a00}
+
+/* v268 form geçmişi */
+.tl{display:flex;gap:12px;padding:0 0 14px;position:relative}
+.tl .tt{flex:0 0 78px;text-align:right;font-size:12.5px;line-height:1.4;color:var(--ink2)}
+.tl .tt b{display:block;color:var(--ink);font-weight:600}
+.tl .tb{flex:1;min-width:0;padding-left:22px;position:relative}
+.tl .tb::before{content:"";box-sizing:border-box;position:absolute;left:0;top:4px;width:12px;height:12px;border-radius:50%;background:var(--ink3);z-index:1}
+.tl .tb::after{content:"";position:absolute;left:5px;top:10px;bottom:-20px;width:2px;background:var(--line)}
+.tl:last-child{padding-bottom:0}.tl:last-child .tb::after{display:none}
+.tl .tb>b{display:block;font-weight:600}
+.tl small{display:block;font-size:13px;color:var(--ink2)}
+.tl .tn{color:var(--ink)}
+.tl img{height:34px;align-self:center}
+.tlno{font-weight:400;color:var(--ink3);font-size:13px}
+.tl.info .tb::before{background:var(--info)}.tl.ok .tb::before{background:var(--ok)}.tl.bad .tb::before{background:var(--bad)}
+.tl.ok .tb>b{color:var(--ok)}.tl.bad .tb>b{color:var(--bad)}
+.tl.now .tb::before{background:var(--card);border:3px solid var(--warn)}.tl.now .tb>b{color:var(--warn)}
+.tl.wait .tb::before{background:var(--card);border:2px solid var(--line)}.tl.wait .tb>b{color:var(--ink3)}
+/* v268 araç listesi */
+.vrow .vc{align-self:flex-start;flex:0 0 136px;font-size:14px;line-height:1.35}
+.vrow .vc small{display:block;font-size:12px;color:var(--ink3)}
+.vrow .vc b{display:block;font-weight:600}
+.vrow .vc i{display:block;font-style:normal;font-size:12px;color:var(--ink2)}
+.vrow .vc.bad b,.vrow .vc.bad i,.vrow .vc i.bad{color:var(--bad)}.vrow .vc.warn b,.vrow .vc.warn i{color:var(--warn)}.vrow .vc i.info{color:var(--info)}
+.vrow>svg{color:var(--ink3);flex:none}
+@media(max-width:760px){.vrow{flex-wrap:wrap;gap:8px 10px;position:relative}.vrow .t{flex:1 0 100%}.vrow .vc{flex:1 1 0;min-width:88px;font-size:13px}.vrow>svg{position:absolute;right:16px;top:16px}}
