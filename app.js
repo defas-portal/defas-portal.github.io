@@ -3723,3 +3723,39 @@ Object.assign(A,{hropen(d){return hrOpen(d.id)},hrdn(){ui.hrdn=!ui.hrdn;render()
   const files=[];for(const f of fs){const{blob}=await shrinkPhoto(f),p=`${S.me.id}/${Date.now()}-${files.length}.jpg`;must(await sb.storage.from('ikform').upload(p,blob,{contentType:'image/jpeg'}));files.push(p)}
   const n=await rpc('hr_req_send',{p_kind:k,p_body:b,p_files:files});ui.dirty=false;drop('hrreq');close();render();toast(`Formunuz gönderildi (#${n})`,'İnsan Kaynakları Departmanı')},
  async hrclose(d){await rpc('hr_req_close',{p_id:d.id,p_answer:val('hra')||null});ui.dirty=false;D.hrreq=await loadHr();close();render();toast('Sonuçlandırıldı','Personele bildirildi')}});
+/* v272: proje seçilen her listede kod renkli etiket olur; kutuya basınca aramalı seçim penceresi açılır. Asıl <select> yerinde durur, değer ona yazılır */
+{const RX=/^(\S+-\d{2})-(\d+\S*)(?:\s+·\s+(.*))?$/;
+ const st=document.createElement('style');st.textContent=`
+ .pcd{display:inline-flex;flex:none;border-radius:6px;overflow:hidden;border:1px solid var(--blue);font:700 13px/1 inherit;font-size:13px;font-weight:700;line-height:1;white-space:nowrap;letter-spacing:.2px}
+ .pcd i,.pcd b{font-style:normal;font-weight:700;padding:5px 7px}.pcd i{background:var(--blue-l);color:var(--blue-d)}.pcd b{background:var(--blue);color:#fff}
+ button.ppb{display:flex;align-items:center;gap:9px;text-align:left;cursor:pointer;overflow:hidden}
+ .ppb .pn{flex:1 1 0;width:0;min-width:0;contain:inline-size;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ppb.bos .pn{color:var(--ink2)}
+ .ppb:after{content:"";flex:none;width:7px;height:7px;margin:-4px 3px 0 0;border:solid var(--ink3);border-width:0 2px 2px 0;transform:rotate(45deg)}
+ select.pph{position:absolute!important;width:1px!important;min-width:0!important;height:1px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;opacity:0;pointer-events:none}
+ #ppk{position:fixed;inset:0;z-index:60;background:rgba(15,23,33,.5);display:flex;align-items:center;justify-content:center;padding:20px}
+ #ppk .dlg{max-width:640px;height:min(680px,calc(100vh - 40px))}#ppk .pq{padding:12px 16px;border-bottom:1px solid var(--line)}
+ #ppk .pl{flex:1;overflow:auto;overscroll-behavior:contain}
+ #ppk .pr{display:flex;align-items:center;gap:12px;width:100%;padding:10px 16px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer;min-height:50px}
+ #ppk .pr:hover,#ppk .pr.at{background:var(--blue-l)}#ppk .pr.on{box-shadow:inset 4px 0 0 var(--blue)}
+ #ppk .kc{flex:none;width:132px}#ppk .pt2{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}#ppk .pt2 small{display:block;font-weight:400;color:var(--ink2);font-size:12.5px;margin-top:2px}
+ @media(max-width:700px){#ppk{align-items:flex-end;padding:0}#ppk .dlg{height:88vh}#ppk .kc{width:auto;min-width:112px}}`;document.head.append(st);
+ const chip=m=>`<span class="pcd"><i>${esc(m[1])}</i><b>${esc(m[2])}</b></span>`;
+ const face=s=>{const b=s._ppb,o=s.selectedOptions[0],t=(o?.textContent||'').trim(),m=t.match(RX),k=s.value+'|'+t+'|'+s.disabled;if(b._k===k)return;b._k=k;b.disabled=s.disabled;b.classList.toggle('bos',!s.value);b.innerHTML=(m?chip(m):'')+`<span class="pn">${esc(m?m[3]||'':t)}</span>`};
+ const run=root=>{for(const s of root.querySelectorAll('select')){if(!s._ppb){if(s.multiple||![...s.options].some(o=>RX.test(o.textContent.trim())))continue;
+   const b=document.createElement('button');b.type='button';b.className='inp ppb';b.setAttribute('aria-haspopup','listbox');if(s.getAttribute('aria-label'))b.setAttribute('aria-label',s.getAttribute('aria-label'));b.style.cssText=s.style.cssText;if(s.style.width==='auto'){b.style.width='320px';b.style.maxWidth='100%'}b._s=s;s._ppb=b;s.classList.add('pph');s.tabIndex=-1;s.before(b)}
+  face(s)}};
+ const shut=()=>{const p=$('#ppk');if(p){p.remove();if(p._b?.isConnected)p._b.focus()}};
+ const live=s=>{if(s.isConnected)return s;for(const a of['data-in','data-hf','data-fmf'])if(s.hasAttribute(a))return document.querySelector(`select[${a}="${s.getAttribute(a)}"]`);return null};
+ const pick=(s0,v)=>{const s=live(s0);shut();if(!s||s.value===v)return;s.value=v;face(s);s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))};
+ const open=(s,b)=>{const F=new Map([...(S.projects||[]),...(D.ph||[])].map(p=>[p.code,p.firm||'']));
+  const p=document.createElement('div');p.id='ppk';p._b=b;p.innerHTML=`<div class="dlg" role="dialog" aria-label="Proje Seçin"><div class="dh"><h2>Proje Seçin</h2><button class="x" type="button" data-ppx aria-label="Kapat">×</button></div><div class="pq"><label class="f" style="margin:0">Ara (Kod, Proje, Firma)<input class="inp" type="search" autocomplete="off"></label></div><div class="pl" role="listbox">${[...s.options].map(o=>{const t=o.textContent.trim(),m=t.match(RX),f=m&&F.get(m[1]+'-'+m[2])||'';return`<button type="button" class="pr${o.selected?' on':''}" role="option" aria-selected="${o.selected}" data-v="${esc(o.value)}" data-n="${esc(norm(t+' '+f))}"${o.disabled?' disabled':''}>${m?`<span class="kc">${chip(m)}</span><span class="pt2">${esc(m[3]||'')}${f?`<small>${esc(f)}</small>`:''}</span>`:`<span class="pt2"${o.value?'':' style="color:var(--ink2);font-weight:400"'}>${esc(t)}</span>`}</button>`}).join('')}<div class="empty" hidden>Bu aramayla proje bulunamadı</div></div></div>`;
+  document.body.append(p);const q=p.querySelector('input'),R=[...p.querySelectorAll('.pr')],vis=()=>R.filter(r=>!r.hidden&&!r.disabled),at=r=>{R.forEach(x=>x.classList.toggle('at',x===r));r?.scrollIntoView({block:'nearest'})};
+  p.querySelector('.pr.on')?.scrollIntoView({block:'center'});if(matchMedia('(pointer:fine)').matches)q.focus();
+  q.addEventListener('input',()=>{const W=norm(q.value).split(/\s+/).filter(Boolean);R.forEach(r=>{r.hidden=!W.every(w=>r.dataset.n.includes(w));r.style.display=r.hidden?'none':''});const V=vis();p.querySelector('.empty').hidden=!!V.length;p.querySelector('.pl').scrollTop=0;at(W.length?V[0]:null)});
+  p.addEventListener('click',e=>{e.stopPropagation();if(e.target===p||e.target.closest('[data-ppx]'))return shut();const r=e.target.closest('.pr');if(r&&!r.disabled)pick(s,r.dataset.v)});
+  p.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();return shut()}const V=vis(),i=V.findIndex(r=>r.classList.contains('at'));if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();at(V[Math.max(0,Math.min(V.length-1,i+(e.key==='ArrowDown'?1:-1)))])}else if(e.key==='Enter'&&e.target===q){e.preventDefault();if(V[i])pick(s,V[i].dataset.v)}})};
+ document.addEventListener('click',e=>{const b=e.target.closest?.('.ppb');if(b&&b._s&&!b.disabled){e.preventDefault();open(b._s,b)}});
+ document.addEventListener('change',e=>{if(e.target._ppb)face(e.target)},true);
+ addEventListener('popstate',()=>$('#ppk')?.remove());
+ const O=new MutationObserver(M=>{for(const i of new Set(M.map(m=>m.target.closest?.('#ov')?'ov':'root'))){const r=document.getElementById(i);if(r)run(r)}});
+ for(const i of['root','ov']){const r=document.getElementById(i);if(r){run(r);O.observe(r,{childList:true,subtree:true})}}}
