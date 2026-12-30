@@ -3822,3 +3822,22 @@ Object.assign(A,{
   ui.bde=null;close();drop('bday','bdpage','bdlog');toast('Çark ayarları kaydedildi');render()},
  async bddel(d){if(!confirm('Kayıt No '+d.id+' hediyesi onaylansın mı? Onaylanınca İK\'ya teslim bildirimi gider. Bu işlem geri alınamaz.'))return;await rpc('bday_deliver',{p_id:+d.id});drop('bdpage','bdlog');toast('Hediye onaylandı, İK\'ya bildirim gitti');render()}
 });
+
+/* 30.12.2026 · Kiralık ekipman: talep bilgisini düzelt (SQL 185 rent_fix). Talebi açan kişi veya satın alma; her düzeltme eski haliyle işlem kaydına yazılır */
+const rentFixOk=x=>!!x&&!['iade','iptal'].includes(x.status)&&(rentRole()==='admin'||x.requested_by===S.me?.id);
+{const R0=rentDlg;rentDlg=function(id){R0(id);try{const x=(D.rent||[]).find(r=>String(r.id)===String(id)),f=$('#ov .df');if(rentFixOk(x)&&$('#ov .dlg')){const b=`<button class="btn" data-act="rentfixdlg" data-id="${x.id}">${ic('doc',16)}Düzelt</button>`;if(f)f.insertAdjacentHTML('afterbegin',b);else $('#ov .dlg').insertAdjacentHTML('beforeend',`<div class="df">${b}<span class="grow"></span></div>`)}}catch{}}}
+function rentFixDlg(id){const x=(D.rent||[]).find(r=>String(r.id)===String(id));if(!x)return;ui.modal=[rentFixDlg,id];
+ const cats=RENT_CAT.map(c=>c[0]);if(x.category&&!cats.includes(x.category))cats.unshift(x.category);const sp=(RENT_CAT.find(c=>c[0]===x.category)||[0,[]])[1];
+ dlg('Talep Bilgisini Düzelt',x.project_code+' · '+rentLbl(x)+'¦Yanlış yazılan ekipman, kapasite, adet veya açıklama düzeltilir. Düzeltmeyi talebi açan kişi veya satın alma yapabilir. Her düzeltme eski haliyle işlem kaydına yazılır.',
+ `<label class="f">Ekipman<select class="inp" name="rx_c">${opts(cats.map(c=>[c,c]),x.category)}</select></label>
+ <label class="f">Kapasite / Yükseklik<input class="inp" name="rx_s" list="rxspec" value="${esc(x.spec||'')}"><datalist id="rxspec">${sp.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></label>
+ <label class="f">Adet<input class="inp" type="number" min="1" max="50" name="rx_q" value="${esc(x.qty||1)}"></label>
+ <label class="f">Açıklama<textarea class="inp" name="rx_n" rows="2">${esc(x.note||'')}</textarea></label>`,
+ `<button class="btn" data-act="rentfixback" data-id="${x.id}">Vazgeç</button><span class="grow"></span><button class="btn p" data-act="rentfix" data-id="${x.id}">Kaydet</button>`)}
+Object.assign(A,{
+ rentfixdlg(d){rentFixDlg(d.id)},
+ rentfixback(d){rentDlg(d.id)},
+ async rentfix(d){const q=+val('rx_q');if(!(q>=1))throw new Error('Adet en az 1 olmalı');
+  await rpc('rent_fix',{p_id:+d.id,p_cat:val('rx_c'),p_spec:val('rx_s')||null,p_qty:q,p_note:val('rx_n')||null});
+  D.rent=await loadRent();rentDlg(d.id);render();toast('Talep bilgisi düzeltildi','Eski hali işlem kaydına yazıldı')}
+});
