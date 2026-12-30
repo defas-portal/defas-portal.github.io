@@ -442,7 +442,7 @@ body .k3{background-color:#0f1d33;background-image:url("data:image/svg+xml,%3Csv
 .cam .cout{margin-top:12px;flex:none;height:44px;border-radius:13px;background:#ffffff0f;border:1px solid #ffffff1f;color:#c5d2e2;font-weight:600}
 @media(max-height:620px){.cpan>.cz{height:80px}}
 /* v291: ana sayfa gece teması (seçili kişiler, telefon) */
-@media(max-width:860px){
+@media screen{
 body.gece{background:#0a1a2c linear-gradient(#060f1d,#0d1f39 55%,#0a2530) fixed}
 .gece .main,.gece .bnav{--card:#ffffff12;--line:#ffffff26;--ink:#fff;--ink2:#b9c7d8;--ink3:#9db0c6;--bg:transparent;--blue:#8fc0f5;--blue-d:#a9d0fa;--blue-l:#ffffff14;--warn:#f7b955;--warn-l:#f7b95526;--bad:#ff8f84;--bad-l:#ff8f8426;--ok:#7fd6a0;--ok-l:#7fd6a026;--info-l:#8fc0f526;--gray-l:#ffffff1a;color:#fff}
 .gece .main{background:none}.gece .top{background:#060f1d}
@@ -460,4 +460,29 @@ body.gece{background:#0a1a2c linear-gradient(#060f1d,#0d1f39 55%,#0a2530) fixed}
 .gece .main .inp{background:#1a2b45;border-color:#ffffff40;color:#fff;color-scheme:dark}
 .gece .bell i,.gece .bnav .n{background:#d9483b}
 .gece .dband .dqr b{color:#2a1a05}
+}
+.gvseg{display:flex;margin-bottom:14px;max-width:640px}.gvseg button{flex:1}:is(.gvseg~.tools,.gvoz>.tools)>.seg:has([data-act=gtab]),:is(.gvseg~.tools,.gvoz>.tools):has([data-act=newtask])>.grow{display:none!important}@media(max-width:760px){.gvseg button{padding:6px 5px;font-size:13px;flex:auto}:is(.gvseg~.tools,.gvoz>.tools)>[data-act=newtask]{flex:auto;padding-inline:10px;font-size:13.5px}}
+.gvoz{display:flex;flex-direction:column;gap:16px}.gvoz>*{margin-top:0!important;margin-bottom:0!important}.gvh{font-size:19px;margin:14px 0 0}@media(max-width:760px){.gvoz{gap:12px}}
+@media screen{.gvlt{display:none}}@media print{.gvoz{display:none}}
+/* v292: koyu tema bilgisayarda ve Görev Yönetimi'nde (seçili kişiler) */
+@media screen{
+.gece .card.stat{border-color:#ffffff26!important}.gece .l3 b{color:#ffd796}.gece .l3 .bad b{color:#ff8f84}.gece .l3 .ok b{color:#7fd6a0}
+.gece .main .btn{background:#ffffff14;border-color:#ffffff33;color:#fff}.gece .main .btn:hover{background:#ffffff24}
+.gece .main .btn.p{background:linear-gradient(135deg,#ffd08a,#e9a044);border-color:#ffd796;color:#2a1a05}
+.gece .main .seg{background:#0a162999;border:1px solid #ffffff1f}.gece .main .seg button.on{background:linear-gradient(135deg,#ffd08a,#e9a044);color:#2a1a05;box-shadow:0 0 16px #f5a93c55}
+.gece .main .gvseg{max-width:none;gap:10px;background:none;border:0;padding:0;overflow:visible}
+.gece .main .gvseg button{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 14px;border-radius:16px;border:1px solid #2c4568;background:#0a1629cc;color:#fff;font-size:15px}
+.gece .main .gvseg button.on{background:linear-gradient(160deg,#f5a93c33,#f5a93c12);border-color:#ffcf7a;color:#ffd796;box-shadow:0 0 18px #f5a93c55}
+.gece .gvseg .cz{width:74px;height:52px;flex:none}
+.gece .pband[data-v=tasks]{background:#0b1a30;position:relative;border:1px solid #f7b95544;box-shadow:0 8px 26px #f5a93c1f;color:#ffd796}.gece .pband .cz{position:absolute;right:16px;bottom:2px;height:calc(100% - 4px);width:auto}
+.gece .bar i{background:linear-gradient(90deg,#e9a044,#ffd08a)}.gece .sample{color:#c5d2e2}.gece tbody tr:hover{background:#ffffff0d}
+.gece .main select.inp option{background:#1a2b45}
+}
+@media screen and (min-width:861px){
+.gece .side{background:linear-gradient(#060f1d,#0b1a30);border-right:1px solid #ffffff1a}.gece .side .nav button.on{background:#f5a93c24;color:#ffd796;box-shadow:inset 3px 0 0 #f7b955}
+.gece .top{background:#060f1d;box-shadow:0 1px 0 #ffffff1a;color:#fff}.gece .dband{border:1px solid #f7b95544}
+}
+@media screen and (max-width:760px){
+.gece .main .gvseg{gap:8px}.gece .main .gvseg button{flex:1 1 0;flex-direction:column;gap:3px;padding:7px 3px 8px;font-size:12px;white-space:normal;line-height:1.2}.gece .gvseg .cz{width:62px;height:44px}
+.gece .pband[data-v=tasks]{border-width:0 0 1px}
 }
