@@ -3929,7 +3929,7 @@ function camBody(){const G=camGroups(),bad=n=>n?`<i class="cn">${n}</i>`:'';let 
 Object.assign(A,{camsec(d){ui.cam=d.t;const b=$('#ov .cbody');if(b)b.innerHTML=camBody()},
  camsrc(){const b=$('#ov .csr'),i=$('#ov [data-msearch]');if(!b||!i)return;b.hidden=!b.hidden;if(b.hidden){i.value='';msRun(i)}else i.focus()}})}
 /* v291 (30.12.2026): aynı üç kişide telefonda ana sayfa da gece temasında; yerleşim aynı, yalnız renk ve çizimler */
-{const R0=render;render=function(...a){const r=R0.apply(this,a);try{const on=camOn()&&(S.view==='tasks'||(S.view==='home'&&!!$('.dband')));document.body.classList.toggle('gece',on);if(on&&S.view==='tasks'){$('.pband')?.insertAdjacentHTML('beforeend',camSvg('tasks'));$$('.gvseg button').forEach(b=>b.insertAdjacentHTML('afterbegin',camSvg({jobs:'jobs',tasks:'forms'}[b.dataset.k]||'boss')))}
+{const R0=render;render=function(...a){const r=R0.apply(this,a);try{const on=camOn()&&!!$('.app');document.body.classList.toggle('gece',on);if(on&&CAM_CZ[S.view])$('.pband')?.insertAdjacentHTML('beforeend',camSvg(S.view));if(on&&S.view==='tasks'){$$('.gvseg button').forEach(b=>b.insertAdjacentHTML('afterbegin',camSvg({jobs:'jobs',tasks:'forms'}[b.dataset.k]||'boss')))}
  if(on&&matchMedia('(max-width:860px)').matches)$$('.dgr [data-go]').forEach(b=>{const e=b.querySelector('.di svg');if(e&&CAM_CZ[b.dataset.go])e.outerHTML=camSvg(b.dataset.go)})}catch{}return r}}
 /* v292 (30.12.2026): Görev Yönetimi menüsü olanlarda Görevlerim ayrı menü değil, Görev Yönetimi'nin ilk sekmesi. Menüsü olmayanlarda Görevlerim eskisi gibi. */
 {const gvOk=()=>!!S.me&&isMgr()&&['tasks','jpanel','jrep'].some(k=>tabOk(k));
