@@ -3089,7 +3089,7 @@ function bossBand(){const me=S.me,h=new Date().getHours(),greet=h<12?'Günaydın
 {const B=PAGE.boss;PAGE.boss=()=>bossBand()+B()}
 /* v127 sayfa tasarımları (07.12.2026, Berkay seçimi: M2 P2 L3 F2 T1 B2 N1). İçerik ve işlemler aynı, sadece görünüm. */
 // P2: ana sayfa ve yönetim özeti dışındaki sayfalarda lacivert bant ve büyük başlık (telefonda)
-const pBand=v=>v==='home'||v==='boss'?'':`<div class="pband"><b>${TITLES[v]||''}</b></div>`;
+const pBand=v=>v==='home'||v==='boss'?'':`<div class="pband" data-v="${v}"><b>${TITLES[v]||''}</b></div>`;
 // L3: Görevlerim üstünde üç sayı kutusu
 {const H=PAGE.jobs;PAGE.jobs=()=>{if(!D.orders)return H();need('orders:done',loadDoneO);
  return`<div class="l3">${[['open',''],['late','bad'],['done','ok']].map(([k,c])=>`<button class="card ${c}" data-act="jmine" data-k="${k}"><b>${jMine(k).length}</b><small>${JM_T[k]}</small></button>`).join('')}</div>`+H()}}
