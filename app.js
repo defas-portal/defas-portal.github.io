@@ -1812,7 +1812,13 @@ async function streakDlg(eid){const x=(D.streaks||[]).find(s=>s.employee_id===ei
 async function afterDay(e,d){D['att:'+ymOf(d)]=await att(null,ymOf(d));drop('board','my','mypunch','streaks');render();dayDlg(e,d)}
 const dayArgs=()=>({p_emp:ui.modal[1],p_day:ui.modal[2]});
 const A={
- async logout(){await sb.auth.signOut();location.hash='';location.reload()},
+ /* v286: çıkış sunucuyu en fazla 2,5 sn bekler; yanıt gelmese de hata verse de bu cihazdaki oturum silinir */
+ async logout(d,el){const sm=el?.querySelector('small');if(sm)sm.textContent='Çıkış yapılıyor…';const ST=[localStorage,sessionStorage],K=s=>Object.keys(s).filter(k=>/^sb-.+-auth-token/.test(k));let tk='',ok=false;
+  try{for(const s of ST)for(const k of K(s)){const j=JSON.parse(s.getItem(k)||'null');if(j?.access_token)tk=j.access_token}}catch{}
+  try{ok=await Promise.race([sb.auth.signOut().then(r=>!r?.error),new Promise(r=>setTimeout(()=>r(false),2500))])}catch{}
+  if(!ok&&tk)try{fetch(CFG.url+'/auth/v1/logout?scope=global',{method:'POST',keepalive:true,headers:{apikey:CFG.anon,Authorization:'Bearer '+tk}}).catch(()=>{})}catch{}
+  for(const s of ST)try{K(s).forEach(k=>s.removeItem(k))}catch{}
+  location.hash='';location.reload()},
  navsec(d,el){const g=el.closest('.grp'),op=!g.classList.contains('open'),st=navOpen();g.classList.toggle('open',op);el.setAttribute('aria-expanded',op);st[d.k]=op;try{localStorage.setItem('navOpen',JSON.stringify(st))}catch{}},
   /* v247: telefon menüsü açılır kapanır; bölümler bilgisayardaki menüyle aynı, aynı anda tek bölüm açık */
   more(d){const bd=x=>x[3]?`<span class="pill bad">${x[3]}</span>`:'',G=[];let cur=null;navs().forEach(x=>{if(x[0]==='§'){cur={t:x[1],items:[]};G.push(cur)}else if(cur)cur.items.push(x);else G.push({items:[x]})});

@@ -399,3 +399,15 @@ body .k3{background-color:#0f1d33;background-image:url("data:image/svg+xml,%3Csv
 @media(min-width:861px){.pband{background-size:150px auto}body .k3{background-size:300px auto}}
 @media(max-width:360px){.pband{background-size:80px auto}}
 @media(max-width:760px){.dband:not(:has(.dqr)){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='400' fill='none'%3E%3Cpath d='M420 48H285a35 35 0 0 0-35 35v317M420 98H345a35 35 0 0 0-35 35v267' stroke='%231f3f64' stroke-width='30'/%3E%3Cpath d='M420 41H285a42 42 0 0 0-42 42v317M420 91H345a42 42 0 0 0-42 42v267' stroke='%2333608f' stroke-width='6'/%3E%3Cg transform='translate(290 48) scale(1.3)'%3E%3Cg transform='rotate(90)'%3E%3Cpath d='M-9-17H9L5 0l4 17H-9l4-17z' fill='%2333608f'/%3E%3Cpath d='M-13-23h26v6h-26zM-13 17h26v6h-26z' fill='%234a7aab'/%3E%3C/g%3E%3Ccircle r='13' stroke='%239db9d8' stroke-width='3.5'/%3E%3Cpath d='M0 0V-12M0 0l10.4 6M0 0l-10.4 6' stroke='%239db9d8' stroke-width='2.6'/%3E%3Ccircle r='3.6' fill='%23dfe9f4'/%3E%3C/g%3E%3C/svg%3E")}}
+/* v286 bilgisayar menüsü: bölüm başlıkları diğer satırlarla aynı hizada ve boyda, ok sağda (30.12.2026, Berkay isteği) */
+.side .nav .gh{font-size:inherit;font-weight:500;letter-spacing:0;text-transform:none;color:#b9c1ca;padding:10px 12px}
+.side .nav .gh .secic{margin-right:0!important}
+.side .nav .gh .secic svg{width:20px;height:20px}
+.side .nav .gh .car{order:9;margin-left:auto;text-align:center;color:#8a96a3}
+.side .nav .gh .n+.car,.side .nav .gh:has(.n) .car{margin-left:0}
+.side .nav .grp{margin-top:0}
+.side .nav .gi{margin-left:21px;padding-left:4px}
+.side .nav button.sub{padding:8px 6px 8px 8px}
+.side .nav button svg{flex:none}
+.side .nav .fvg{padding:2px 0 6px;margin-inline:-1px}
+.side .nav .fvg .sec{padding:8px 12px 4px}
