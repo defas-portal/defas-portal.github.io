@@ -441,3 +441,23 @@ body .k3{background-color:#0f1d33;background-image:url("data:image/svg+xml,%3Csv
 .cpan .mrow{border-top:1px solid #ffffff1f;color:#fff;min-height:48px;padding:10px 0}.cpan .mrow b{color:#fff}.cpan .mrow::after{content:"›";color:#f7b955;font-size:20px;line-height:1}
 .cam .cout{margin-top:12px;flex:none;height:44px;border-radius:13px;background:#ffffff0f;border:1px solid #ffffff1f;color:#c5d2e2;font-weight:600}
 @media(max-height:620px){.cpan>.cz{height:80px}}
+/* v291: ana sayfa gece teması (seçili kişiler, telefon) */
+@media(max-width:860px){
+body.gece{background:#0a1a2c linear-gradient(#060f1d,#0d1f39 55%,#0a2530) fixed}
+.gece .main,.gece .bnav{--card:#ffffff12;--line:#ffffff26;--ink:#fff;--ink2:#b9c7d8;--ink3:#9db0c6;--bg:transparent;--blue:#8fc0f5;--blue-d:#a9d0fa;--blue-l:#ffffff14;--warn:#f7b955;--warn-l:#f7b95526;--bad:#ff8f84;--bad-l:#ff8f8426;--ok:#7fd6a0;--ok-l:#7fd6a026;--info-l:#8fc0f526;--gray-l:#ffffff1a;color:#fff}
+.gece .main{background:none}.gece .top{background:#060f1d}
+.gece .dband{background-color:#0b1a30!important;border-bottom:1px solid #f7b95566;box-shadow:0 8px 26px #f5a93c26}
+.gece .dbg b{color:#ffd796}.gece .dsr{background:#1a2b45f0;border:1px solid #ffffff33;color:#c5d2e2}
+.gece .dqr{background:linear-gradient(135deg,#ffd08a,#e9a044);color:#2a1a05;box-shadow:0 0 0 7px #f5a93c33,0 0 26px #f5a93c80}
+.gece .card{border-radius:18px;background:linear-gradient(160deg,#ffffff1c,#ffffff0a)}.gece .card b,.gece .card h2{color:#fff}.gece .stat b{color:#ffd796}
+.gece button.card{border-color:#f7b95599!important}.gece .card .btn{background:#ffffff17;border-color:#ffffff33;color:#fff}
+.gece button.row:hover,.gece button.stat:hover{background:#ffffff0d}
+.gece .msg.bad{color:#ffc2bb}.gece .msg.warn{color:#ffd796}.gece .msg.info{color:#cfe4fb}
+.gece .di{width:100%;height:54px;border-radius:15px;background:#0a1629cc;border-color:#2c4568}.gece .di .cz{width:66px;height:47px}.gece .di i{background:#d9483b}
+.gece .dgr button{color:#fff}.gece .dgr button:active .di{border-color:#ffcf7a;box-shadow:0 0 16px #f5a93c99}
+.gece .bnav{background:#0b1a2e;border-color:#ffffff26}.gece .bnav button.on{color:#ffcf7a}.gece .bnav .bc{color:#fff}.gece .bc span{background:linear-gradient(135deg,#ffd08a,#e9a044);color:#2a1a05;box-shadow:0 0 0 5px #0b1a2e,0 0 22px #f5a93c80}
+.gece .card .btn.p{background:linear-gradient(135deg,#ffd08a,#e9a044);border-color:#ffd796;color:#2a1a05}
+.gece .main .inp{background:#1a2b45;border-color:#ffffff40;color:#fff;color-scheme:dark}
+.gece .bell i,.gece .bnav .n{background:#d9483b}
+.gece .dband .dqr b{color:#2a1a05}
+}
