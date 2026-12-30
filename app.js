@@ -3851,3 +3851,4 @@ Object.assign(IC,{pipe:'<path d="M3 6h8a9 9 0 0 1 9 9v6"/><path d="M3 13h6a4 4 0
 const SECIC={'Benim işlerim':'brief','Bakım ve görevler':'wrench','Personel ve puantaj':'users','Depo ve zimmet':'box','Proje':'pipe','Sistem':'gear','Sık kullandıklarım':'star','Sık kullanılanlar':'star'};
 function secIc(t,s=20){const k=SECIC[t];return k?`<span class="secic" style="display:inline-flex;flex:none;vertical-align:-4px;margin-right:8px">${ic(k,s)}</span>`:''}
 {const N1=navs;navs=function(){return N1().map(x=>x[0]==='plist'?[x[0],x[1],'pipe',...x.slice(3)]:x)}}
+try{document.head.insertAdjacentHTML('beforeend','<style>.mrow .secic{margin-right:0!important}.secic svg{stroke-width:2}</style>')}catch{}
