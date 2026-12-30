@@ -3871,3 +3871,60 @@ Object.assign(IC,{tick:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d
  gift:'<rect x="3" y="9" width="18" height="12" rx="1"/><path d="M3 13h18M12 9v12M12 9C9 9 7.5 7.8 7.5 6.3S9 4 10 5s2 4 2 4zM12 9c3 0 4.5-1.2 4.5-2.7S15 4 14 5s-2 4-2 4z"/>',
  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'});
 {const NI={jobs:'tick',myeq:'hat',orient:'flag',kunye:'info',fm:'clockp',cark:'gift'};const N3=navs;navs=function(){return N3().map(x=>x[0]==='§'?x:x[0]==='tasks'?[x[0],x[1],x[2]==='jrep'?'grid':'board',...x.slice(3)]:NI[x[0]]?[x[0],x[1],NI[x[0]],...x.slice(3)]:x)}}
+/* v290 (30.12.2026): Cam Panel telefon menüsü, yalnız Harun Dönen, Yılmaz Berkay Yenen ve Ahmet Yazıcı */
+const CAM_IDS=['dabeed45-7b65-48a3-a277-26c29ddc3816','b68bc748-3db9-4ef4-88bf-16a5421ca406','08a4afc2-7bce-4006-93d3-e9591f445f7b'];
+const camOn=()=>!!S.me&&CAM_IDS.includes(S.me.id);
+const CAM_CZ=(()=>{
+const D='#1f3f64',M='#33608f',L='#4a7aab',H='#9db9d8',W='#dfe9f4',N='#16325a',R='#c2453a',Y='#f0c46a',G='#2a5280';
+const r=(x,y,w,h,f,q=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${q?` rx="${q}"`:''}/>`,
+c=(x,y,a,f,s,w)=>`<circle cx="${x}" cy="${y}" r="${a}"${f?` fill="${f}"`:''}${s?` stroke="${s}" stroke-width="${w}"`:''}/>`,
+p=(d,f)=>`<path d="${d}" fill="${f}"/>`,
+l=(d,s,w,e='')=>`<path d="${d}" stroke="${s}" stroke-width="${w}"${e}/>`,
+yv=' stroke-linecap="round" stroke-linejoin="round"',
+zemin=(x=26)=>r(x,79,150-x,5,G),
+boru=(d,w=14)=>l(d,D,w)+`<g transform="translate(0 -3.5)">${l(d,M,2.8)}</g>`,
+fl=(x,y,h=22)=>r(x,y-h/2,5,h,L)+r(x+7,y-h/2,5,h,L),
+disli=(x,y,a,n,f)=>{let s='';for(let i=0;i<n;i++)s+=`<rect x="${-a*.17}" y="${-a*1.28}" width="${a*.34}" height="${a*.5}" fill="${f}" transform="translate(${x} ${y}) rotate(${i*360/n})"/>`;return s+c(x,y,a,f)+c(x,y,a*.45,'#0f1d33',H,2.5)},
+baret=(x,y,z,f)=>`<g transform="translate(${x} ${y}) scale(${z})">${p('M-18 0a18 17 0 0 1 36 0z',f)}${r(-4,-20,8,16,W,3)}${r(-23,-1,46,6,H,3)}</g>`,
+tek=(x,y,a=9)=>c(x,y,a,N,H,3)+c(x,y,2.5,W);
+const CZ2={
+ jobs:boru('M24 60H155',18)+fl(128,60,26)+`<g transform="translate(74 60) rotate(40)">${r(-5.5,-66,11,50,H,5)}${r(-2,-58,4,34,L,2)}${p('M-19 8a19 19 0 0 1 9-27H10a19 19 0 0 1 9 27l-8 6V-3L0-8l-11 5V14z',H)}</g>`,
+ tasks:r(30,6,120,8,M)+l('M36 14l8-8 8 8 8-8 8 8 8-8 8 8 8-8 8 8 8-8 8 8 8-8 8 8 8-8 8 8',L,1.6)+r(76,12,22,8,L,2)+l('M84 20V36M90 20V36',H,1.8)+r(80,35,14,8,L,2)+l('M87 43v5a5 5 0 1 1-5 5',W,3,yv)+l('M87 52L56 66M87 52l31 14',H,1.6)+r(44,65,86,12,M,2)+r(44,67,86,2.6,L)+r(42,63,5,16,L)+r(127,63,5,16,L),
+ jpanel:zemin(40)+r(50,8,84,71,M,4)+r(54,12,76,63,N,3)+[66,82,98,114].map((x,i)=>c(x,24,4.5,[Y,H,H,R][i])).join('')+c(74,48,11,W,L,3)+l('M74 48l5-6',R,2,yv)+c(110,48,11,W,L,3)+l('M110 48l-6-4',R,2,yv)+[62,76,90,104,118].map((x,i)=>r(x,64,6,8,i%2?L:H,1)).join(''),
+ jrep:zemin(34)+[[42,30],[62,44],[82,24],[102,54],[122,40]].map(([x,h])=>r(x,16,13,63,N,4)+r(x,79-h,13,h,L,3)+r(x+3,79-h+4,2.5,h-8,H)).join('')+l('M48 46l20-14 20 18 20-30 20 13',W,2.2,yv),
+ japp:boru('M24 58H155',22)+l('M78 47c3 3-3 5 0 8s-3 5 0 8-2 4 0 6',H,3)+c(82,42,23,'#0f1d3388',W,4)+l('M99 59l17 17',W,7,yv)+l('M71 42l8 8 15-17',Y,4,yv),
+ forms:p('M44 6h62l18 18v54H44z',W)+p('M106 6l18 18h-18z',H)+l('M56 62V36h20V24h20v26',M,3.400)+c(76,36,4,W,M,2.200)+c(96,50,4,W,M,2.200)+l('M56 70h30M94 62h20M94 70h20',L,2.600)+`<g transform="translate(126 52) rotate(32)">${r(-4.5,-34,9,40,Y,1)}${r(-4.5,-38,9,6,R,2)}${p('M-4.5 6h9L0 16z',W)}</g>`,
+ news:zemin(48)+r(72,34,7,45,M)+p('M56 24h16v22H56z',L)+p('M72 24L104 8v54L72 46z',M)+p('M104 6h6v58h-6z',H)+p('M58 46h10l4 14H62z',M)+l('M118 24c6 6 6 16 0 22M126 16c11 11 11 27 0 38M134 8c16 16 16 38 0 54',H,2.8,yv),
+ notif:zemin(48)+r(66,64,56,15,M,2)+r(72,54,44,11,L,2)+p('M77 54V36a17 17 0 0 1 34 0v18z',R)+p('M83 50V37a10 10 0 0 1 6-9v22z','#e58f86')+l('M94 10V3M68 20l-7-5M120 20l7-5M62 38h-9M126 38h9',Y,3,yv),
+ mytime:boru('M24 72H155')+fl(34,72)+fl(130,72)+r(86,56,10,10,L)+c(91,34,27,W,H,5)+l('M91 13v5M91 50v5M70 34h5M107 34h5',M,2.6)+l('M91 34V20M91 34l11 7',N,3.4,yv)+c(91,34,3,R),
+ fm:zemin(34)+p('M94 22L30 60V79H88z','#9db9d826')+l('M112 79V30M100 79l12-22 12 22',L,4)+r(92,8,42,11,M,2)+r(92,21,42,11,M,2)+[99,113,127].map(x=>c(x,13.500,3.600,Y)+c(x,26.500,3.600,Y)).join('')+p('M54 10a11 11 0 1 0 9 17 9 9 0 0 1-9-17z',H),
+ today:zemin(40)+r(52,34,22,45,M,3)+r(50,30,26,7,L,2)+r(57,42,12,8,N,1.5)+c(63,46,2,Y)+c(84,46,7,H)+l('M84 46l30 0M84 46L70 20M84 46L74 74',W,4.500,yv)+r(122,20,16,59,M,3)+r(120,16,20,7,L,2)+l('M126 40l3 3 6-7',Y,2.6,yv),
+ people:zemin(24)+r(26,60,120,6,L,2)+r(36,66,5,13,M)+r(131,66,5,13,M)+baret(46,55,.82,L)+baret(86,55,.82,Y)+baret(126,55,.82,L),
+ myeq:zemin(36)+l('M74 34v-8a5 5 0 0 1 5-5h24a5 5 0 0 1 5 5v8',H,4.500)+p('M52 34h78l8 14H44z',L)+r(44,48,94,31,M,3)+r(44,48,94,4,D)+r(82,46,18,13,H,2)+c(91,53,2.500,N)+l('M116 32l12-20M124 8l8 5',W,4,yv),
+ rent:zemin(28)+p('M72 66V46h10l6-28h30l6 34h12v14z',L)+p('M88 44l5-19h20l4 19z',N)+l('M62 8V72M68 8V72',H,3)+l('M36 70h32M64 52v18',W,3.5)+r(36,48,24,20,M,2)+l('M36 58h24M48 48v20',D,1.600)+tek(82,70)+tek(124,70),
+ vehicles:zemin(26)+p('M34 66V28a5 5 0 0 1 5-5h64l24 0 14 20 7 6v17z',L)+p('M108 28h16l10 15h-26z',N)+r(34,48,114,4,M)+r(46,31,48,13,M,2)+r(50,36,24,3.500,W)+l('M40 18h60M50 18v5M92 18v5',H,3)+r(144,54,5,5,Y)+tek(58,68,10)+tek(124,68,10),
+ reports:boru('M24 74H155',12)+[[46,46,13,-50],[88,34,21,25],[130,46,13,70]].map(([x,y,a,g])=>r(x-3,y+a,6,74-y-a,L)+c(x,y,a,W,H,3.500)+`<g transform="translate(${x} ${y}) rotate(${g})">${l(`M0 2V${-a*.66}`,R,2.400,yv)}</g>`+c(x,y,2.500,N)).join(''),
+ kunye:'<path d="M34 62H155" stroke="#1f3f64" stroke-width="24"/><path d="M34 55H155" stroke="#33608f" stroke-width="5"/><path d="M27 45h9v34h-9z" fill="#4a7aab"/><path d="M26 32H108V43H26z" fill="#dfe9f4"/><path d="M36 43v-6M44 43v-4M52 43v-4M60 43v-6M68 43v-4M76 43v-4M84 43v-6M92 43v-4M100 43v-4" stroke="#16325a" stroke-width="1.8"/><path d="M23 30h4v19h-4z" fill="#c2453a"/><path d="M104 14a8 8 0 0 1 8-8h16a14 14 0 0 1 14 14v23a4 4 0 0 1-4 4h-30a4 4 0 0 1-4-4z" fill="#f0c46a"/><circle cx="123" cy="27" r="11" fill="#16325a"/><circle cx="123" cy="27" r="5" fill="#f0c46a"/><path d="M108 3h13v5h-13z" fill="#c2453a"/>',
+ qrsites:zemin(28)+r(44,8,36,36,W,3)+[[48,12],[67,12],[48,31]].map(([x,y])=>r(x,y,9,9,N,1)+r(x+3,y+3,3,3,W)).join('')+r(61,14,3,6,N)+r(61,25,6,3,N)+r(68,28,4,4,N)+r(72,35,4,5,N)+r(62,34,4,6,N)+r(59,44,6,35,L)+r(100,46,14,33,M,2)+`<g transform="translate(107 52) rotate(-14)">${r(0,-3.500,46,7,W,2)}${r(8,-3.500,8,7,R)}${r(24,-3.500,8,7,R)}${r(40,-3.500,6,7,R)}</g>`+c(107,52,4,H),
+ perms:boru('M24 62H155')+fl(44,62,26)+fl(126,62,26)+l('M78 40V28a13 13 0 0 1 26 0v12',H,6)+r(68,38,46,36,L,5)+r(68,38,46,5,M,2)+c(91,54,5,N)+p('M89 56h4l2 10h-8z',N),
+ matrix:zemin(28)+r(48,68,10,11,M)+r(118,68,10,11,M)+boru('M62 30V-4M114 30V-4',12)+r(42,24,92,44,L,3)+p('M42 24v44a14 22 0 0 1 0-44zM134 24v44a14 22 0 0 0 0-44z',M)+[0,1,2].map(i=>[0,1,2,3,4,5].map(j=>r(50+j*13,30+i*12,10,8,(i*3+j*2)%7<2?Y:(i+j)%3?H:N,1)).join('')).join(''),
+ expiry:r(40,8,66,68,W,2)+l('M50 20h34M50 30h46M50 40h46M50 50h26',L,3)+p('M98 60l-7 22 9-4 5 7 4-24zM110 60l8 21-9-3-5 7-3-24z',R)+c(104,54,15,Y)+c(104,54,9.500,Y,'#fff',2)+l('M99 54l4 4 7-8',N,2.600,yv),
+ mydocs:l('M72-4L88 18 104-4',M,5)+r(84,14,8,9,H,2)+r(44,22,88,56,W,5)+r(44,22,88,10,L,3)+r(52,39,25,31,H,2)+c(64.500,49,6,M)+p('M54 70a10.500 11 0 0 1 21 0z',M)+l('M85 43h38M85 53h38M85 63h24',L,3.500),
+ settings:disli(74,50,21,10,L)+disli(116,28,14,8,M)+disli(120,68,11,8,M),
+ orient:zemin(44)+r(88,6,7,73,M)+p('M54 12h54l11 9-11 9H54z',L)+p('M128 36H76l-11 8 11 8h52z',H)+l('M62 21h34',W,3)+l('M84 44h34',N,3)+baret(120,76,.7,Y),
+ cark:zemin(52)+p('M92 40l-20 39h40z',M)+c(92,40,32,L,H,3)+[0,1,2,3].map(i=>`<path d="M92 40L${(92+28*Math.cos(i*Math.PI/2)).toFixed(1)} ${(40+28*Math.sin(i*Math.PI/2)).toFixed(1)}A28 28 0 0 1 ${(92+28*Math.cos(i*Math.PI/2+.785)).toFixed(1)} ${(40+28*Math.sin(i*Math.PI/2+.785)).toFixed(1)}z" fill="${i%2?Y:N}"/>`).join('')+c(92,40,6,W,M,2)+p('M86 2h12l-6 11z',R)
+};
+ return{...CZ2,boss:CZ2.reports,home:zemin(40)+p('M88 8L44 42h88z',L)+r(54,40,68,39,M)+r(80,54,16,25,H,1)+r(61,48,12,12,Y)+r(103,48,12,12,Y)+r(110,14,8,16,L),fav:p('M88 8l10 21 23 3-17 16 4 23-20-11-20 11 4-23-17-16 23-3z',Y)}})();
+const CAM_SEC={'Benim işlerim':'jobs','Bakım ve görevler':'tasks','Personel ve puantaj':'people','Depo ve zimmet':'myeq','Proje':'kunye','Sistem':'settings'};
+const camSvg=k=>`<svg class="cz" viewBox="22 -6 130 94" fill="none" aria-hidden="true">${CAM_CZ[k]||CAM_CZ.forms}</svg>`;
+function camGroups(){const G=[{t:'Sık kullandıklarım',k:'fav',items:favTop(6),fav:1}],one=[];let cur=null;
+ navs().forEach(x=>{if(x[0]==='§'){cur={t:x[1],k:CAM_SEC[x[1]]||'forms',items:[]};G.push(cur)}else if(cur)cur.items.push(x);else one.push({t:x[1],k:x[0],items:[x],go:x[0]})});
+ return[...one,...G.map(g=>!g.fav&&g.items.length===1?{...g,t:g.items[0][1],go:g.items[0][0]}:g)]}
+function camBody(){const G=camGroups(),bad=n=>n?`<i class="cn">${n}</i>`:'';let g=G.find(x=>!x.go&&x.t===ui.cam)||G.find(x=>x.fav);
+ return`<div class="crail">${G.map(x=>`<button class="${x===g?'on':''}${x.go===S.view?' cur':''}" ${x.go?`data-go="${x.go}"`:`data-act="camsec" data-t="${esc(x.t)}"`} title="${esc(capTr(x.t))}" aria-label="${esc(capTr(x.t))}">${camSvg(x.k)}${x.fav?'':bad(x.items.reduce((s,y)=>s+(+y[3]||0),0))}</button>`).join('')}</div><div class="cpan mma">${camSvg(g.k)}<h3>${esc(capTr(g.t))}</h3>${g.items.map(x=>`<button class="mrow" data-go="${x[0]}"><b>${esc(capTr(x[1]))}</b>${bad(x[3])}</button>`).join('')}${g.fav?`<button class="mrow" data-act="favedit"><b>Düzenle</b></button>`:''}</div>`}
+{const M0=A.more;A.more=function(d){if(!camOn()||!matchMedia('(max-width:860px)').matches)return M0.call(A,d);
+ const un=S.notifs.filter(x=>!x.read).length,f=!!(d&&d.f);
+ dlg('Menü','',`<div class="chd"><span class="av">${init(S.me.full_name)}</span><span class="cad"><b>${esc(S.me.full_name)}</b><small>${esc(S.me.dept||'')}</small></span><button data-act="camsrc" aria-label="Menüde ara">${ic('find',19)}</button><button data-go="notif" aria-label="Bildirimler">${ic('bell',19)}${un?`<i class="cn">${un}</i>`:''}</button><button data-act="close" aria-label="Kapat"><span class="cx">×</span></button></div><div class="csr"${f?'':' hidden'}>${msBox('dlg')}</div><div class="msr" hidden></div><div class="mstree cbody">${camBody()}</div><button class="cout" data-act="logout">Çıkış Yap</button>`);
+ $('#ov .dlg')?.classList.add('mfull','cam');if(f)setTimeout(()=>$('#ov [data-msearch]')?.focus(),60)};
+Object.assign(A,{camsec(d){ui.cam=d.t;const b=$('#ov .cbody');if(b)b.innerHTML=camBody()},
+ camsrc(){const b=$('#ov .csr'),i=$('#ov [data-msearch]');if(!b||!i)return;b.hidden=!b.hidden;if(b.hidden){i.value='';msRun(i)}else i.focus()}})}
