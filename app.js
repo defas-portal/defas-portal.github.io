@@ -3852,3 +3852,6 @@ const SECIC={'Benim işlerim':'brief','Bakım ve görevler':'wrench','Personel v
 function secIc(t,s=20){const k=SECIC[t];return k?`<span class="secic" style="display:inline-flex;flex:none;vertical-align:-4px;margin-right:8px">${ic(k,s)}</span>`:''}
 /* 30.12.2026: boru simgesi yalnız Proje başlığında; Çalışma listesi eski simgesinde */
 try{document.head.insertAdjacentHTML('beforeend','<style>.mrow .secic{margin-right:0!important}.secic svg{stroke-width:2}</style>')}catch{}
+/* 30.12.2026: Proje altındaki sayfalar ayrı simgede: Çalışma listesi = pano, Kiralık ekipmanlar = makaslı platform */
+Object.assign(IC,{clip:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h4"/>',lift:'<rect x="5" y="3" width="14" height="3" rx="1"/><path d="M7 6l10 6.5M17 6L7 12.5M7 12.5l10 6.5M17 12.5L7 19"/><rect x="4" y="19" width="16" height="2" rx="1"/>'});
+{const N2=navs;navs=function(){return N2().map(x=>x[0]==='plist'?[x[0],x[1],'clip',...x.slice(3)]:x[0]==='rent'?[x[0],x[1],'lift',...x.slice(3)]:x)}}
