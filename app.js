@@ -3955,8 +3955,8 @@ document.head.insertAdjacentHTML('beforeend','<style>.ntag.bilgi{background:#fff
 function bdAd(){const a=String(S.me?.full_name||'').split(' ')[0]||'';return a?a.charAt(0)+a.slice(1).toLocaleLowerCase('tr'):''}
 function bdWait(B){if(!B||B.open)return'';const g=d=>new Date(d+'T12:00:00').toLocaleDateString('tr-TR',{weekday:'long'});
  const band=(cls,t,s,act)=>`<button class="jobban bdw${cls}" ${act?`data-act="${act}"`:''} style="background:linear-gradient(90deg,${cls?'#3a2a0c,#8a5a2b':'#0f1d33,#1f4e8c'});color:#fff;border-color:${cls?'#3a2a0c':'#0f1d33'}">${ic('cal',22)}<span><b>${esc(t)}</b><small style="color:#f1e6d2">${esc(s)}</small></span>${act?ic('right',18):''}</button>`;
- if(B.soon&&B.start)return band('','İyi Ki Doğdunuz '+bdAd(),`Doğum günü çarkınız ${dmy(B.start)} ${g(B.start)} açılıyor. O gün QR ile giriş yapınca çevirebilirsiniz.`);
- if(B.wait==='tatil')return band('','İyi Ki Doğdunuz '+bdAd(),`Bugün iş günü değil. Çarkınızı ilk iş günü QR ile giriş yapınca ${dmy(B.until)} tarihine kadar çevirebilirsiniz.`);
+ /* 31.12: yalnız QR bekleme bandı kalsın (kullanıcı) */
+ /* 31.12: yalnız QR bekleme bandı kalsın (kullanıcı) */
  if(B.wait==='qr')return band(' w','Çarkınız Sizi Bekliyor','Bugün QR ile giriş yapın, doğum günü çarkınız hemen açılsın.','bdcheck');
  return''}
 function bdAfterQr(r){if(!r||r.kind!=='giris')return;rpc('bday_status').then(B=>{D.bday=B;if(!B||!B.open){render();return}const k='bdpop:'+(S.me?.id||'')+':'+B.yr;if(LS.get(k)){render();return}LS.set(k,'1');setTimeout(()=>bdPop(),2200)}).catch(()=>{})}
